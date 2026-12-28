@@ -1,14 +1,15 @@
 extends Node
 ## Plays a full stage with the test bot.  godot [--headless] res://tests/run_stage.tscn -- f=mambo seed=1 shots=/tmp/s speed=1 max=900
-var fm: ForceMode; var bot: TestBot; var o := {"f": "mambo", "seed": "1", "skill": ".5", "shots": "", "every": "240", "max": "900", "boxes": "0", "at": "", "diff": "1", "touch": "0"}
+var fm: ForceMode; var bot: TestBot; var o := {"f": "mambo", "seed": "1", "skill": ".5", "shots": "", "every": "240", "max": "900", "boxes": "0", "at": "", "diff": "1", "touch": "0", "tall": "0"}
 var n := 0; var t0 := 0; var near_cam := 99.0
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	seed(int(o.seed)); Game.settings.difficulty = int(o.diff)
 	get_window().size = Vector2i(1280, 720); t0 = Time.get_ticks_msec()
+	if o.tall == "1": get_window().size = Vector2i(1080, 1920)      # portrait pictures without the bars, for covers
 	fm = ForceMode.new()
 	if o.shots != "":
-		var cl := CanvasLayer.new(); add_child(cl); fm.hud = Hud.new(); fm.hud.theme = UI.theme(); cl.add_child(fm.hud)
+		var cl := CanvasLayer.new(); add_child(cl); fm.hud = Hud.new(); fm.hud.theme = UI.theme(); cl.add_child(fm.hud); cl.visible = o.tall != "1"
 	add_child(fm); bot = TestBot.new(int(o.seed), float(o.skill)); fm.bot = bot.play; fm.start("blackgate", o.f)
 	fm.battle.show_boxes = o.boxes == "1"
 	fm.finished.connect(func(r: Dictionary) -> void: _done(r))

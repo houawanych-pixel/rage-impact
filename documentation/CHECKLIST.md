@@ -40,3 +40,4 @@
 - Renamed to Rage Impact. Now has its own repo and a page on Hova Matrix (`tools/web/site.sh`).
 - Aurora is in the web version (`systems/aurora_link.gd`, `tools/web/guide.js`). For launch, set `TEST` to false in guide.js.
 - Fixed: a late loading update could throw an error after the game started.
+- Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
