@@ -5,7 +5,7 @@
  "style": "Taekwondo",
  "about": "Fast kicks, long chains and jumping attacks.",
  "height": 1.68,
- "hp": 120,
+ "hp": 122,
  "walk": 2.3,
  "run": 6.2,
  "power": 0.95,

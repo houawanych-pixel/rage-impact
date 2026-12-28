@@ -7,6 +7,8 @@ var keys := {"1": KEY_U, "2": KEY_I, "3": KEY_J, "4": KEY_K, "up": KEY_W, "down"
 var pads := {"1": JOY_BUTTON_X, "2": JOY_BUTTON_Y, "3": JOY_BUTTON_A, "4": JOY_BUTTON_B, "crouch": JOY_BUTTON_LEFT_SHOULDER, "jump": JOY_BUTTON_RIGHT_SHOULDER, "target": JOY_BUTTON_RIGHT_STICK, "pause": JOY_BUTTON_START}
 var fighter := "mambo"
 var stage := "blackgate"
+var rival := "jinhua"
+var arena := "vs_roof"
 
 func _enter_tree() -> void:
 	if DisplayServer.is_touchscreen_available(): settings.scale = .8      # phones start a little softer and smoother

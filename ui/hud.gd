@@ -8,6 +8,7 @@ var title := ""; var sub := ""; var title_t := 0.0
 var _shown := {}        # fighter -> delayed bar
 var _msgs: Array = []
 var _combo := {"n": 0, "dmg": 0, "t": 0.0}
+var versus: VersusMode          # set in one on one
 var training: Callable
 var show_enemy_bar := true
 
@@ -51,7 +52,7 @@ func _bar(p: Vector2, w: float, h: float, k: float, lag: float, flip: bool, col:
 func _draw() -> void:
 	if not is_instance_valid(battle): return
 	var W := size.x; var H := size.y; var p := battle.player
-	var top := Game.touch(); var y := 34.0 if top else H - 62.0
+	var top := Game.touch() or mode == "versus"; var y := 34.0 if top else H - 62.0
 	if p and is_instance_valid(p) and mode != "training":
 		var bw := minf(W * .36, 480.0); var cx := W / 2
 		_bar(Vector2(cx - 62 - bw, y), bw, 20, p.hp / p.max_hp, _shown.get(p, p.hp) / p.max_hp, false, Color("#ffb52e"))
@@ -59,12 +60,18 @@ func _draw() -> void:
 		if mode == "force": _txt(Vector2(cx - 62 - bw, y - 12 if not top else y + 68), "SCORE  %06d" % battle.score, 21, Color("#9db8ff"), 800)
 		if p.charge: _txt(Vector2(cx - 70, y + 46), "CHARGED", 18, UI.ACC, 800, 2)
 		var t := p.target
-		if t and is_instance_valid(t) and not p.free_move and show_enemy_bar:
+		if versus and is_instance_valid(versus): t = versus.foe
+		if t and is_instance_valid(t) and (versus or not p.free_move) and show_enemy_bar:
 			_bar(Vector2(cx + 62, y), bw, 20, t.hp / t.max_hp, _shown.get(t, t.hp) / t.max_hp, true, Color("#ff7a3a") if t.data.get("boss", false) else Color("#ffcf5a"))
 			_txt(Vector2(cx + 62 + bw, y + 46), t.data.name.to_upper(), 19, UI.PAPER, 800, 2)
+		if versus and is_instance_valid(versus):
+			for i in VersusMode.ROUNDS:
+				for sd: float in [-1.0, 1.0]:
+					var c := Vector2(cx + sd * (74 + i * 24), y - 14); var on: bool = versus.wins[0 if sd < 0 else 1] > i
+					draw_colored_polygon(PackedVector2Array([c + Vector2(-8, 0), c + Vector2(0, -8), c + Vector2(8, 0), c + Vector2(0, 8)]), UI.ACC if on else Color(UI.INK, .8)); draw_polyline(PackedVector2Array([c + Vector2(-8, 0), c + Vector2(0, -8), c + Vector2(8, 0), c + Vector2(0, 8), c + Vector2(-8, 0)]), UI.PAPER, 1.5, true)
 		if time_left >= 0:
 			var s := ceili(time_left); _txt(Vector2(cx, y + 32), str(s), 46, Color.WHITE if s > 10 else Color("#ff5040"), 800, 1, 8)
-	if p and is_instance_valid(p):
+	if p and is_instance_valid(p) and mode != "versus":
 		var t := p.target
 		var cam := get_viewport().get_camera_3d()
 		if cam:

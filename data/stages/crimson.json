@@ -1,0 +1,591 @@
+{
+ "id": "crimson",
+ "name": "Crimson Peak",
+ "number": 3,
+ "boss": "abbot",
+ "boss_title": "master of the mountain",
+ "intro": "Climb to the monastery, cross the gorge, and face the Abbot at the summit.",
+ "start": [
+  0,
+  2.5,
+  0
+ ],
+ "backdrop": "peaks",
+ "air": "petals",
+ "theme": {
+  "sky": "#3d3a63",
+  "horizon": "#ff9c62",
+  "ambient": "#b9a3ac",
+  "ambient_power": 0.58,
+  "fog": "#b06a58",
+  "fog_density": 0.005,
+  "sun": "#ffcfa4",
+  "sun_power": 0.9,
+  "sun_angle": [
+   -34,
+   150
+  ]
+ },
+ "rain_rooms": [
+  "trail",
+  "court",
+  "bridge",
+  "garden",
+  "summit"
+ ],
+ "zones": {
+  "trail": [
+   "trail",
+   "court"
+  ],
+  "court": [
+   "trail",
+   "court",
+   "cloister"
+  ],
+  "cloister": [
+   "court",
+   "cloister",
+   "bell"
+  ],
+  "bell": [
+   "cloister",
+   "bell",
+   "bridge"
+  ],
+  "bridge": [
+   "bell",
+   "bridge",
+   "garden"
+  ],
+  "garden": [
+   "bridge",
+   "garden",
+   "library"
+  ],
+  "library": [
+   "garden",
+   "library",
+   "summit"
+  ],
+  "summit": [
+   "library",
+   "summit"
+  ]
+ },
+ "rooms": [
+  {
+   "id": "trail",
+   "rect": [
+    -6,
+    0,
+    12,
+    20
+   ],
+   "wall": "cliff",
+   "floor": "grass",
+   "ceiling": "wood",
+   "light": "#ffb060",
+   "props": "trail",
+   "sky": true
+  },
+  {
+   "id": "court",
+   "rect": [
+    -11,
+    21,
+    22,
+    20
+   ],
+   "wall": "temple",
+   "floor": "flagstone",
+   "ceiling": "wood",
+   "light": "#ffb870",
+   "props": "court",
+   "sky": true,
+   "skirt_size": 9
+  },
+  {
+   "id": "cloister",
+   "rect": [
+    -3.5,
+    42,
+    7,
+    18
+   ],
+   "wall": "hall",
+   "floor": "wood",
+   "ceiling": "wood",
+   "light": "#ffc080",
+   "props": "cloister",
+   "h": 3.9
+  },
+  {
+   "id": "bell",
+   "rect": [
+    -9,
+    61,
+    18,
+    15
+   ],
+   "wall": "hall",
+   "floor": "wood",
+   "ceiling": "wood",
+   "light": "#ffb468",
+   "props": "bell",
+   "h": 6.0
+  },
+  {
+   "id": "bridge",
+   "rect": [
+    -3,
+    77,
+    6,
+    26
+   ],
+   "wall": "rail",
+   "floor": "wood",
+   "ceiling": "wood",
+   "light": "#ffa850",
+   "props": "bridge",
+   "sky": true,
+   "skirt": false
+  },
+  {
+   "id": "garden",
+   "rect": [
+    -10,
+    104,
+    20,
+    18
+   ],
+   "wall": "temple",
+   "floor": "grass",
+   "ceiling": "wood",
+   "light": "#ffb870",
+   "props": "garden",
+   "sky": true,
+   "skirt_size": 2
+  },
+  {
+   "id": "library",
+   "rect": [
+    11,
+    106,
+    16,
+    15
+   ],
+   "wall": "hall",
+   "floor": "wood",
+   "ceiling": "wood",
+   "light": "#ffc890",
+   "props": "library",
+   "h": 4.6
+  },
+  {
+   "id": "summit",
+   "rect": [
+    11,
+    122,
+    20,
+    22
+   ],
+   "wall": "rail",
+   "floor": "flagstone",
+   "ceiling": "wood",
+   "light": "#ffb060",
+   "props": "summit",
+   "sky": true,
+   "skirt_size": 6
+  }
+ ],
+ "doors": [
+  {
+   "at": [
+    0,
+    20.5
+   ],
+   "yaw": 0,
+   "w": 4.0,
+   "gate": "trail",
+   "h": 3.42,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "plaster"
+   ],
+   "roof": true
+  },
+  {
+   "at": [
+    0,
+    41.5
+   ],
+   "yaw": 0,
+   "w": 3.6,
+   "gate": "court",
+   "h": 5.0,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "plaster"
+   ]
+  },
+  {
+   "at": [
+    0,
+    60.5
+   ],
+   "yaw": 0,
+   "w": 3.6,
+   "gate": "cloister",
+   "h": 6.0,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "plaster"
+   ]
+  },
+  {
+   "at": [
+    0,
+    76.5
+   ],
+   "yaw": 0,
+   "w": 3.6,
+   "gate": "bell",
+   "h": 6.0,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "plaster"
+   ]
+  },
+  {
+   "at": [
+    0,
+    103.5
+   ],
+   "yaw": 0,
+   "w": 3.8,
+   "gate": "bridge",
+   "h": 3.42,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "plaster"
+   ],
+   "roof": true
+  },
+  {
+   "at": [
+    10.5,
+    113
+   ],
+   "yaw": 90,
+   "w": 3.6,
+   "gate": "garden",
+   "h": 4.6,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "plaster"
+   ]
+  },
+  {
+   "at": [
+    19,
+    121.5
+   ],
+   "yaw": 0,
+   "w": 3.8,
+   "gate": "library",
+   "h": 4.6,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "plaster"
+   ]
+  }
+ ],
+ "path": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   113
+  ],
+  [
+   19,
+   113
+  ],
+  [
+   19,
+   144
+  ]
+ ],
+ "encounters": [
+  {
+   "room": "trail",
+   "trigger": 6,
+   "waves": [
+    [
+     "brawler",
+     "brawler"
+    ],
+    [
+     "brawler",
+     "brawler",
+     "brawler"
+    ]
+   ]
+  },
+  {
+   "room": "court",
+   "trigger": 25,
+   "waves": [
+    [
+     "templeguard",
+     "brawler",
+     "brawler"
+    ],
+    [
+     "adept",
+     "brawler"
+    ],
+    [
+     "templeguard",
+     "brawler"
+    ]
+   ]
+  },
+  {
+   "room": "cloister",
+   "trigger": 46,
+   "waves": [
+    [
+     "adept",
+     "brawler"
+    ],
+    [
+     "adept",
+     "adept"
+    ]
+   ]
+  },
+  {
+   "room": "bell",
+   "trigger": 64,
+   "waves": [
+    [
+     "templeguard",
+     "adept"
+    ],
+    [
+     "warden",
+     "brawler"
+    ]
+   ]
+  },
+  {
+   "room": "bridge",
+   "trigger": 82,
+   "waves": [
+    [
+     "templeguard",
+     "brawler"
+    ]
+   ]
+  },
+  {
+   "room": "bridge",
+   "trigger": 92,
+   "waves": [
+    [
+     "adept",
+     "adept"
+    ],
+    [
+     "templeguard",
+     "adept"
+    ]
+   ]
+  },
+  {
+   "room": "garden",
+   "trigger": 107,
+   "waves": [
+    [
+     "templeguard",
+     "adept"
+    ],
+    [
+     "adept",
+     "adept",
+     "brawler"
+    ]
+   ]
+  },
+  {
+   "room": "library",
+   "trigger": 14,
+   "axis": "x",
+   "waves": [
+    [
+     "templeguard",
+     "adept"
+    ],
+    [
+     "warden",
+     "adept"
+    ]
+   ]
+  },
+  {
+   "room": "summit",
+   "trigger": 127,
+   "boss": true,
+   "seal": "library",
+   "waves": [
+    [
+     "abbot"
+    ]
+   ]
+  }
+ ],
+ "items": [
+  {
+   "at": [
+    3.8,
+    16.2
+   ],
+   "item": "rice"
+  },
+  {
+   "at": [
+    8.6,
+    38.4
+   ],
+   "item": "noodles"
+  },
+  {
+   "at": [
+    -9.4,
+    24
+   ],
+   "item": "rice"
+  },
+  {
+   "at": [
+    2.6,
+    57.6
+   ],
+   "item": "noodles"
+  },
+  {
+   "at": [
+    -6,
+    74
+   ],
+   "item": "feast"
+  },
+  {
+   "at": [
+    6.4,
+    74.4
+   ],
+   "item": "drink"
+  },
+  {
+   "at": [
+    2.2,
+    88
+   ],
+   "item": "noodles"
+  },
+  {
+   "at": [
+    -2.2,
+    100.6
+   ],
+   "item": "noodles"
+  },
+  {
+   "at": [
+    7.6,
+    119.6
+   ],
+   "item": "feast"
+  },
+  {
+   "at": [
+    -1.5,
+    119.8
+   ],
+   "item": "medal"
+  },
+  {
+   "at": [
+    12.6,
+    118.8
+   ],
+   "item": "feast"
+  },
+  {
+   "at": [
+    24,
+    109
+   ],
+   "item": "drink"
+  },
+  {
+   "at": [
+    9.4,
+    22.6
+   ],
+   "item": "rice"
+  },
+  {
+   "at": [
+    -7.6,
+    64
+   ],
+   "item": "noodles"
+  },
+  {
+   "at": [
+    13.4,
+    124
+   ],
+   "item": "noodles"
+  }
+ ],
+ "crates": [
+  [
+   -4.2,
+   9.5
+  ],
+  [
+   9.4,
+   27.6
+  ],
+  [
+   -2.6,
+   50
+  ],
+  [
+   7.6,
+   69
+  ],
+  [
+   7.8,
+   108
+  ],
+  [
+   14,
+   109.6
+  ]
+ ]
+}

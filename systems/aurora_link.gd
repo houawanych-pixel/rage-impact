@@ -28,6 +28,9 @@ func look() -> Dictionary:
 			var foes := f.battle.fighters.filter(func(x: Fighter) -> bool: return x.team == 1 and x.alive())
 			o.merge({"stage": f.def.name, "hp": int(100.0 * maxf(f.player.hp, 0) / f.player.max_hp), "state": f.state, "lives": f.lives, "score": f.battle.score, "clock": int(f.clock) if f.active >= 0 else -1, "area": f.done.size(), "areas": f.def.encounters.size(),
 				"room": f.world.room_at(f.player.global_position).get("id", ""), "stats": f.battle.stats, "charge": f.player.charge, "foes": foes.map(func(x: Fighter) -> Array: return [x.data.name, int(100.0 * x.hp / x.max_hp)])})
+	elif m.mode == "versus" and is_instance_valid(m.world):
+		var w: VersusMode = m.world
+		if is_instance_valid(w.player) and is_instance_valid(w.foe): o.merge({"stage": w.def.name, "foe": w.foe.data.name, "hp": int(100.0 * maxf(w.player.hp, 0) / w.player.max_hp), "foe_hp": int(100.0 * maxf(w.foe.hp, 0) / w.foe.max_hp), "wins": "%d to %d" % w.wins})
 	elif m.mode == "training" and is_instance_valid(m.world):
 		o.lesson = str(m.world.lesson.get("name", "")); o.training = m.world.mode; o.note = m.world.note if m.world.note_t > 0 else ""
 	return o
@@ -45,7 +48,7 @@ func _do(q: Dictionary) -> void:
 	var m := get_tree().current_scene
 	match q.get("do", ""):
 		"pause":
-			if q.on and m.mode in ["force", "training"] and not get_tree().paused: get_tree().paused = true; _paused_by_me = true
+			if q.on and m.mode in ["force", "training", "versus"] and not get_tree().paused: get_tree().paused = true; _paused_by_me = true
 			elif not q.on and _paused_by_me:
 				_paused_by_me = false
 				if not m.paused: get_tree().paused = false

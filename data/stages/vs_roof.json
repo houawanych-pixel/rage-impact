@@ -1,0 +1,57 @@
+{
+ "number": 0,
+ "boss": "",
+ "doors": [],
+ "encounters": [],
+ "items": [],
+ "crates": [],
+ "hidden": true,
+ "versus": true,
+ "path": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   14
+  ]
+ ],
+ "id": "vs_roof",
+ "name": "Neon Roof",
+ "intro": "A tower roof at night, the whole city lit up around it.",
+ "start": [
+  0,
+  7,
+  0
+ ],
+ "backdrop": "city",
+ "theme": {
+  "sky": "#050716",
+  "horizon": "#33204a",
+  "ambient": "#9fa8d0",
+  "ambient_power": 0.55,
+  "fog": "#1a1530",
+  "fog_density": 0.004,
+  "sun": "#b8c4ff",
+  "sun_power": 0.5
+ },
+ "rooms": [
+  {
+   "id": "ring",
+   "rect": [
+    -7.5,
+    0,
+    15,
+    14
+   ],
+   "wall": "fence",
+   "floor": "concrete",
+   "ceiling": "wood",
+   "light": "#ffd2a0",
+   "props": "vs_roof",
+   "sky": true,
+   "skirt_size": 6.2
+  }
+ ]
+}

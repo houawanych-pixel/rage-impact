@@ -1,0 +1,62 @@
+{
+ "number": 0,
+ "boss": "",
+ "doors": [],
+ "encounters": [],
+ "items": [],
+ "crates": [],
+ "hidden": true,
+ "versus": true,
+ "path": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   14
+  ]
+ ],
+ "id": "vs_temple",
+ "name": "Crimson Court",
+ "intro": "A mountain temple at sunset, with blossom blowing across the stones.",
+ "start": [
+  0,
+  7,
+  0
+ ],
+ "backdrop": "peaks",
+ "air": "petals",
+ "theme": {
+  "sky": "#3d3a63",
+  "horizon": "#ff9c62",
+  "ambient": "#b9a3ac",
+  "ambient_power": 0.58,
+  "fog": "#c77a5e",
+  "fog_density": 0.006,
+  "sun": "#ffcfa4",
+  "sun_power": 0.85,
+  "sun_angle": [
+   -34,
+   150
+  ]
+ },
+ "rooms": [
+  {
+   "id": "ring",
+   "rect": [
+    -7.5,
+    0,
+    15,
+    14
+   ],
+   "wall": "rail",
+   "floor": "flagstone",
+   "ceiling": "wood",
+   "light": "#ffb870",
+   "props": "vs_temple",
+   "sky": true,
+   "skirt_size": 40
+  }
+ ]
+}

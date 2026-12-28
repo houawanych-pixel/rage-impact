@@ -17,6 +17,7 @@ var time_scale_frames := 0      # slow motion after a big finish
 var show_boxes := false
 var max_attackers := 2          # how many enemies may attack at once
 var tokens: Array[Fighter] = []
+var versus := false              # one on one: both sides hit equally hard, no score rules
 var stats := {"hits": 0, "max_combo": 0, "throws": 0, "counters": 0, "kos": 0, "damage": 0}
 var _slow := 0
 
@@ -179,7 +180,8 @@ func _resolve(a: Fighter, v: Fighter, m: Dictionary) -> void:
 	elif counter: dmg *= 1.2
 	if in_air: dmg *= maxf(.3, .8 - .1 * v.juggle)
 	if v.state == Fighter.S.DOWN: dmg *= .6
-	if a.team != 0 and v == player: dmg *= Game.difficulty_damage()
+	if versus: dmg *= versus_scale(a)
+	elif a.team != 0 and v == player: dmg *= Game.difficulty_damage()
 	var hurt := maxi(1, roundi(dmg))
 	if v.armored() and hurt < v.hp:
 		_damage(a, v, hurt / 2, m); Sfx.play("hit_heavy", point); fx.spark(point, "block"); a.hitstop = 6; v.hitstop = 3; return
@@ -225,6 +227,9 @@ func _resolve(a: Fighter, v: Fighter, m: Dictionary) -> void:
 			v.once(v.an("hit_high") if h == "high" or float(m.box_y) > 1.25 else v.an("hit_mid"), 0.0, .03)
 			v.vel += away * float(m.push) * 7.0
 	a.vel -= away * .3
+
+## One on one: difficulty shifts how hard each side hits.
+func versus_scale(a: Fighter) -> float: return .72 * ([1.0, .82, .68] if a == player else [.72, 1.1, 1.45])[int(Game.settings.difficulty)]
 
 func _damage(a: Fighter, v: Fighter, n: int, _m: Dictionary) -> void:
 	if not v.immortal: v.hp = maxf(0.0, v.hp - n)
@@ -280,7 +285,7 @@ func try_grapple(a: Fighter, m: Dictionary) -> bool:
 	if v.brain:
 		if not v.state in [Fighter.S.HITSTUN, Fighter.S.DIZZY] and randf() < float(v.data.get("break", 0.05)): _break(a, v); return true
 	elif v.pad.held & 3 and v.pad.tick - v.pad._press_t < 14: _break(a, v); return true
-	start_grapple(a, v, m.grapple)
+	start_grapple(a, v, m.grapple, m.get("chain", []))
 	return true
 
 func _break(a: Fighter, v: Fighter) -> void:
@@ -290,7 +295,7 @@ func _break(a: Fighter, v: Fighter) -> void:
 		var f: Fighter = p[0]; f.enter(Fighter.S.HITSTUN); f.stun = 18; f.once("tm_palms", .3, .05); f.vel = p[1] * 5.0
 	Sfx.play("block", a.global_position); fx.spark(a.global_position + Vector3(0, 1.2, 0) + d * .5, "block")
 
-func start_grapple(a: Fighter, v: Fighter, gid: String) -> void:
+func start_grapple(a: Fighter, v: Fighter, gid: String, chain := []) -> void:
 	var g: Dictionary = Lib.grapples.get(gid, {})
 	if g.is_empty(): push_error("No grapple " + gid); return
 	a.face(v.global_position)
@@ -302,7 +307,7 @@ func start_grapple(a: Fighter, v: Fighter, gid: String) -> void:
 		if _clear(a.global_position, Vector3(sin(y), 0, cos(y)), need) and _clear(a.global_position, -Vector3(sin(y), 0, cos(y)), float(g.get("space_back", 0.0))): yaw = y; break
 	a.enter(Fighter.S.GRAPPLE); v.enter(Fighter.S.HELD); a.hitstop = 0; v.hitstop = 0; v.combo = 0; v.combo_dmg = 0; a.air_y = 0; v.air_y = 0
 	a.target = v
-	grapples.append({"g": g, "a": a, "v": v, "f": 0, "yaw": yaw, "yaw0": a.heading, "pos": a.global_position, "vyaw": v.heading, "vpos": v.global_position, "done": {}})
+	grapples.append({"g": g, "a": a, "v": v, "f": 0, "yaw": yaw, "yaw0": a.heading, "pos": a.global_position, "vyaw": v.heading, "vpos": v.global_position, "done": {}, "chain": chain, "want": false, "soft": 8.0})
 	if a == player: stats.throws += 1
 	if cam and (a == player or v == player) and g.has("cam"): cam.cinematic(a, g.cam, int(g.frames))
 	Sfx.play("grab", a.global_position)
@@ -339,8 +344,8 @@ static func grapple_pose(g: Dictionary, a: Fighter, v: Fighter, f: int, yaw: flo
 	var tilt := Basis(Vector3.RIGHT, deg_to_rad(p[4])) * Basis(Vector3.BACK, deg_to_rad(p[5]))
 	var piv := Vector3(0, .95 * v.data.get("height", 1.8) / 1.8, 0)
 	var full := Basis(Vector3.UP, v.heading) * tilt
-	v.rig.basis = full
-	v.rig.position = Vector3(0, v.air_y, 0) + piv - full * piv
+	v.rig.basis = full if blend >= 1.0 else Basis(v.rig.basis.get_rotation_quaternion().slerp(full.get_rotation_quaternion(), maxf(blend, .3)))
+	v.rig.position = Vector3(0, v.air_y, 0) + piv - v.rig.basis * piv
 
 static func _clip_at(f: Fighter, seq: Array, fr: int) -> void:
 	var cur: Dictionary = seq[0]; var end := 9999
@@ -358,7 +363,16 @@ func _run_grapples(dt: float) -> void:
 		r.f += 1
 		var f: int = r.f
 		var yaw := lerp_angle(r.yaw0, r.yaw, clampf(f / 8.0, 0, 1))
-		if f < int(g.release.f): grapple_pose(g, a, v, f, yaw, r.pos, clampf(f / 8.0, .25, 1))
+		# chain throws: press two buttons together again during the throw and the next one starts from it
+		if r.chain.size() and f > 12 and not r.want:
+			if a.brain: r.want = f == 20 and randf() < float(a.data.get("ai", {}).get("chain", .4))
+			elif Pad.popc(a.pad.pressed()) >= 2: r.want = true; a.pad.use(); message.emit("CHAIN THROW", "info")
+		if r.want and f == int(g.release.f) + 6 and v.alive() and not g.release.has("launch"):
+			grapples.erase(r); v.juggle = 0; var c: int = v.combo; var cd: int = v.combo_dmg
+			start_grapple(a, v, r.chain[0], r.chain.slice(1)); v.combo = c; v.combo_dmg = cd
+			if grapples.size() and grapples[-1].a == a: grapples[-1].soft = 16.0
+			continue
+		if f < int(g.release.f): grapple_pose(g, a, v, f, yaw, r.pos, clampf(f / float(r.soft), .25 if r.soft < 10.0 else .08, 1))
 		elif not r.done.has("rel"):
 			r.done["rel"] = true
 			v.rig.position = Vector3(0, v.air_y, 0); v.state = Fighter.S.STAND
@@ -378,7 +392,7 @@ func _run_grapples(dt: float) -> void:
 			var h: Dictionary = g.hits[i]
 			if f >= int(h.f) and not r.done.has(i):
 				r.done[i] = true
-				var n := maxi(1, roundi(float(h.damage) * float(a.data.get("power", 1.0)) * (Game.difficulty_damage() if v == player else 1.0)))
+				var n := maxi(1, roundi(float(h.damage) * float(a.data.get("power", 1.0)) * (Game.difficulty_damage() if v == player and not versus else (versus_scale(a) * 1.1 if versus else 1.0))))
 				v.combo += 1; v.combo_dmg += n; _damage(a, v, n, {})
 				var pt := v.global_position + Vector3(0, .3 + v.air_y, 0) if h.get("ground", false) else v.global_position + Vector3(0, 1.1 + v.air_y, 0)
 				Sfx.play(h.get("sfx", "hit_heavy"), pt); fx.spark(pt, h.get("fx", "heavy"))

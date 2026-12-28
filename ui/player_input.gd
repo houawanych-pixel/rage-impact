@@ -33,6 +33,13 @@ func poll(f: Fighter) -> void:
 	if not enabled: p.move = Vector2.ZERO; p.rel = "n"; p.crouch = false; p.guard = false; p.run = false; p.step(0); return
 	p.move = stick(); p.crouch = _down("crouch"); p.guard = _down("guard"); p.run = _down("run")
 	p.rel = to_rel(p.move)
+	if battle and battle.versus and f.target and battle.cam:
+		# side view: left and right are towards and away, up sidesteps, down ducks, so down + towards is the uppercut diagonal
+		var y := battle.cam.yaw; var to := f.flat(f.target.global_position - f.global_position); var s := 1.0 if to.dot(Vector3(-cos(y), 0, sin(y))) >= 0 else -1.0
+		p.rel = "n"
+		if p.move.y < -.45: p.crouch = true
+		if absf(p.move.x) > .38: p.rel = "f" if p.move.x * s > 0 else "b"
+		elif p.move.y > .55: p.rel = "l" if s > 0 else "r"
 	if hit("jump"): p.jump = true
 	if hit("target"): battle.switch_target(f)
 	var b := 0

@@ -13,6 +13,7 @@ var train_want := 0.0           # speed the train is heading for, m/s
 var train_speed := 0.0
 var train_go := 0.0
 var _pass: Node3D               # train rushing through the far track
+var _back: Node3D              # city or mountains, always the same distance away
 var _env: Environment
 var _rain: CPUParticles3D
 var _things: Array = []         # [node, centre, radius] hidden while they block the view
@@ -37,7 +38,8 @@ func build(d: Dictionary) -> void:
 	_walls_from(outline)
 	for r: Dictionary in d.rooms: _room(r)
 	for o: Dictionary in d.doors: _door(o)
-	if d.get("rain", false): _make_rain()
+	if d.has("air") or d.get("rain", false): _make_rain(d.get("air", "rain"))
+	if d.has("backdrop"): _back = Places.backdrop(d.backdrop); add_child(_back)
 	for c: Array in d.get("crates", []): add_crate(Vector3(c[0], 0, c[1]))
 
 func _rect(x: float, z: float, w: float, h: float) -> PackedVector2Array:
@@ -71,7 +73,7 @@ func _world() -> void:
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC; e.tonemap_exposure = 1.12
 	e.fog_enabled = true; e.fog_light_color = Color(th.get("fog", "#1a2230")); e.fog_density = th.get("fog_density", .012); e.fog_sky_affect = .2
 	we.environment = e; add_child(we); _env = e; e.background_color = Color("#040508")
-	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-62, 38, 0); sun.light_color = Color(th.get("sun", "#dfe8ff")); sun.light_energy = th.get("sun_power", .62)
+	var sun := DirectionalLight3D.new(); var sa: Array = th.get("sun_angle", [-62, 38]); sun.rotation_degrees = Vector3(sa[0], sa[1], 0); sun.light_color = Color(th.get("sun", "#dfe8ff")); sun.light_energy = th.get("sun_power", .62)
 	sun.shadow_enabled = Game.settings.shadows; sun.directional_shadow_max_distance = 18; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; sun.shadow_opacity = .8; add_child(sun)
 	# floor to stand on
 	var b := StaticBody3D.new(); b.collision_layer = 1; var cs := CollisionShape3D.new(); cs.shape = WorldBoundaryShape3D.new(); b.add_child(cs); add_child(b)
@@ -150,11 +152,11 @@ func _section(style: String, top: float) -> Array:
 		"car": return [[.06, 0.0, "rubber"], [.06, .14, "trainmetal"], [.0, .2, "trainmetal"], [.0, .98, "tunnel"], [.0, 1.98, "trainmetal"], [.02, 2.1, "col:#d9cfb8"], [.1, 2.34, "col:#d9cfb8"], [.3, 2.58, "trainmetal"], [.62, top, "trainmetal"]]
 		"depot": return [[.12, 0.0, "concrete"], [.12, 1.1, "hazard"], [.12, 1.24, "concrete"], [.0, 1.32, "brick"], [.0, 3.9, "steel"], [.12, 4.0, "steel"], [.12, 4.25, "trainmetal"], [.02, 4.35, "trainmetal"], [.02, top, "steel"]]
 		"none": return []
-	return []
+	return Places.section(style, top)
 
 ## What stands on or in front of a wall of that kind.
 func _dress(k: MeshKit, style: String, a: Vector3, dir: Vector3, n: Vector3, L: float, top: float) -> void:
-	var yaw := atan2(n.x, n.z)
+	var yaw := atan2(n.x, n.z); Places.dress(k, style, a, dir, n, L, top)
 	match style:
 		"car":
 			var c := int(L / 1.55)
@@ -205,6 +207,12 @@ func _rib(k: MeshKit, c: Vector3, dir: Vector3, n: Vector3, top: float) -> void:
 	var y := Vector3(0, 2.05, 0); var f := n * .206
 	k.quad("glow:#ffd9a6", c + y - dir * .05 + f, c + y + dir * .05 + f, c + y + dir * .05 + f + Vector3(0, .42, 0), c + y - dir * .05 + f + Vector3(0, .42, 0), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
 
+## Does a wall, or the pillars on it, stand between the camera and a fighter?
+func _cuts(eye: Vector2, who: Vector2, w: Array) -> bool:
+	if Geometry2D.segment_intersects_segment(eye, who, w[3], w[4]) != null: return true
+	var q := Geometry2D.get_closest_points_between_segments(eye, who, w[3], w[4])
+	return q[0].distance_to(q[1]) < .55 and q[0].distance_to(who) > 1.0
+
 ## Walls behind the camera and props between the camera and the player are not drawn.
 func _process(dt: float) -> void:
 	_motion(dt)
@@ -217,9 +225,9 @@ func _process(dt: float) -> void:
 	var me := Vector2(fc.battle.player.global_position.x, fc.battle.player.global_position.z); var eye := Vector2(c.x, c.z)
 	for w: Array in _walls:      # a wall of the next room can still stand in the way
 		if not w[0].visible: continue
-		if Geometry2D.segment_intersects_segment(eye, me, w[3], w[4]) != null or Geometry2D.get_closest_point_to_segment(eye, w[3], w[4]).distance_to(eye) < .9: w[0].visible = false; continue
+		if _cuts(eye, me, w) or Geometry2D.get_closest_point_to_segment(eye, w[3], w[4]).distance_to(eye) < .9: w[0].visible = false; continue
 		var tg := fc.battle.player.target
-		if tg and is_instance_valid(tg) and not fc.battle.player.free_move and fc.battle.player.dist(tg) < 5.0 and Geometry2D.segment_intersects_segment(eye, Vector2(tg.global_position.x, tg.global_position.z), w[3], w[4]) != null: w[0].visible = false
+		if tg and is_instance_valid(tg) and not fc.battle.player.free_move and fc.battle.player.dist(tg) < 5.0 and _cuts(eye, Vector2(tg.global_position.x, tg.global_position.z), w): w[0].visible = false
 	var p := fc.battle.player.global_position; var a := Vector2(c.x, c.z); var see := [Vector2(p.x, p.z)]
 	var t := fc.battle.player.target
 	if t and is_instance_valid(t) and fc.battle.player.dist(t) < 5.0: see.append(Vector2(t.global_position.x, t.global_position.z))
@@ -240,18 +248,31 @@ func _motion(dt: float) -> void:
 		if _pass.position.z > 190.0: _pass.position.z = -170.0
 	var fc := get_viewport().get_camera_3d() as ForceCamera
 	if fc and data.has("zones"): fc.sway = train_speed / 22.0
+	if _back:
+		var q := fc.global_position if fc else Vector3.ZERO; _back.position = Vector3(q.x, 0, q.z)
+	if _rain and fc: _rain.global_position = fc.global_position + Vector3(sin(fc.yaw), 0, cos(fc.yaw)) * _air[1] + Vector3(0, _air[2], 0)
 	if fc == null or not data.has("zones") or fc.battle == null or not is_instance_valid(fc.battle.player): return
 	var at: String = room_at(fc.battle.player.global_position).get("id", ""); if at == "": return
 	# only the rooms that can be seen from here are drawn
 	var see: Array = data.zones[at] if train_speed < .5 or not data.has("train_rooms") else data.train_rooms
 	for z: String in zones: zones[z].visible = z in see
-	_env.background_mode = Environment.BG_SKY if at in data.get("rain_rooms", []) else Environment.BG_COLOR
-	if _rain: _rain.visible = at in data.rain_rooms; _rain.global_position = fc.global_position + Vector3(sin(fc.yaw), 0, cos(fc.yaw)) * 7.5 + Vector3(0, 4.5, 0)
+	var out: bool = at in data.get("rain_rooms", [])
+	_env.background_mode = Environment.BG_SKY if out or _back else Environment.BG_COLOR
+	if _rain: _rain.visible = out
 
-func _make_rain() -> void:
-	_rain = CPUParticles3D.new(); var k := MeshKit.new(); k.quad("glow:#8ea6c4", Vector3(-.006, -.22, 0), Vector3(.006, -.22, 0), Vector3(.006, .22, 0), Vector3(-.006, .22, 0), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
-	var rm := k.build(false); _rain.mesh = rm.mesh; rm.free(); var m: StandardMaterial3D = MeshKit.mat("glow:#8ea6c4").duplicate(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color.a = .3; m.emission_enabled = false; m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y; m.cull_mode = BaseMaterial3D.CULL_DISABLED; _rain.material_override = m
-	_rain.amount = 320; _rain.lifetime = .5; _rain.preprocess = .5; _rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; _rain.emission_box_extents = Vector3(7, .5, 5.5); _rain.direction = Vector3(.08, -1, 0); _rain.spread = 1.0; _rain.gravity = Vector3.ZERO; _rain.initial_velocity_min = 12; _rain.initial_velocity_max = 14; _rain.local_coords = false
+const AIR := {      # what falls: [colour, how far ahead, how high, half size, how many, seconds, direction, spread, slowest, fastest, box, pull]
+	"rain": ["#8ea6c4", 7.5, 4.5, Vector2(.006, .22), 320, .5, Vector3(.08, -1, 0), 1.0, 12.0, 14.0, Vector3(7, .5, 5.5), Vector3.ZERO],
+	"petals": ["#ff9fb4", 6.0, 3.2, Vector2(.022, .017), 90, 5.0, Vector3(.7, -.55, .2), 25.0, .7, 1.4, Vector3(8, 1.6, 6), Vector3(0, -.08, 0)],
+	"embers": ["#ffa040", 6.0, .2, Vector2(.014, .02), 60, 3.4, Vector3(.1, 1, .1), 30.0, .7, 1.8, Vector3(7, .4, 5), Vector3(0, .25, 0)]}
+var _air: Array = AIR.rain
+
+func _make_rain(kind: String) -> void:
+	_air = AIR[kind]; var q: Vector2 = _air[3]; var col := Color(_air[0])
+	_rain = CPUParticles3D.new(); var k := MeshKit.new(); k.quad("flat:" + _air[0], Vector3(-q.x, -q.y, 0), Vector3(q.x, -q.y, 0), Vector3(q.x, q.y, 0), Vector3(-q.x, q.y, 0), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+	var rm := k.build(false); _rain.mesh = rm.mesh; rm.free(); var m: StandardMaterial3D = MeshKit.mat("flat:" + _air[0]).duplicate(); m.albedo_color = col
+	if kind == "rain": m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color.a = .3; m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
+	_rain.material_override = m; _rain.amount = _air[4]; _rain.lifetime = _air[5]; _rain.preprocess = _air[5]; _rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; _rain.emission_box_extents = _air[10]; _rain.direction = _air[6]; _rain.spread = _air[7]; _rain.gravity = _air[11]; _rain.initial_velocity_min = _air[8]; _rain.initial_velocity_max = _air[9]; _rain.local_coords = false
+	if kind != "rain": _rain.angular_velocity_min = -160; _rain.angular_velocity_max = 160; _rain.angle_min = -180; _rain.angle_max = 180; _rain.scale_amount_min = .6; _rain.scale_amount_max = 1.3
 	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_rain)
 
 func _zone_of(p: Vector3) -> Node3D: return zones[_near(Vector2(p.x, p.z)).id]
@@ -270,8 +291,8 @@ func _room(r: Dictionary) -> void:
 			if not r.get("sky", false):
 				k.quad(cm, Vector3(x0, top, z0), Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x0, top, z1), Vector2(x0, z0) * .3, Vector2(x1, z0) * .3, Vector2(x1, z1) * .3, Vector2(x0, z1) * .3)
 			zn.add_child(k.build(false))
-	if r.get("wall", "") != "car":      # the floor carries on under the walls, for when the camera looks in from outside
-		var g := 5.0; var k := MeshKit.new(); var X0 := x - g; var X1 := x + w + (g if r.get("sides", {}).get("x+", "") != "none" else 0.0); var Z0 := z - g; var Z1 := z + d + g
+	if r.get("wall", "") != "car" and r.get("skirt", true):      # the floor carries on under the walls, for when the camera looks in from outside
+		var g: float = r.get("skirt_size", 5.0); var k := MeshKit.new(); var X0 := x - g; var X1 := x + w + (g if r.get("sides", {}).get("x+", "") != "none" else 0.0); var Z0 := z - g; var Z1 := z + d + g
 		k.quad(fm, Vector3(X0, -.02, Z1), Vector3(X1, -.02, Z1), Vector3(X1, -.02, Z0), Vector3(X0, -.02, Z0), Vector2(X0, Z1) * .25, Vector2(X1, Z1) * .25, Vector2(X1, Z0) * .25, Vector2(X0, Z0) * .25); zn.add_child(k.build(false))
 	var c := Color(r.light)
 	var along_x := w > d; var L := maxf(w, d); var W := minf(w, d)
@@ -328,6 +349,7 @@ func _fit(r: Dictionary, c: Color) -> void:
 				if (i + int(s * 2)) % 2 == 0: _lamp(p - Vector3(0, .5, 0), c, 1.45, 11.5)
 	elif style == "street":
 		_lamp(Vector3(x + 2.5, 4.3, z + 5), Color("#ffcf94"), 1.5, 11); _lamp(Vector3(x + w - 2.5, 4.3, z + 11), Color("#ffcf94"), 1.5, 11); _lamp(Vector3(x + 1.6, 2.6, z + 11.5), Color("#ff6fc0"), 1.6, 7); _lamp(Vector3(x + w - 1.6, 2.6, z + 5), Color("#5fe6ff"), 1.4, 7); _lamp(Vector3(x + w / 2, 3.6, z + d - 1.5), Color("#ff6a4a"), 1.2, 6)
+	elif style != "none": Places.fit(self, r, c)
 	if k.parts.size(): zn.add_child(k.build(false))
 
 func _lamp(p: Vector3, c: Color, e: float, rad: float) -> void:
@@ -386,6 +408,7 @@ func _put(k: MeshKit, c: Vector3, size: Vector3, rad: float, yaw := 0.0) -> Mesh
 
 func _rail_props(r: Dictionary, k: MeshKit) -> void:
 	var x: float = r.rect[0]; var z: float = r.rect[1]; var w: float = r.rect[2]; var d: float = r.rect[3]; var top := _h(r); var at := RailKit.at; var E := PI / 2
+	Places.props(self, r, MeshKit.new())
 	match r.props:
 		"street":
 			RailKit.shop(k, at.call(Vector3(x + .16, 0, z + 11.4), E), 5.2, 5, "#e8a25a"); RailKit.shop(k, at.call(Vector3(x + w - .16, 0, z + 5.2), -E), 5.2, 6, "#4fb8d8"); RailKit.shop(k, at.call(Vector3(x + w - .16, 0, z + 12.6), -E), 4.6, 7, "#c9963a")
@@ -521,7 +544,9 @@ func console(k: MeshKit, X: Transform3D, L: float) -> void:
 
 # ------------------------------------------------------------------ doors
 func _door(o: Dictionary) -> void:
-	var g := Gate.new(); g.position = Vector3(o.at[0], 0, o.at[1]); g.rotation.y = deg_to_rad(o.yaw); add_child(g); g.setup(o.w, float(o.get("h", H)) / float(o.get("scale", 1.0)), o.get("mats", ["hazard", "steel", "upper"])); g.scale.y = o.get("scale", 1.0); gates[o.gate] = g; _things.append([g, Vector2(o.at[0], o.at[1]), float(o.w) * .5])
+	var g := Gate.new(); g.position = Vector3(o.at[0], 0, o.at[1]); g.rotation.y = deg_to_rad(o.yaw); add_child(g); g.setup(o.w, float(o.get("h", H)) / float(o.get("scale", 1.0)), o.get("mats", ["hazard", "steel", "upper"])); g.scale.y = o.get("scale", 1.0); gates[o.gate] = g
+	if o.get("roof", false): var rk := MeshKit.new(); Places.gate_roof(rk, RailKit.at(g.position, g.rotation.y), o.w); _zone_of(g.position - Vector3(sin(g.rotation.y), 0, cos(g.rotation.y)) * 1.5).add_child(rk.build(false))
+	_things.append([g, Vector2(o.at[0], o.at[1]), float(o.w) * .5])
 
 func add_crate(p: Vector3) -> void:
 	var c := Crate.new(); c.position = p; add_child(c)

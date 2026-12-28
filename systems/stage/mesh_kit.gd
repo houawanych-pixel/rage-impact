@@ -33,13 +33,43 @@ void fragment() {
 	ALBEDO = c * .8;
 }"""
 
+const NOISE := """
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+"""
+const WATER := """shader_type spatial;
+""" + NOISE + """void fragment() {
+	vec2 p = UV * 1.4; float a = vn(p + TIME * .22) + .5 * vn(p * 2.3 - TIME * .3); float b = vn(p + vec2(7.0) - TIME * .2) + .5 * vn(p * 2.1 + TIME * .27);
+	ALBEDO = mix(vec3(.05, .13, .15), vec3(.16, .26, .26), a * .6); ROUGHNESS = .08; METALLIC = .3; SPECULAR = .8; NORMAL_MAP = vec3(.5 + (a - .75) * .35, .5 + (b - .75) * .35, 1.0); EMISSION = vec3(.5, .26, .14) * smoothstep(1.05, 1.35, a) * .35;
+}"""
+const LAVA := """shader_type spatial;
+render_mode unshaded;
+""" + NOISE + """void fragment() {
+	vec2 p = UV * 3.0 + vec2(0.0, TIME * .12); float n = vn(p * 1.5 + vn(p * 3.0 + TIME * .2)) * .65 + vn(p * 4.0 - TIME * .15) * .35;
+	ALBEDO = mix(vec3(.5, .07, .01), vec3(1.0, .42, .05), smoothstep(.25, .55, n)) + vec3(.4, .45, .25) * smoothstep(.6, .85, n);
+}"""
+const FALLS := """shader_type spatial;
+render_mode unshaded, cull_disabled;
+""" + NOISE + """void fragment() {
+	float n = vn(vec2(UV.x * 26.0, UV.y * 2.0 - TIME * 2.2)) * .6 + vn(vec2(UV.x * 60.0, UV.y * 5.0 - TIME * 3.4)) * .4; float e = smoothstep(0.0, .2, UV.x) * smoothstep(1.0, .8, UV.x);
+	ALBEDO = mix(vec3(.62, .55, .56), vec3(1.0, .93, .88), n); ALPHA = e * (.35 + n * .6);
+}"""
+const SHADERS := {"tunnel": TUNNEL, "carwin": CARWIN, "water": WATER, "lava": LAVA, "falls": FALLS}
+
 static func mat(n: String) -> Material:
 	if _mats.has(n): return _mats[n]
-	if n in ["tunnel", "carwin"]:
-		var sm := ShaderMaterial.new(); sm.shader = Shader.new(); sm.shader.code = TUNNEL if n == "tunnel" else CARWIN; _mats[n] = sm; return sm
+	if SHADERS.has(n):
+		var sm := ShaderMaterial.new(); sm.shader = Shader.new(); sm.shader.code = SHADERS[n]; _mats[n] = sm; return sm
 	var m := StandardMaterial3D.new()
 	if n.begins_with("glow:"):
 		var c := Color(n.substr(5)); m.albedo_color = c; m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 2.2; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	elif n.begins_with("flat:"):
+		m.albedo_color = Color(n.substr(5)); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.disable_fog = true; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	elif n == "city":
+		m.albedo_texture = load("res://assets/environments/city_c.jpg"); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.disable_fog = true
+	elif n in ["blossom", "pine", "bamboo", "link"]:      # cut-out cards
+		m.albedo_texture = load("res://assets/environments/%s.png" % n); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = .45; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = {"blossom": Color(.92, .8, .78), "pine": Color(.62, .5, .5), "bamboo": Color(.85, .74, .66), "link": Color(.42, .44, .5)}[n]
 	elif n in ["screen", "signs", "posters"]:
 		m.albedo_texture = load("res://assets/environments/%s_c.jpg" % n); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.25, 1.25, 1.25) if n != "posters" else Color(.62, .62, .62)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC

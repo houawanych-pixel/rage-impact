@@ -79,6 +79,10 @@ func _attack(p: Pad, t: Fighter) -> int:
 
 func _continue_string(_p: Pad, _t: Fighter) -> void:
 	if f.frame != int(f.move.startup) + 1: return
+	if not f._ez.is_empty():      # one on one: the computer uses the whole strings as well
+		if not f.hit_ids.is_empty() and rng.randf() < s("combo", .0): press(f._ez[1])
+		else: _back_off()
+		return
 	if string_left > 0:
 		for n: Dictionary in f.moves():
 			if n.get("from", "") == f.move.id and (not f.hit_ids.is_empty() or rng.randf() < .55):

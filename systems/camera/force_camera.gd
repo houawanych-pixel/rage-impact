@@ -7,6 +7,7 @@ const REF := {"fov": 42.0, "height": 2.15, "depth": 3.55, "pitch": 13.0, "angle_
 
 var battle: Battle
 var yaw := 0.0                 # direction the camera looks (0 = +Z)
+var versus := false             # side view for one on one
 var guide: Callable            # stage direction at a position (yaw), set by the stage
 var bounds := AABB()
 var _side := 1.0
@@ -26,7 +27,7 @@ func _ready() -> void:
 	fov = REF.fov; near = .08; far = 160; keep_aspect = Camera3D.KEEP_HEIGHT; current = true
 
 func snap(p: Vector3, y: float) -> void:
-	yaw = y; _focus = p; _depth = REF.explore_depth; _place(1.0)
+	yaw = y; _focus = p; _depth = REF.explore_depth if not versus else 4.2; _place(1.0)
 
 func shake(a: float) -> void: _shake = maxf(_shake, a * Game.settings.shake)
 
@@ -40,6 +41,7 @@ func step(dt: float) -> void:
 	_t += dt
 	var p := battle.player if battle else null
 	if p == null or not is_instance_valid(p): return
+	if versus and p.target and is_instance_valid(p.target): _versus(p, p.target, dt); return
 	var ground := p.global_position
 	_focus = _focus.lerp(ground, 1.0 - exp(-9.0 * dt))
 	var tgt := p.target
@@ -68,6 +70,18 @@ func step(dt: float) -> void:
 		yaw = lerp_angle(yaw, g, 1.0 - exp(-1.9 * dt))
 	var k := 1.0 - exp(-4.0 * dt)
 	_depth = lerpf(_depth, d_want, k); _height = lerpf(_height, h_want, k); _pitch = lerpf(_pitch, pi_want, k); _lat = lerpf(_lat, lat_want, k)
+	_place(dt)
+
+## One on one: the camera looks across the line between the fighters and keeps both in the picture.
+func _versus(p: Fighter, t: Fighter, dt: float) -> void:
+	var line := p.flat(t.global_position - p.global_position); var dist := line.length()
+	if dist > .3:
+		var fy := atan2(line.x, line.z); var a := fy + PI / 2; var b := fy - PI / 2
+		var want := a if absf(angle_difference(yaw, a)) <= absf(angle_difference(yaw, b)) else b
+		yaw = lerp_angle(yaw, want, 1.0 - exp(-4.5 * dt))
+	_focus = _focus.lerp((p.global_position + t.global_position) / 2, 1.0 - exp(-10.0 * dt))
+	var k := 1.0 - exp(-5.0 * dt); var up := maxf(p.air_y, t.air_y)
+	_depth = lerpf(_depth, clampf(3.1 + dist * .55, 3.7, 7.0), k); _height = lerpf(_height, 1.42 + up * .25, k); _pitch = lerpf(_pitch, 4.0, k); _lat = lerpf(_lat, 0.0, k)
 	_place(dt)
 
 func _place(dt: float) -> void:

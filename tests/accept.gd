@@ -48,6 +48,19 @@ func _ready() -> void:
 			b.hit_landed.disconnect(cb); a.easy = false
 			check(got == l, "%s %s wanted %s got %s" % [c, k, l, got])
 			if "v" in OS.get_cmdline_user_args(): print("   ", c, " ", k, " ", l.size(), " hits  damage ", dmg[0])
+	print("1c. Chain throws, and the side-view stick in one on one")
+	for c: String in Lib.chars:
+		for m: Dictionary in Lib.move_list(c):
+			if not m.has("chain"): continue
+			arena(c, 1.0); b.start_grapple(a, v, m.grapple, m.chain); var seen := []
+			for i in 420:
+				if b.grapples.size() and not b.grapples[0].g.id in seen: seen.append(b.grapples[0].g.id)
+				press(5 if i % 14 < 3 and seen.size() <= m.chain.size() else 0)
+			check(seen == [m.grapple] + m.chain, "%s %s chained %s" % [c, m.name, seen])
+	for sd: float in [1.0, -1.0]:
+		arena("mambo", 1.5); b.versus = true; var cm := ForceCamera.new(); add_child(cm); cm.battle = b; b.cam = cm; cm.versus = true; a.global_position = Vector3(sd * .8, 0, 0); v.global_position = Vector3(-sd * .8, 0, 0); a.heading = -sd * PI / 2
+		var pi := PlayerInput.new(); var tp := TouchPad.new(); pi.battle = b; pi.touch = tp; cm.yaw = 0; tp.stick = Vector2(sd * .7, -.7); pi.poll(a); check(a.pad.rel == "f" and a.pad.crouch, "diagonal down + towards from side %s gives %s" % [sd, a.pad.dir_name()])
+		tp.stick = Vector2(-sd, 0); pi.poll(a); check(a.pad.rel == "b" and not a.pad.crouch, "away from side %s" % sd); tp.free(); b.versus = false; b.cam = null; cm.queue_free()
 	print("2. Commands reach the right move through the controls")
 	for c: String in Lib.chars:
 		for m: Dictionary in Lib.move_list(c):

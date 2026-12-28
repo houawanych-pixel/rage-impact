@@ -1,0 +1,57 @@
+{
+ "number": 0,
+ "boss": "",
+ "doors": [],
+ "encounters": [],
+ "items": [],
+ "crates": [],
+ "hidden": true,
+ "versus": true,
+ "path": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   14
+  ]
+ ],
+ "id": "vs_foundry",
+ "name": "Iron Foundry",
+ "intro": "Open furnaces, running slag and heavy chains.",
+ "start": [
+  0,
+  6.5,
+  0
+ ],
+ "air": "embers",
+ "theme": {
+  "sky": "#120806",
+  "horizon": "#3a1408",
+  "ambient": "#c4b4b4",
+  "ambient_power": 0.8,
+  "fog": "#2a120a",
+  "fog_density": 0.012,
+  "sun": "#ffe0c8",
+  "sun_power": 0.6
+ },
+ "rooms": [
+  {
+   "id": "ring",
+   "rect": [
+    -7.5,
+    0,
+    15,
+    13
+   ],
+   "wall": "foundry",
+   "floor": "plate",
+   "ceiling": "plate",
+   "light": "#ffc08a",
+   "props": "vs_foundry",
+   "h": 8.0,
+   "skirt_size": 6
+  }
+ ]
+}

@@ -42,6 +42,12 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v0.5 (2026-12-28)
+- [x] Versus: one on one, best of three, side camera, three full 3D arenas (Neon Roof, Crimson Court, Iron Foundry), Easy, Normal and Hard computer opponent.
+- [x] Two grapplers: Granite (seven throws) and Tether (six throws). Four new throws: Suplex, Cyclone Driver, Rock Slam, Whirl Toss. Chain throws.
+- [x] Stage 3, Crimson Peak: trail, court, cloister, bell hall, gorge bridge, garden, library, summit. New enemies and boss, Abbot Inkwell.
+- [ ] Versus against another person.
+
 ## v0.4 (2026-12-28)
 - [x] Stage 2, Blackline Terminal: street, concourse, passage, platform, two cars of a moving train, depot, signal room, roundhouse. Bot clears it with all four fighters on Normal.
 - [x] New enemies: Line Raider, Line Enforcer, Night Duelist, Iron Railbreaker. New boss: The Conductor, two phases.
