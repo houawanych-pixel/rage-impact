@@ -16,6 +16,7 @@ var _press_t := -99
 var _last_rel := "n"
 var _taps: Array = []           # [[dir, tick]]
 var consumed := false
+var strict := false              # AI: never merge two separate presses into one
 
 const BUFFER := 9               # frames a press stays alive
 const PLINK := 3                # frames allowed between two buttons pressed together
@@ -25,7 +26,7 @@ func step(buttons: int) -> void:
 	var new := buttons & ~held
 	held = buttons
 	if new:
-		_press = (_press | new) if tick - _press_t <= PLINK and not consumed else new
+		_press = (_press | new) if tick - _press_t <= PLINK and not consumed and not strict else new
 		_press_t = tick; consumed = false
 	if rel != _last_rel:
 		_taps.append([rel, tick]); if _taps.size() > 8: _taps.pop_front()

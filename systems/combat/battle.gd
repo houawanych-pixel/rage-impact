@@ -193,9 +193,9 @@ func _resolve(a: Fighter, v: Fighter, m: Dictionary) -> void:
 	var heavy: bool = m.fx == "heavy" or res in ["launch", "knock", "slam"]
 	var stop := (11 if heavy else 7) + (4 if counter else 0)
 	a.hitstop = stop; v.hitstop = stop + 1
-	Sfx.play("hit_heavy" if heavy else "hit", point); fx.spark(point, "counter" if counter else ("heavy" if heavy else "light"), away)
+	Sfx.play(m.sfx if Sfx.bank.has(m.sfx) else ("hit_heavy" if heavy else "hit"), point); fx.spark(point, "counter" if counter else (m.fx if not m.fx in ["light", "heavy"] else ("heavy" if heavy else "light")), away)
 	if cam: cam.shake(float(m.shake) + (.03 if counter else 0.0))
-	v.rig.set_flash(Color(1, .9, .7, .35)); get_tree().create_timer(.05).timeout.connect(func() -> void: if is_instance_valid(v): v.rig.set_flash(Color(0, 0, 0, 0)))
+	v.rig.set_flash(Color(1, .8, .5, .14)); get_tree().create_timer(.05).timeout.connect(func() -> void: if is_instance_valid(v): v.rig.set_flash(Color(0, 0, 0, 0)))
 	var info := {"blocked": false, "damage": hurt, "counter": counter, "combo": v.combo, "total": v.combo_dmg, "adv": int(m.on_hit), "move": m, "juggle": in_air, "result": res}
 	hit_landed.emit(a, v, info); v.last_hit = info
 	if a == player: stats.hits += 1; stats.max_combo = maxi(stats.max_combo, v.combo); stats.damage += hurt; score += int(m.damage) * 10

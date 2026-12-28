@@ -57,7 +57,7 @@ func spark(p: Vector3, kind: String, dir := Vector3.ZERO) -> void:
 	var q := p + ((cam.global_position - p).normalized() * .25 if cam else Vector3.ZERO)
 	var s: float = {"light": .75, "heavy": 1.25, "counter": 1.45, "block": .7, "parry": 1.1}.get(kind, .8)
 	_quad("burst", q, c, s * .45, s, .16); _quad("burst", q, Color(1, 1, 1, .9), s * .25, s * .5, .09)
-	if kind != "light": _quad("ring", q, Color(c, .8), s * .3, s * 1.5, .2)
+	if kind != "light": _quad("ring", q, Color(c, .45), s * .2, s * .95, .16)
 	for i in (4 if kind == "light" else 8):
 		var v := (Vector3(randf() - .5, randf() - .2, randf() - .5) + dir * .7).normalized() * randf_range(2.0, 5.0)
 		_quad("burst", q, c, .13, .02, randf_range(.15, .3), true, v)

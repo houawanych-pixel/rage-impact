@@ -7,14 +7,15 @@
    "hide": [
     "Weapon"
    ],
-   "tint": "#c9d6b0",
+   "tint": "#e0c79c",
+   "bright": 2.4,
    "height": 1.78,
    "hp": 20,
    "walk": 1.7,
    "run": 4.6,
    "power": 0.8,
    "down_time": 80,
-   "drop": 0.1,
+   "drop": 0.18,
    "time": 2,
    "ai": {
     "block": 0.12,
@@ -39,14 +40,15 @@
    "hide": [
     "Weapon"
    ],
-   "tint": "#aebdd8",
+   "tint": "#9fb0c8",
+   "bright": 2.0,
    "height": 1.8,
    "hp": 32,
    "walk": 1.8,
    "run": 4.9,
    "power": 0.9,
    "down_time": 66,
-   "drop": 0.14,
+   "drop": 0.2,
    "time": 3,
    "moves": "trainee",
    "ai": {
@@ -55,7 +57,7 @@
     "interrupt": 0.03,
     "punish": 0.25,
     "string": 1,
-    "throw": 0.05,
+    "throw": 0.03,
     "aggression": 0.45,
     "openers": [
      "1",
@@ -74,14 +76,15 @@
    "hide": [
     "Weapon"
    ],
-   "tint": "#ff9a86",
+   "tint": "#ff7a5c",
+   "bright": 2.8,
    "height": 1.8,
    "hp": 48,
    "walk": 2.0,
    "run": 5.4,
    "power": 1.0,
    "down_time": 50,
-   "drop": 0.22,
+   "drop": 0.28,
    "time": 4,
    "break": 0.15,
    "ai": {
@@ -90,7 +93,7 @@
     "interrupt": 0.08,
     "punish": 0.45,
     "string": 2,
-    "throw": 0.1,
+    "throw": 0.05,
     "aggression": 0.7,
     "openers": [
      "1",
@@ -111,7 +114,7 @@
    "id": "heavy",
    "name": "Gate Crusher",
    "model": "guard",
-   "tint": "#d8c8ff",
+   "bright": 1.7,
    "height": 2.02,
    "hp": 85,
    "walk": 1.5,
@@ -129,7 +132,7 @@
     "interrupt": 0.1,
     "punish": 0.3,
     "string": 0,
-    "throw": 0.25,
+    "throw": 0.14,
     "aggression": 0.5,
     "range": 1.5,
     "openers": [
@@ -146,6 +149,7 @@
    "id": "drakus",
    "name": "Drakus",
    "model": "drakus",
+   "bright": 1.8,
    "height": 2.0,
    "hp": 230,
    "walk": 2.0,
@@ -162,7 +166,7 @@
     "interrupt": 0.12,
     "punish": 0.55,
     "string": 2,
-    "throw": 0.14,
+    "throw": 0.08,
     "aggression": 0.75,
     "range": 1.6,
     "openers": [
@@ -183,7 +187,7 @@
      "block": 0.5,
      "sidestep": 0.2,
      "string": 3,
-     "throw": 0.2,
+     "throw": 0.12,
      "aggression": 0.95,
      "punish": 0.7,
      "openers": [

@@ -44,6 +44,7 @@ var anim_t := 0.0
 var move_speed := 0.0
 var last_hit := {}             # for the training display
 var _lunge_left := 0.0
+var _lunge_rate := 0.0
 var _clip_prev := 0.0
 var _hold := ""                # grapple clip control
 var radius := .36
@@ -54,6 +55,7 @@ func setup(fid: String, b: Battle, t: int, tint := Color.WHITE) -> void:
 	name = fid
 	rig = FighterRig.new(); add_child(rig)
 	var tc: Color = Color(data.tint) if data.has("tint") else tint
+	var br: float = data.get("bright", 1.0); tc = Color(tc.r * br, tc.g * br, tc.b * br)
 	rig.setup(Lib.model(data.model), data.model, data.get("height", 1.8), tc)
 	for m in rig.meshes:
 		for h: String in data.get("hide", []):
@@ -62,7 +64,7 @@ func setup(fid: String, b: Battle, t: int, tint := Color.WHITE) -> void:
 	radius = data.get("radius", .36)
 	_shape = CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = radius; c.height = 1.6
 	_shape.shape = c; _shape.position.y = .85; add_child(_shape)
-	collision_layer = 0; collision_mask = 1; floor_snap_length = .4; motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
+	collision_layer = 0; collision_mask = 1; floor_snap_length = .4; motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; wall_min_slide_angle = 0.0
 	enter(S.STAND)
 
 func moves() -> Array: return Lib.move_list(data.get("moves", id))
@@ -156,11 +158,9 @@ func _slide(v: Vector3, _dt: float) -> void:
 	if not (state in [S.AIR, S.KO]): vel = vel * .82
 	velocity = Vector3(v.x, 0, v.z)
 	if not (state in [S.AIR, S.KO]): velocity += flat(vel)
-	var before := global_position
-	velocity.y = -3.0
 	move_and_slide()
+	global_position.y = 0.0          # stages are flat for now; air_y carries height
 	if is_on_wall() and state == S.AIR and flat(vel).length() > 2.5: battle.wall_hit(self, get_wall_normal())
-	if global_position.y < -8.0: global_position = before + Vector3.UP
 
 func face(p: Vector3, max_deg := 360.0) -> void:
 	var d := flat(p - global_position)
@@ -251,7 +251,7 @@ func _step(dt: float) -> Vector3:
 	if frame >= 17:
 		if pad.rel == ("l" if step_dir > 0 else "r"): step_repeat = 1; state = S.WALK   # holding walks around the opponent
 		else: enter(S.STAND)
-	return side() * step_dir * (5.4 * maxf(.1, 1.0 - frame / 15.0))
+	return side() * step_dir * (7.4 * maxf(.08, 1.0 - frame / 15.0))
 
 func _jump(dt: float) -> Vector3:
 	anim_t += dt * 1.25; rig.pose(an("jump"), anim_t)
@@ -311,7 +311,8 @@ func start(m: Dictionary) -> void:
 	air_y = 0.0; step_repeat = 0
 	if target and not free_move: face(target.global_position, 60)
 	_clip_prev = m.clip_start
-	_lunge_left = float(m.lunge) + (.4 if from_run else 0.0)
+	# a little extra reach towards a falling body keeps juggles alive
+	_lunge_left = float(m.lunge) + (.4 if from_run else 0.0) + (.6 if target and target.airborne() else 0.0); _lunge_rate = _lunge_left * 2.4 / float(m.startup)
 	rig.pose(m.clip, m.clip_start, .055 if int(m.startup) < 14 else .08)
 	anim_t = m.clip_start
 
@@ -328,7 +329,7 @@ func _attack(dt: float) -> Vector3:
 		# step into range so the limb really connects
 		var gap := dist(target) - (float(m.reach) * .92 + target.radius * .5) - v.dot(fwd()) * dt
 		if gap > 0.0 and _lunge_left > 0.0:
-			var s := minf(minf(gap, _lunge_left), float(m.lunge) * 2.4 / su); _lunge_left -= s; v += fwd() * s / dt
+			var s := minf(minf(gap, _lunge_left), _lunge_rate); _lunge_left -= s; v += fwd() * s / dt
 		elif gap < -.05 and v.dot(fwd()) > 0: v -= fwd() * v.dot(fwd()) * .8
 	if m.has("hop"):      # flying attacks leave the ground
 		var k := clampf(frame / float(su + int(m.active) + 8), 0, 1); air_y = 4 * k * (1 - k) * float(m.hop)

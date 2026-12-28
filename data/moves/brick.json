@@ -166,12 +166,12 @@
    "height": "mid",
    "on_hit": 0,
    "on_block": -10,
-   "recovery": 29,
+   "recovery": 21,
    "result": "launch",
    "speed": 1.6,
    "launch": [
-    6.2,
-    0.8
+    7.2,
+    0.3
    ]
   },
   {
@@ -225,7 +225,7 @@
    "box_y": 1.35,
    "clip_hit": 0.62,
    "limb": "RP",
-   "lunge": 1.0,
+   "lunge": 1.2,
    "shake": 0.09,
    "big": true
   },
@@ -242,7 +242,7 @@
    "recovery": 28,
    "result": "knock",
    "speed": 1.8,
-   "lunge": 1.0
+   "lunge": 1.2
   },
   {
    "id": "ws2",
@@ -254,12 +254,12 @@
    "height": "mid",
    "on_hit": 0,
    "on_block": -11,
-   "recovery": 28,
+   "recovery": 21,
    "result": "launch",
    "speed": 1.8,
    "launch": [
-    6.0,
-    0.9
+    7.2,
+    0.3
    ]
   },
   {
@@ -445,7 +445,6 @@
    "level": 2,
    "steps": [
     "df2",
-    "p2",
     "jab",
     "jab2"
    ],
@@ -456,7 +455,6 @@
    "level": 2,
    "steps": [
     "df2",
-    "jab",
     "f2"
    ],
    "tip": ""
@@ -466,7 +464,7 @@
    "level": 3,
    "steps": [
     "ws2",
-    "p2",
+    "jab",
     "f2"
    ],
    "tip": ""

@@ -20,7 +20,7 @@ func save() -> void:
 	var f := FileAccess.open(PATH, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify({"settings": settings, "progress": progress, "keys": keys, "pads": pads}))
 
-func difficulty_damage() -> float: return [.6, .85, 1.15][int(settings.difficulty)]
+func difficulty_damage() -> float: return [.35, .5, .85][int(settings.difficulty)]
 func touch() -> bool: return settings.touch == 1 or (settings.touch == -1 and DisplayServer.is_touchscreen_available())
 
 func trained(c: String, m: String) -> void:

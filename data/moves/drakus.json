@@ -175,7 +175,7 @@
    "result": "launch",
    "launch": [
     6.2,
-    0.8
+    0.4
    ]
   },
   {
@@ -211,7 +211,7 @@
    "recovery": 32,
    "result": "knock",
    "hop": 0.4,
-   "lunge": 1.0
+   "lunge": 1.2
   },
   {
    "id": "ss4",

@@ -19,7 +19,7 @@ var _wait_block := 0
 
 func _init(fighter: Fighter, battle: Battle) -> void:
 	f = fighter; b = battle; skill = f.data.get("ai", {}); rng.seed = hash(f.get_instance_id())
-	circle = 1 if rng.randf() < .5 else -1; ring = rng.randf_range(2.3, 3.2); cool = rng.randi_range(20, 60)
+	f.pad.strict = true; circle = 1 if rng.randf() < .5 else -1; ring = rng.randf_range(2.3, 3.2); cool = rng.randi_range(20, 60)
 
 func s(k: String, d: float) -> float:
 	var v: float = skill.get(k, d)
@@ -88,13 +88,13 @@ func _continue_string(_p: Pad, _t: Fighter) -> void:
 func _back_off() -> void:
 	plan = "circle"; timer = 0; b.give_token(f)
 	var a := s("aggression", .5)
-	cool = int(rng.randf_range(60, 130) * (1.3 - a))
+	cool = int(rng.randf_range(85, 165) * (1.3 - a))
 	ring = rng.randf_range(1.9, 3.0)
 
 func _circle(p: Pad, t: Fighter, d: float) -> void:
 	if d > ring + 3.0: p.rel = "f"; p.run = true; return
 	if d > ring + .5: p.rel = "f"; return
-	if d < ring - .6: p.rel = "b"; return
+	if d < ring - .6 and timer % 3 != 0: p.rel = "b"; return
 	# spread out around the player, but stay where the camera can see
 	if timer % 40 == 0: circle = 1 if rng.randf() < .5 else -1
 	var push := 0.0
@@ -104,7 +104,7 @@ func _circle(p: Pad, t: Fighter, d: float) -> void:
 			if absf(a) < .7: push += signf(a)
 	if b.cam and t == b.player:
 		var back := angle_difference(_ang(t, f), b.cam.yaw)
-		if absf(back) > 2.2: push -= signf(back) * 1.5
+		if absf(back) > 1.9: push -= signf(back) * 3.0
 	if push != 0.0: circle = 1 if push < 0.0 else -1
 	if push != 0.0 or timer % 90 < 38: f.step_repeat = 1; p.rel = "l" if circle > 0 else "r"
 	if p.rel in ["l", "r"] and f.state == Fighter.S.STAND: f.state = Fighter.S.WALK

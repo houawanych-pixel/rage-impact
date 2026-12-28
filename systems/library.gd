@@ -15,6 +15,7 @@ var _scenes := {}
 
 const USER_CLIPS := "user://clips/"
 const USER_MOVES := "user://moves/"
+const USER_THROWS := "user://grapples/"
 
 func _enter_tree() -> void: reload()
 
@@ -29,6 +30,9 @@ func reload() -> void:
 	for f in _files("res://data/grapples/", "json"):
 		var d: Dictionary = read_json("res://data/grapples/" + f)
 		for g: Dictionary in d.grapples: grapples[g.id] = g
+	for f in _files(USER_THROWS, "json"):
+		var g: Variant = read_json(USER_THROWS + f)
+		if g is Dictionary and g.has("id"): grapples[g.id] = g
 	for f in _files("res://data/enemies/", "json"):
 		var d: Dictionary = read_json("res://data/enemies/" + f)
 		for e: Dictionary in d.enemies: enemies[e.id] = e
@@ -108,6 +112,10 @@ func save_move(char_id: String, m: Dictionary) -> void:
 	_merge(d.moves, m)
 	var f := FileAccess.open(path, FileAccess.WRITE); f.store_string(JSON.stringify(d, "  ")); f.close()
 	changed.emit()
+
+func save_grapple(g: Dictionary) -> void:
+	grapples[g.id] = g; DirAccess.make_dir_recursive_absolute(USER_THROWS)
+	var f := FileAccess.open(USER_THROWS + String(g.id).validate_filename() + ".json", FileAccess.WRITE); f.store_string(JSON.stringify(g, "  ")); f.close()
 
 func delete_user_move(char_id: String, move_id: String) -> void:
 	var path := USER_MOVES + char_id + ".json"

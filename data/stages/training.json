@@ -1,0 +1,40 @@
+{
+ "id": "training",
+ "name": "Practice Hall",
+ "number": 0,
+ "boss": "",
+ "intro": "",
+ "start": [
+  0,
+  4,
+  0
+ ],
+ "rooms": [
+  {
+   "id": "hall",
+   "rect": [
+    -9,
+    -2,
+    18,
+    20
+   ],
+   "light": "#e6ecff",
+   "props": ""
+  }
+ ],
+ "doors": [],
+ "path": [
+  [
+   0,
+   -2
+  ],
+  [
+   0,
+   18
+  ]
+ ],
+ "encounters": [],
+ "items": [],
+ "crates": [],
+ "hidden": true
+}

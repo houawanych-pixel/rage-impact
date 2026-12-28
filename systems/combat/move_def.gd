@@ -21,8 +21,8 @@ static func complete(m: Dictionary, char_id: String) -> void:
 	_d(m, "on_hit", 3); _d(m, "on_block", -10 if kick else -4)
 	var ht: float = Lib.fighter(char_id).get("height", 1.8)
 	_d(m, "reach", snappedf((c.strike_reach if c and c.strike_reach > 0 else .8) * .95 * ht / 1.8 + .12, .01))
-	_d(m, "width", .34); _d(m, "lunge", .45); _d(m, "travel", 1.0)
-	_d(m, "push", .35 if kick else .2); _d(m, "launch", [6.2, 1.0]); _d(m, "tracking", 3.0)
+	_d(m, "width", .34); _d(m, "lunge", 1.15 if m.cmd_dir in ["u", "run"] or m.has("hop") else .45); _d(m, "travel", 1.0)
+	_d(m, "push", .35 if kick else .2); _d(m, "launch", [6.2, .5]); _d(m, "tracking", 3.5 if float(m.width) >= .5 else .35)
 	_d(m, "speed", 1.45); _d(m, "sfx", "heavy" if int(m.damage) >= 18 else "light"); _d(m, "fx", "heavy" if int(m.damage) >= 18 else "light"); _d(m, "shake", .05 if int(m.damage) >= 18 else 0.0)
 	var hit: float = m.get("clip_hit", c.strike_time if c else .3)
 	m.clip_hit = hit
