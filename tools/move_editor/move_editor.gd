@@ -71,8 +71,8 @@ func pick_file(target := "move") -> void:
 	_target = target
 	if OS.has_feature("web"):
 		_js = JavaScriptBridge.create_callback(func(args: Array) -> void: _got(Marshalls.base64_to_raw(args[1]), args[0]))
-		JavaScriptBridge.get_interface("window").yoinkFile = _js
-		JavaScriptBridge.get_interface("window").yoinkPick()
+		JavaScriptBridge.get_interface("window").rageFile = _js
+		JavaScriptBridge.get_interface("window").ragePick()
 	else:
 		if _fd == null:
 			_fd = FileDialog.new(); _fd.access = FileDialog.ACCESS_FILESYSTEM; _fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE; _fd.use_native_dialog = true; _fd.filters = PackedStringArray(["*.bvh,*.glb,*.gltf,*.fbx ; Motion files"]); ui.add_child(_fd)

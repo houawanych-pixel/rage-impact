@@ -1,5 +1,5 @@
-# Project Yoink
-A 3D martial arts Force-mode game in Godot 4.3. Private development project.
+# Rage Impact
+A 3D martial arts Force-mode game in Godot 4.3. Part of Hova Matrix.
 
 - Open this folder in Godot 4.3 and press Play.
 - **New fighter:** put a rigged GLB in `assets/characters`, add `data/characters/<id>.json` and `data/moves/<id>.json`. No code.
@@ -13,3 +13,5 @@ Controls: stick or WASD to move. U I J K = left punch, right punch, left kick, r
 
 ## Credits
 Motion: CMU Graphics Lab Motion Capture Database (free to use, also commercially); Mesh2Motion and Quaternius (CC0); clips from the owner's shared motion library. Characters: the owner's own models. Font: Saira (Open Font License).
+
+Code, story and characters are all rights reserved (see LICENSE). The credited third-party motion, fonts and tools keep their own licenses.

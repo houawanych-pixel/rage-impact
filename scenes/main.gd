@@ -63,7 +63,7 @@ func _unhandled_input(e: InputEvent) -> void:
 # ------------------------------------------------------------------ menu
 func menu() -> void:
 	clear(); mode = "menu"; _backdrop(Game.fighter); Sfx.music("menu")
-	var t := UI.label("PROJECT YOINK", 86, UI.PAPER, 800); t.position = Vector2(64, 60); ui.add_child(t)
+	var t := UI.label("RAGE IMPACT", 86, UI.PAPER, 800); t.position = Vector2(64, 60); ui.add_child(t)
 	var s := UI.label("Pick a fighter. Walk in. Fight your way out.", 24, UI.DIM); s.position = Vector2(70, 168); ui.add_child(s)
 	var v := _col(); v.position = Vector2(66, 240); ui.add_child(v)
 	var first := UI.button("Force Mode", func() -> void: select("force"), 28); v.add_child(first)

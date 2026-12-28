@@ -1,7 +1,7 @@
 config_version=5
 
 [application]
-config/name="Project Yoink"
+config/name="Rage Impact"
 config/version="0.1"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
@@ -13,6 +13,7 @@ buses/default_bus_layout=""
 Game="*res://systems/game.gd"
 Lib="*res://systems/library.gd"
 Sfx="*res://systems/audio/sfx.gd"
+AuroraLink="*res://systems/aurora_link.gd"
 
 [display]
 window/size/viewport_width=1280

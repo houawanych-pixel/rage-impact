@@ -4,7 +4,7 @@ Sources: Tekken Wiki "Tekken Force (Mode)", Wikipedia (Tekken 4, Tekken 6), Game
 No gameplay video was watched. Items marked **Assumed** still need checking against footage.
 
 ## Measured or documented
-| Topic | Reference | In Yoink |
+| Topic | Reference | In Rage Impact |
 |---|---|---|
 | Camera height | about 2.2 m (worked out from how two enemies of the same size shrink with distance) | 2.15 m |
 | Camera tilt | about 14 degrees down, if the lens is about 40 degrees | 13 degrees, 42 degree lens |
@@ -23,9 +23,9 @@ No gameplay video was watched. Items marked **Assumed** still need checking agai
 | Enemies at once | T3: two. T4 screenshot: three standing | two to four, at most two attacking |
 
 ## Assumed (needs footage)
-- Stick directions in a fight. Yoink uses up = towards, down = away, sides = sidestep.
+- Stick directions in a fight. Rage Impact uses up = towards, down = away, sides = sidestep.
 - Clock length per area (60 s here), stage length, walking speed, how fast the camera turns.
 - How soldiers wait their turn.
 
-## Known complaints about the later mode (Tekken 6) that Yoink avoids on purpose
+## Known complaints about the later mode (Tekken 6) that Rage Impact avoids on purpose
 Reviews criticised its camera, its lock-on and being locked down by a crowd. So: the camera turns only when it must, pointing the stick at another enemy and attacking switches to them, and only two enemies press at once.
