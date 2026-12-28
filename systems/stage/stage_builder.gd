@@ -8,6 +8,7 @@ var data := {}
 var gates := {}                 # room id -> Gate
 var _walls: Array = []          # [node, point, inward normal] hidden when the camera is behind them
 var rooms := {}
+var _things: Array = []         # [node, centre, radius] hidden while they block the view
 
 func build(d: Dictionary) -> void:
 	data = d
@@ -57,11 +58,11 @@ func _world() -> void:
 	var sky := Sky.new(); var sm := ProceduralSkyMaterial.new()
 	sm.sky_top_color = Color("#070b16"); sm.sky_horizon_color = Color("#27344f"); sm.ground_bottom_color = Color("#05070c"); sm.ground_horizon_color = Color("#27344f"); sm.sun_angle_max = 2; sm.sky_curve = .12
 	sky.sky_material = sm; e.sky = sky; e.background_mode = Environment.BG_SKY
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color("#a9bcd6"); e.ambient_light_energy = .62
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color("#a9bcd6"); e.ambient_light_energy = .58
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC; e.tonemap_exposure = 1.12
 	e.fog_enabled = true; e.fog_light_color = Color("#1a2230"); e.fog_density = .012; e.fog_sky_affect = .2
 	we.environment = e; add_child(we)
-	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-62, 38, 0); sun.light_color = Color("#dfe8ff"); sun.light_energy = .85
+	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-62, 38, 0); sun.light_color = Color("#dfe8ff"); sun.light_energy = .62
 	sun.shadow_enabled = Game.settings.shadows; sun.directional_shadow_max_distance = 18; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; sun.shadow_opacity = .8; add_child(sun)
 	# floor to stand on
 	var b := StaticBody3D.new(); b.collision_layer = 1; var cs := CollisionShape3D.new(); cs.shape = WorldBoundaryShape3D.new(); b.add_child(cs); add_child(b)
@@ -140,10 +141,27 @@ func _rib(k: MeshKit, c: Vector3, dir: Vector3, n: Vector3, top: float) -> void:
 	var y := Vector3(0, 2.05, 0); var f := n * .206
 	k.quad("glow:#ffd9a6", c + y - dir * .05 + f, c + y + dir * .05 + f, c + y + dir * .05 + f + Vector3(0, .42, 0), c + y - dir * .05 + f + Vector3(0, .42, 0), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
 
+## Walls behind the camera and props between the camera and the player are not drawn.
 func _process(_d: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return
-	for w: Array in _walls: w[0].visible = (cam.global_position - w[1]).dot(w[2]) > -.05
+	var c := cam.global_position
+	for w: Array in _walls: w[0].visible = (c - w[1]).dot(w[2]) > -.05
+	var fc := cam as ForceCamera
+	if fc == null or fc.battle == null or not is_instance_valid(fc.battle.player): return
+	var p := fc.battle.player.global_position; var a := Vector2(c.x, c.z); var see := [Vector2(p.x, p.z)]
+	var t := fc.battle.player.target
+	if t and is_instance_valid(t) and fc.battle.player.dist(t) < 5.0: see.append(Vector2(t.global_position.x, t.global_position.z))
+	for th: Array in _things:
+		if not is_instance_valid(th[0]): continue
+		var q: Vector2 = th[1]; var hide := a.distance_to(q) < float(th[2]) + .35
+		for e: Vector2 in see:
+			var n := Geometry2D.get_closest_point_to_segment(q, a, e)
+			if n.distance_to(q) < float(th[2]) + .12 and n.distance_to(e) > .3: hide = true
+		th[0].visible = not hide
+
+func _thing(k: MeshKit, c: Vector3, r: float) -> void:
+	var m := k.build(true); add_child(m); _things.append([m, Vector2(c.x, c.z), r])
 
 # ------------------------------------------------------------------ rooms
 func _room(r: Dictionary) -> void:
@@ -174,11 +192,11 @@ func _room(r: Dictionary) -> void:
 				var gl := "glow:#" + c.lerp(Color.WHITE, .45).to_html(false); var gy := lp - Vector3(0, .085, 0)
 				var ex := lb * Vector3(.19, 0, 0); var ez := lb * Vector3(0, 0, 1.0)
 				k.quad(gl, gy - ex - ez, gy + ex - ez, gy + ex + ez, gy - ex + ez, Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
-				_lamp(lp - Vector3(0, .7, 0), c, 1.5, W * .75 + 4.5)
+				_lamp(lp - Vector3(0, .7, 0), c, 1.15, W * .75 + 4.5)
 			if bas == bas: pass
 		add_child(k.build(false))
 	else:
-		_lamp(Vector3(x + 2.0, 4.6, z + d * .55), c, 1.7, 13); _lamp(Vector3(x + w - 2.0, 4.6, z + d * .3), Color("#ffcf94"), 1.5, 12); _lamp(Vector3(x + w * .5, 4.2, z + d - 1.5), Color("#ff8f6a"), 1.1, 8)
+		_lamp(Vector3(x + 2.0, 4.6, z + d * .55), c, 1.3, 13); _lamp(Vector3(x + w - 2.0, 4.6, z + d * .3), Color("#ffcf94"), 1.15, 12); _lamp(Vector3(x + w * .5, 4.2, z + d - 1.5), Color("#ff8f6a"), 1.1, 8)
 	_props(r)
 
 func _lamp(p: Vector3, c: Color, e: float, rad: float) -> void:
@@ -194,33 +212,34 @@ func _props(r: Dictionary) -> void:
 	match r.props:
 		"yard":
 			for q: Array in [[x + 1.9, z + 5.5, 0.0, "#7a2f2a"], [x + w - 1.9, z + 12.4, 0.0, "#2c4d63"]]:
-				container(k, Vector3(q[0], 0, q[1]), q[2], q[3]); _solid(Vector3(q[0], 0, q[1]), Vector3(2.5, 2.6, 6.1))
-			container(k, Vector3(x + 1.9, 2.62, z + 5.9), .05, "#4a5a3a")
+				k = MeshKit.new(); container(k, Vector3(q[0], 0, q[1]), q[2], q[3]); _solid(Vector3(q[0], 0, q[1]), Vector3(2.5, 2.6, 6.1)); _thing(k, Vector3(q[0], 0, q[1]), 1.5)
+			k = MeshKit.new()
+			container(k, Vector3(x + 1.9, 2.62, z + 5.9), .05, "#4a5a3a"); _thing(k, Vector3(x + 1.9, 0, z + 5.9), 1.5); k = MeshKit.new()
 			for q: Array in [[x + .55, z + 14.6], [x + w - .55, z + 2.4]]:
 				k.lathe("steel", _at(Vector3(q[0], 0, q[1])), [Vector2(.32, 0), Vector2(.32, .3), Vector2(.12, .5), Vector2(.09, 5.4), Vector2(.0, 5.5)], 12)
-				k.cbox("steel", _at(Vector3(q[0], 5.5, q[1])), Vector3(1.3, .5, .3), .08); k.cbox("glow:#fff0cf", _at(Vector3(q[0], 5.46, q[1])), Vector3(1.1, .34, .34), .06); _solid(Vector3(q[0], 0, q[1]), Vector3(.5, 5, .5))
+				k.cbox("steel", _at(Vector3(q[0], 5.5, q[1])), Vector3(1.3, .5, .3), .08); k.cbox("glow:#fff0cf", _at(Vector3(q[0], 5.46, q[1])), Vector3(1.1, .34, .34), .06); _solid(Vector3(q[0], 0, q[1]), Vector3(.5, 5, .5)); _thing(k, Vector3(q[0], 0, q[1]), .3); k = MeshKit.new()
 		"generator":
 			for q: Array in [[x + 3.0, z + 3.2], [x + 3.0, z + d - 3.2], [x + w - 3.0, z + 2.6]]:
 				var c := Vector3(q[0], 0, q[1])
 				k.lathe("steel", _at(c), [Vector2(1.35, 0), Vector2(1.35, .25), Vector2(1.2, .35), Vector2(1.2, .5), Vector2(1.0, .62), Vector2(1.0, 1.0), Vector2(1.12, 1.05), Vector2(1.12, 1.2), Vector2(1.0, 1.25), Vector2(1.0, 1.65), Vector2(1.12, 1.7), Vector2(1.12, 1.85), Vector2(1.0, 1.9), Vector2(1.0, 2.35), Vector2(.7, 2.75), Vector2(.35, 2.85), Vector2(.35, 5.2)], 24, 4)
 				k.lathe("glow:#ff9a3c", _at(c), [Vector2(1.015, 1.36), Vector2(1.015, 1.54)], 24); _solid(c, Vector3(2.2, 3, 2.2))
-				k.pipe("steel", [c + Vector3(0, .45, 1.1), c + Vector3(0, .45, 1.8), c + Vector3(0, .02, 1.8)], .1)
+				k.pipe("steel", [c + Vector3(0, .45, 1.1), c + Vector3(0, .45, 1.8), c + Vector3(0, .02, 1.8)], .1); _thing(k, c, 1.25); k = MeshKit.new()
 		"store":
-			for q: Array in [[x + 1.4, z + 5.2, 0], [x + 1.4, z + 14.8, 0], [x + w - 1.4, z + 9.4, 0]]: rack(k, Vector3(q[0], 0, q[1])); _solid(Vector3(q[0], 0, q[1]), Vector3(1.3, 3.2, 4.2))
+			for q: Array in [[x + 1.4, z + 5.2, 0], [x + 1.4, z + 14.8, 0], [x + w - 1.4, z + 9.4, 0]]: rack(k, Vector3(q[0], 0, q[1])); _solid(Vector3(q[0], 0, q[1]), Vector3(1.3, 3.2, 4.2)); _thing(k, Vector3(q[0], 0, q[1]), 1.7); k = MeshKit.new()
 		"lab":
 			for i in 4:
 				for sx: float in [x + 1.5, x + w - 1.5]:
-					var c := Vector3(sx, 0, z + 2.6 + i * 3.6); tank(k, c); _solid(c, Vector3(1.3, 3, 1.3))
+					var c := Vector3(sx, 0, z + 2.6 + i * 3.6); tank(k, c); _solid(c, Vector3(1.3, 3, 1.3)); _thing(k, c, .7); k = MeshKit.new()
 			console(k, _at(Vector3(x + 5.0, 0, z + d - .75), PI), 3.0); console(k, _at(Vector3(x + w - 5.0, 0, z + d - .75), PI), 3.0)
 		"pillars":
 			for i in 5:
 				for sx: float in [x + 1.15, x + w - 1.15]:
 					var c := Vector3(sx, 0, z + 3.0 + i * 4.5)
-					k.lathe("steel", _at(c, PI / 8), [Vector2(.62, 0), Vector2(.62, .3), Vector2(.44, .55), Vector2(.4, 3.6), Vector2(.7, 4.4), Vector2(.7, 5.2)], 8, 2); k.lathe("glow:#8fb4ff", _at(c, PI / 8), [Vector2(.455, .7), Vector2(.452, .82)], 8); _solid(c, Vector3(.8, 4, .8))
+					k.lathe("steel", _at(c, PI / 8), [Vector2(.62, 0), Vector2(.62, .3), Vector2(.44, .55), Vector2(.4, 3.6), Vector2(.7, 4.4), Vector2(.7, 5.2)], 8, 2); k.lathe("glow:#8fb4ff", _at(c, PI / 8), [Vector2(.455, .7), Vector2(.452, .82)], 8); _solid(c, Vector3(.8, 4, .8)); _thing(k, c, .62); k = MeshKit.new()
 		"arena":
 			for q: Array in [[x + 2.2, z + 2.2], [x + w - 2.2, z + 2.2], [x + 2.2, z + d - 2.2], [x + w - 2.2, z + d - 2.2]]:
 				var c := Vector3(q[0], 0, q[1])
-				k.lathe("steel", _at(c, PI / 6), [Vector2(1.5, 0), Vector2(1.5, .4), Vector2(1.05, .9), Vector2(.8, 3.4), Vector2(1.5, 4.6), Vector2(1.5, 5.2)], 6, 3); k.lathe("glow:#ff4a2a", _at(c, PI / 6), [Vector2(1.0, 1.35), Vector2(.985, 1.5)], 6); _solid(c, Vector3(2.0, 4, 2.0))
+				k.lathe("steel", _at(c, PI / 6), [Vector2(1.5, 0), Vector2(1.5, .4), Vector2(1.05, .9), Vector2(.8, 3.4), Vector2(1.5, 4.6), Vector2(1.5, 5.2)], 6, 3); k.lathe("glow:#ff4a2a", _at(c, PI / 6), [Vector2(1.0, 1.35), Vector2(.985, 1.5)], 6); _solid(c, Vector3(2.0, 4, 2.0)); _thing(k, c, 1.35); k = MeshKit.new()
 			var mid := Vector3(x + w / 2, .012, z + d / 2)
 			for q: Array in [[4.6, 4.75, "hazard"], [2.2, 2.3, "glow:#7a1f12"]]:
 				for s in 48:
@@ -277,7 +296,7 @@ func console(k: MeshKit, X: Transform3D, L: float) -> void:
 
 # ------------------------------------------------------------------ doors
 func _door(o: Dictionary) -> void:
-	var g := Gate.new(); g.position = Vector3(o.at[0], 0, o.at[1]); g.rotation.y = deg_to_rad(o.yaw); add_child(g); g.setup(o.w, H); gates[o.gate] = g
+	var g := Gate.new(); g.position = Vector3(o.at[0], 0, o.at[1]); g.rotation.y = deg_to_rad(o.yaw); add_child(g); g.setup(o.w, H); gates[o.gate] = g; _things.append([g, Vector2(o.at[0], o.at[1]), float(o.w) * .5])
 
 func add_crate(p: Vector3) -> void:
 	var c := Crate.new(); c.position = p; add_child(c)

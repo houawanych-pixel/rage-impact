@@ -29,3 +29,9 @@
 - Open hands: the models have no finger bones, so fists stay open
 - Stage 1 takes a test player 5 to 6 minutes, shorter than the 10 to 15 minute target
 - A crowd can briefly stand between the camera and the player
+
+## v0.1.1 (2026-12-28)
+- Fixed: the camera could jam into the fighter's back when a prop stood behind him. Props that block the view are now hidden, and the camera keeps its distance.
+- Fixed: the throw camera cut through the fighters. It now swings around them.
+- Fixed: lamps washed out skin.
+- Tested: 8 full bot runs (4 fighters x 2 seeds), closest camera distance 2.18 m. Acceptance tests 306 passed, 0 failed.

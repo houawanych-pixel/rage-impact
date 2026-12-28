@@ -1,7 +1,7 @@
 extends Node
 ## Plays a full stage with the test bot.  godot [--headless] res://tests/run_stage.tscn -- f=mambo seed=1 shots=/tmp/s speed=1 max=900
 var fm: ForceMode; var bot: TestBot; var o := {"f": "mambo", "seed": "1", "skill": ".5", "shots": "", "every": "240", "max": "900", "boxes": "0", "at": "", "diff": "1", "touch": "0"}
-var n := 0; var t0 := 0
+var n := 0; var t0 := 0; var near_cam := 99.0
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.get_slice("=", 1)
 	seed(int(o.seed)); Game.settings.difficulty = int(o.diff)
@@ -15,6 +15,7 @@ func _ready() -> void:
 	RenderingServer.render_loop_enabled = o.shots != ""   # only draw when pictures are wanted (needs --fixed-fps 60)
 func _physics_process(_d: float) -> void:
 	n += 1
+	if n > 5: near_cam = minf(near_cam, fm.cam.global_position.distance_to(fm.player.global_position + Vector3(0, 1.2, 0)))
 	if o.shots != "":
 		var ev := int(o.every); var want := n % ev == 0
 		if o.at != "": want = str(n) in o.at.split(",")
@@ -26,6 +27,6 @@ func _shot(k: int) -> void:
 	get_viewport().get_texture().get_image().save_jpg("%s_%05d.jpg" % [o.shots, k], .85)
 func _done(r: Dictionary) -> void:
 	for l: String in fm.log_lines: print(l)
-	print("TAKEN ", fm.taken)
+	print("TAKEN ", fm.taken); print("CLOSEST CAMERA %.2f m" % near_cam)
 	print("RESULT ", o.f, " seed ", o.seed, " ", JSON.stringify(r), " pos ", fm.player.global_position, " moves used ", bot.used.size(), " real ms ", Time.get_ticks_msec() - t0)
 	get_tree().quit()

@@ -30,7 +30,10 @@ func snap(p: Vector3, y: float) -> void:
 func shake(a: float) -> void: _shake = maxf(_shake, a * Game.settings.shake)
 
 func cinematic(a: Fighter, c: Dictionary, frames: int) -> void:
-	_cine = {"a": a, "c": c, "n": frames, "f": 0, "yaw": a.heading}
+	# use whichever side of the fighters the camera is already on
+	var now := global_position - a.global_position; var at := atan2(now.x, now.z); var best := 1.0
+	if absf(angle_difference(at, a.heading - deg_to_rad(c.from))) < absf(angle_difference(at, a.heading + deg_to_rad(c.from))): best = -1.0
+	_cine = {"a": a, "c": c, "n": frames, "f": 0, "yaw": a.heading, "s": best}
 
 func step(dt: float) -> void:
 	_t += dt
@@ -69,31 +72,24 @@ func step(dt: float) -> void:
 func _place(dt: float) -> void:
 	var f := Vector3(sin(yaw), 0, cos(yaw)); var r := Vector3(-cos(yaw), 0, sin(yaw))
 	var base := _focus - f * _depth + r * _lat + Vector3(0, _height, 0)
-	var look := yaw; var pit := deg_to_rad(_pitch); var fv: float = REF.fov
-	# throws and specials get their own short camera move, then hand back smoothly
+	var pit := deg_to_rad(_pitch)
+	var aim := base + Vector3(sin(yaw) * cos(pit), -sin(pit), cos(yaw) * cos(pit)) * _depth
+	# throws get their own short camera move: it swings round the fighters, never through them
 	if not _cine.is_empty():
 		_cine.f += 1
 		var a: Fighter = _cine.a
-		if not is_instance_valid(a) or _cine.f > int(_cine.n): _cine_k = move_toward(_cine_k, 0.0, dt * 3.5)
-		else: _cine_k = move_toward(_cine_k, 1.0, dt * 5.0)
-		if _cine_k <= 0.0 and _cine.f > int(_cine.n): _cine = {}
-		elif is_instance_valid(a):
-			var c: Dictionary = _cine.c; var u := clampf(_cine.f / float(_cine.n), 0, 1)
-			var ang: float = _cine.yaw + deg_to_rad(lerpf(c.from, c.to, u * u * (3 - 2 * u))) * _side
-			var cp := a.global_position + Vector3(sin(ang), 0, cos(ang)) * float(c.dist) + Vector3(0, c.height, 0)
+		if not is_instance_valid(a) or _cine.f > int(_cine.n): _cine_k = move_toward(_cine_k, 0.0, dt * 3.0)
+		else: _cine_k = move_toward(_cine_k, 1.0, dt * 4.0)
+		if (_cine_k <= 0.0 and _cine.f > int(_cine.n)) or not is_instance_valid(a): _cine = {}; _cine_k = 0.0
+		else:
+			var c: Dictionary = _cine.c; var u := clampf(_cine.f / float(_cine.n), 0, 1); var e := _cine_k * _cine_k * (3 - 2 * _cine_k)
+			var ang: float = _cine.yaw + deg_to_rad(lerpf(c.from, c.to, u * u * (3 - 2 * u))) * float(_cine.s)
 			var mid := a.global_position + Vector3(0, 1.0, 0)
 			if a.target and is_instance_valid(a.target): mid = mid.lerp(a.target.global_position + Vector3(0, .8 + a.target.air_y, 0), .4)
-			var dv := (mid - cp).normalized(); var e := _cine_k * _cine_k * (3 - 2 * _cine_k)
-			base = base.lerp(cp, e); look = lerp_angle(look, atan2(dv.x, dv.z), e); pit = lerpf(pit, asin(-dv.y), e)
-	# keep out of solid things
-	var from := _focus + Vector3(0, 1.5, 0)
-	if is_inside_tree():
-		var q := PhysicsRayQueryParameters3D.create(from, base, 2)
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
-		if hit: base = hit.position + hit.normal * .15
+			var piv := _focus.lerp(a.global_position, e); var d0 := base - _focus
+			var ra := lerp_angle(atan2(d0.x, d0.z), ang, e); var rr := lerpf(Vector2(d0.x, d0.z).length(), maxf(float(c.dist), 3.0), e)
+			base = Vector3(piv.x + sin(ra) * rr, lerpf(base.y, float(c.height), e), piv.z + cos(ra) * rr); aim = aim.lerp(mid, e)
 	_shake = maxf(0.0, _shake - dt * .35)
 	var s := Vector3(sin(_t * 61.0), sin(_t * 73.0 + 1.0), 0) * _shake
 	global_position = base + r * s.x + Vector3.UP * s.y
-	var dir := Vector3(sin(look) * cos(pit), -sin(pit), cos(look) * cos(pit))
-	look_at(global_position + dir)
-	fov = fv
+	if global_position.distance_to(aim) > .1: look_at(aim + r * s.x + Vector3.UP * s.y)
