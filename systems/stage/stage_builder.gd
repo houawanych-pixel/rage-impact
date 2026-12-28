@@ -8,6 +8,13 @@ var data := {}
 var gates := {}                 # room id -> Gate
 var _walls: Array = []          # [node, point, inward normal] hidden when the camera is behind them
 var rooms := {}
+var zones := {}                 # room id -> Node3D holding everything drawn for it
+var train_want := 0.0           # speed the train is heading for, m/s
+var train_speed := 0.0
+var train_go := 0.0
+var _pass: Node3D               # train rushing through the far track
+var _env: Environment
+var _rain: CPUParticles3D
 var _things: Array = []         # [node, centre, radius] hidden while they block the view
 
 func build(d: Dictionary) -> void:
@@ -15,7 +22,7 @@ func build(d: Dictionary) -> void:
 	_world()
 	var polys: Array = []
 	for r: Dictionary in d.rooms:
-		rooms[r.id] = r; polys.append(_rect(r.rect[0], r.rect[1], r.rect[2], r.rect[3]))
+		zones[r.id] = Node3D.new(); add_child(zones[r.id]); rooms[r.id] = r; polys.append(_rect(r.rect[0], r.rect[1], r.rect[2], r.rect[3]))
 	for o: Dictionary in d.doors:
 		var c := Vector2(o.at[0], o.at[1]); var w: float = o.w
 		polys.append(_rect(c.x - w / 2, c.y - .7, w, 1.4) if int(o.yaw) == 0 else _rect(c.x - .7, c.y - w / 2, 1.4, w))
@@ -30,6 +37,7 @@ func build(d: Dictionary) -> void:
 	_walls_from(outline)
 	for r: Dictionary in d.rooms: _room(r)
 	for o: Dictionary in d.doors: _door(o)
+	if d.get("rain", false): _make_rain()
 	for c: Array in d.get("crates", []): add_crate(Vector3(c[0], 0, c[1]))
 
 func _rect(x: float, z: float, w: float, h: float) -> PackedVector2Array:
@@ -55,14 +63,15 @@ func guide(p: Vector3) -> float:
 
 func _world() -> void:
 	var we := WorldEnvironment.new(); var e := Environment.new()
+	var th: Dictionary = data.get("theme", {})
 	var sky := Sky.new(); var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color("#070b16"); sm.sky_horizon_color = Color("#27344f"); sm.ground_bottom_color = Color("#05070c"); sm.ground_horizon_color = Color("#27344f"); sm.sun_angle_max = 2; sm.sky_curve = .12
+	sm.sky_top_color = Color(th.get("sky", "#070b16")); sm.sky_horizon_color = Color(th.get("horizon", "#27344f")); sm.ground_bottom_color = Color("#05070c"); sm.ground_horizon_color = Color(th.get("horizon", "#27344f")); sm.sun_angle_max = 2; sm.sky_curve = .12
 	sky.sky_material = sm; e.sky = sky; e.background_mode = Environment.BG_SKY
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color("#a9bcd6"); e.ambient_light_energy = .58
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color = Color(th.get("ambient", "#a9bcd6")); e.ambient_light_energy = th.get("ambient_power", .58)
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC; e.tonemap_exposure = 1.12
-	e.fog_enabled = true; e.fog_light_color = Color("#1a2230"); e.fog_density = .012; e.fog_sky_affect = .2
-	we.environment = e; add_child(we)
-	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-62, 38, 0); sun.light_color = Color("#dfe8ff"); sun.light_energy = .62
+	e.fog_enabled = true; e.fog_light_color = Color(th.get("fog", "#1a2230")); e.fog_density = th.get("fog_density", .012); e.fog_sky_affect = .2
+	we.environment = e; add_child(we); _env = e; e.background_color = Color("#040508")
+	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-62, 38, 0); sun.light_color = Color(th.get("sun", "#dfe8ff")); sun.light_energy = th.get("sun_power", .62)
 	sun.shadow_enabled = Game.settings.shadows; sun.directional_shadow_max_distance = 18; sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL; sun.shadow_opacity = .8; add_child(sun)
 	# floor to stand on
 	var b := StaticBody3D.new(); b.collision_layer = 1; var cs := CollisionShape3D.new(); cs.shape = WorldBoundaryShape3D.new(); b.add_child(cs); add_child(b)
@@ -77,11 +86,14 @@ func _walls_from(o: PackedVector2Array) -> void:
 		var a := o[i]; var b := o[(i + 1) % n]; var nn := inn[i]; var L := a.distance_to(b)
 		var ma := _miter(inn[(i - 1 + n) % n], nn); var mb := _miter(nn, inn[(i + 1) % n])
 		var k := MeshKit.new()
+		var room := _near(a.lerp(b, .5) + nn * .3); var style: String = room.get("wall", ""); var side_key := ("x+" if nn.x < -.5 else "x-") if absf(nn.x) > .5 else ("z+" if nn.y < -.5 else "z-")
+		style = room.get("sides", {}).get(side_key, style)
 		var sky: bool = _sky(a.lerp(b, .5) + nn * .5)
-		var top := 4.2 if sky else H
+		var top := 4.2 if sky else _h(room)
 		# wall section: [distance into the room, height, material of the band above]
 		var sec := [[.10, 0.0, "steel"], [.10, .32, "steel"], [.0, .42, "wall"], [.0, 2.78, "steel"], [.14, 2.9, "steel"], [.14, 3.1, "steel"], [.02, 3.22, "upper"], [.02, top - .45, "steel"], [.24, top - .3, "steel"], [.24, top, "steel"]]
-		if sky: sec.append([.0, top + .02, "steel"]); 
+		if sky: sec.append([.0, top + .02, "steel"])
+		if style != "": sec = _section(style, top)
 		var p := func(off: float, h: float, end: bool) -> Vector3:
 			var q: Vector2 = (b + mb * off) if end else (a + ma * off)
 			return Vector3(q.x, h, q.y)
@@ -90,11 +102,13 @@ func _walls_from(o: PackedVector2Array) -> void:
 			var lo: Array = sec[s]; var hi: Array = sec[s + 1]
 			var v0: float = 1.0 - (lo[1] - .42) / 2.36 if lo[2] == "wall" else -float(lo[1]) * .5; var v1: float = 1.0 - (hi[1] - .42) / 2.36 if lo[2] == "wall" else -float(hi[1]) * .5
 			var us := .42 if lo[2] == "wall" else .25
+			if style != "": us = .4; v0 = -float(lo[1]) * .4; v1 = -float(hi[1]) * .4
 			var ua := a.dot((b - a).normalized()) * us; var ub := ua + L * us
 			# seen from inside, a is on the left when walking counter-clockwise -> order b,a
 			k.quad(lo[2], p.call(lo[0], lo[1], false), p.call(lo[0], lo[1], true), p.call(hi[0], hi[1], true), p.call(hi[0], hi[1], false), Vector2(ua, v0), Vector2(ub, v0), Vector2(ub, v1), Vector2(ua, v1))
 		var dir := Vector3(b.x - a.x, 0, b.y - a.y).normalized(); var n3 := Vector3(nn.x, 0, nn.y); var a3 := Vector3(a.x, 0, a.y)
-		if L > 5.0:
+		if style != "": _dress(k, style, a3, dir, n3, L, top)
+		elif L > 5.0:
 			var cnt := int((L - 1.6) / 4.0) + 1; var gap := (L - 1.6) / maxi(1, cnt)
 			for r in cnt + 1:
 				var c := a3 + dir * (.8 + r * gap)
@@ -114,9 +128,59 @@ func _walls_from(o: PackedVector2Array) -> void:
 				var at := a3 + dir * (.8 + gap * 1.5)
 				for j in 3: k.pipe("steel", [at + dir * j * .22 + n3 * .3, at + dir * j * .22 + n3 * .3 + Vector3(0, 3.0 + j * .1, 0), at + dir * j * .22 + n3 * .02 + Vector3(0, 3.0 + j * .1, 0)], .05, 8, .12)
 				for hh: float in [.7, 2.2]: k.cbox("steel", Transform3D(Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), at + dir * .22 + n3 * .26 + Vector3(0, hh, 0)), Vector3(.66, .07, .18), .015)
-		var mi := k.build(false); add_child(mi); _walls.append([mi, Vector3(a.x, 0, a.y), n3])
+		var mi := k.build(false); zones[room.id].add_child(mi); _walls.append([mi, Vector3(a.x, 0, a.y), n3, a, b])
 		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(L + .2, 6, 1.0); cs.shape = bx
 		cs.transform = Transform3D(Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), (a3 + a3 + dir * L) / 2 - n3 * .38 + Vector3(0, 3, 0)); bodies.add_child(cs)
+
+func _h(r: Dictionary) -> float: return r.get("h", H)
+
+func _near(p: Vector2) -> Dictionary:
+	var best := 1e9; var out: Dictionary = data.rooms[0]
+	for r: Dictionary in data.rooms:
+		var q := Vector2(clampf(p.x, r.rect[0], r.rect[0] + r.rect[2]), clampf(p.y, r.rect[1], r.rect[1] + r.rect[3])).distance_to(p)
+		if q < best: best = q; out = r
+	return out
+
+## Wall outlines for the other places: [distance into the room, height, material of the band above].
+func _section(style: String, top: float) -> Array:
+	match style:
+		"street": return [[.14, 0.0, "concrete"], [.14, .5, "concrete"], [.0, .6, "brick"], [.0, 2.9, "concrete"], [.16, 3.0, "concrete"], [.16, 3.25, "concrete"], [.0, 3.35, "brick"], [.0, 7.2, "concrete"], [.3, 7.4, "concrete"], [.3, 7.8, "concrete"]]
+		"station": return [[.08, 0.0, "concrete"], [.08, .28, "concrete"], [.0, .34, "tile"], [.0, 2.3, "band"], [.0, 2.72, "tile"], [.0, top - 1.1, "concrete"], [.1, top - .98, "concrete"], [.14, top - .7, "concrete"], [.34, top - .32, "concrete"], [.72, top - .08, "concrete"], [1.1, top, "concrete"]]
+		"trainside": return [[.0, 0.0, "col:#0a0c10"], [-.05, .12, "trainmetal"], [.0, .5, "trainmetal"], [.02, 1.05, "carwin"], [.02, 2.0, "trainmetal"], [.0, 2.12, "col:#8c1f1a"], [.0, 2.42, "trainmetal"], [-.05, 2.7, "trainmetal"], [-.4, 3.05, "trainmetal"], [-.9, 3.15, "col:#0a0c10"], [-.9, top, "concrete"], [.0, top, "concrete"]]
+		"car": return [[.06, 0.0, "rubber"], [.06, .14, "trainmetal"], [.0, .2, "trainmetal"], [.0, .98, "tunnel"], [.0, 1.98, "trainmetal"], [.02, 2.1, "col:#d9cfb8"], [.1, 2.34, "col:#d9cfb8"], [.3, 2.58, "trainmetal"], [.62, top, "trainmetal"]]
+		"depot": return [[.12, 0.0, "concrete"], [.12, 1.1, "hazard"], [.12, 1.24, "concrete"], [.0, 1.32, "brick"], [.0, 3.9, "steel"], [.12, 4.0, "steel"], [.12, 4.25, "trainmetal"], [.02, 4.35, "trainmetal"], [.02, top, "steel"]]
+		"none": return []
+	return []
+
+## What stands on or in front of a wall of that kind.
+func _dress(k: MeshKit, style: String, a: Vector3, dir: Vector3, n: Vector3, L: float, top: float) -> void:
+	var yaw := atan2(n.x, n.z)
+	match style:
+		"car":
+			var c := int(L / 1.55)
+			for i in c + 1: k.cbox("trainmetal", Transform3D(Basis(Vector3.UP, yaw), a + dir * clampf(i * L / maxi(c, 1), .1, L - .1) + n * .02 + Vector3(0, 1.48, 0)), Vector3(.16, 1.06, .07), .02)
+			k.pipe("steel", [a + dir * .1 + n * .06 + Vector3(0, 1.32, 0), a + dir * (L - .1) + n * .06 + Vector3(0, 1.32, 0)], .015, 6)
+		"trainside":
+			for i in int(L / 1.55) + 1: k.cbox("trainmetal", Transform3D(Basis(Vector3.UP, yaw), a + dir * clampf(i * 1.55, .1, L - .1) + n * .02 + Vector3(0, 1.52, 0)), Vector3(.2, 1.0, .06), .02)
+			for i in int(L / 5.2):
+				for s: float in [-.33, .33]: k.cbox("trainmetal", Transform3D(Basis(Vector3.UP, yaw), a + dir * (2.4 + i * 5.2 + s) + n * .03 + Vector3(0, 1.25, 0)), Vector3(.62, 2.15, .05), .03); k.panel("carwin", Transform3D(Basis(Vector3.UP, yaw), a + dir * (2.4 + i * 5.2 + s) + n * .06 + Vector3(0, 1.1, 0)), .38, .9)
+		"station":
+			if L > 6.0:
+				for i in int(L / 3.2): RailKit.poster(k, Transform3D(Basis(Vector3.UP, yaw), a + dir * (1.8 + i * 3.2) + n * .04 + Vector3(0, .48, 0)), (i * 3 + int(absf(a.x + a.z))) % 8)
+				k.pipe("steel", [a + dir * .5 + n * .26 + Vector3(0, top - .82, 0), a + dir * (L - .5) + n * .26 + Vector3(0, top - .82, 0)], .06, 8); k.pipe("col:#8c1f1a", [a + dir * .5 + n * .22 + Vector3(0, top - 1.0, 0), a + dir * (L - .5) + n * .22 + Vector3(0, top - 1.0, 0)], .035, 6)
+		"street":
+			# upper windows, some lit
+			for i in int(L / 2.0):
+				var c := a + dir * (1.0 + i * 2.0); var X := Transform3D(Basis(Vector3.UP, yaw), c + n * .03 + Vector3(0, 4.1, 0)); var lit := (i * 7 + int(absf(a.z * 3 + a.x))) % 3 == 0
+				k.panel("glow:#c98a4a" if lit else "col:#0d1420", X, .95, 1.7); k.cbox("concrete", X * Transform3D(Basis(), Vector3(0, -.08, .05)), Vector3(1.25, .14, .26), .03); k.cbox("steel", X * Transform3D(Basis(), Vector3(0, .85, .02)), Vector3(.95, .06, .05), .01); k.cbox("steel", X * Transform3D(Basis(), Vector3(0, .85, .02)), Vector3(.06, 1.7, .05), .01)
+		"depot":
+			for i in int(L / 4.0) + 1:
+				var c := a + dir * clampf(i * 4.0, .3, L - .3) + n * .2
+				k.prism("steel", Transform3D(Basis(n.cross(Vector3.UP), n, Vector3.UP), c), [Vector2(-.17, -.16), Vector2(-.17, -.1), Vector2(-.04, -.08), Vector2(-.04, .08), Vector2(-.17, .1), Vector2(-.17, .16), Vector2(.17, .16), Vector2(.17, .1), Vector2(.04, .08), Vector2(.04, -.08), Vector2(.17, -.1), Vector2(.17, -.16), Vector2(-.17, -.16)], top, false)
+			for i in int(L / 4.0):      # high factory windows
+				k.panel("glow:#33475c", Transform3D(Basis(Vector3.UP, yaw), a + dir * (2.0 + i * 4.0) + n * .05 + Vector3(0, 2.3, 0)), 2.6, 1.3)
+				for j in 4: k.cbox("steel", Transform3D(Basis(Vector3.UP, yaw), a + dir * (.7 + j * .867 + i * 4.0) + n * .07 + Vector3(0, 2.95, 0)), Vector3(.07, 1.36, .05), .01)
+				for y: float in [2.28, 2.95, 3.62]: k.cbox("steel", Transform3D(Basis(Vector3.UP, yaw), a + dir * (2.0 + i * 4.0) + n * .07 + Vector3(0, y, 0)), Vector3(2.7, .07, .05), .01)
 
 func _miter(n1: Vector2, n2: Vector2) -> Vector2: return (n1 + n2) / (1.0 + n1.dot(n2))
 
@@ -142,13 +206,20 @@ func _rib(k: MeshKit, c: Vector3, dir: Vector3, n: Vector3, top: float) -> void:
 	k.quad("glow:#ffd9a6", c + y - dir * .05 + f, c + y + dir * .05 + f, c + y + dir * .05 + f + Vector3(0, .42, 0), c + y - dir * .05 + f + Vector3(0, .42, 0), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
 
 ## Walls behind the camera and props between the camera and the player are not drawn.
-func _process(_d: float) -> void:
+func _process(dt: float) -> void:
+	_motion(dt)
 	var cam := get_viewport().get_camera_3d()
 	if cam == null: return
 	var c := cam.global_position
 	for w: Array in _walls: w[0].visible = (c - w[1]).dot(w[2]) > -.05
 	var fc := cam as ForceCamera
 	if fc == null or fc.battle == null or not is_instance_valid(fc.battle.player): return
+	var me := Vector2(fc.battle.player.global_position.x, fc.battle.player.global_position.z); var eye := Vector2(c.x, c.z)
+	for w: Array in _walls:      # a wall of the next room can still stand in the way
+		if not w[0].visible: continue
+		if Geometry2D.segment_intersects_segment(eye, me, w[3], w[4]) != null or Geometry2D.get_closest_point_to_segment(eye, w[3], w[4]).distance_to(eye) < .9: w[0].visible = false; continue
+		var tg := fc.battle.player.target
+		if tg and is_instance_valid(tg) and not fc.battle.player.free_move and fc.battle.player.dist(tg) < 5.0 and Geometry2D.segment_intersects_segment(eye, Vector2(tg.global_position.x, tg.global_position.z), w[3], w[4]) != null: w[0].visible = false
 	var p := fc.battle.player.global_position; var a := Vector2(c.x, c.z); var see := [Vector2(p.x, p.z)]
 	var t := fc.battle.player.target
 	if t and is_instance_valid(t) and fc.battle.player.dist(t) < 5.0: see.append(Vector2(t.global_position.x, t.global_position.z))
@@ -160,23 +231,52 @@ func _process(_d: float) -> void:
 			if n.distance_to(q) < float(th[2]) + .12 and n.distance_to(e) > .3: hide = true
 		th[0].visible = not hide
 
+## The moving train, the one rushing past the platform, and the rain.
+func _motion(dt: float) -> void:
+	if train_speed != train_want: train_speed = move_toward(train_speed, train_want, dt * (7.0 if train_want > train_speed else 9.0))
+	if train_speed > 0.0: train_go = fposmod(train_go + train_speed * dt, 1760.0); MeshKit.mat("tunnel").set_shader_parameter("go", train_go)
+	if _pass:
+		_pass.position.z += dt * 26.0
+		if _pass.position.z > 190.0: _pass.position.z = -170.0
+	var fc := get_viewport().get_camera_3d() as ForceCamera
+	if fc and data.has("zones"): fc.sway = train_speed / 22.0
+	if fc == null or not data.has("zones") or fc.battle == null or not is_instance_valid(fc.battle.player): return
+	var at: String = room_at(fc.battle.player.global_position).get("id", ""); if at == "": return
+	# only the rooms that can be seen from here are drawn
+	var see: Array = data.zones[at] if train_speed < .5 or not data.has("train_rooms") else data.train_rooms
+	for z: String in zones: zones[z].visible = z in see
+	_env.background_mode = Environment.BG_SKY if at in data.get("rain_rooms", []) else Environment.BG_COLOR
+	if _rain: _rain.visible = at in data.rain_rooms; _rain.global_position = fc.global_position + Vector3(sin(fc.yaw), 0, cos(fc.yaw)) * 7.5 + Vector3(0, 4.5, 0)
+
+func _make_rain() -> void:
+	_rain = CPUParticles3D.new(); var k := MeshKit.new(); k.quad("glow:#8ea6c4", Vector3(-.006, -.22, 0), Vector3(.006, -.22, 0), Vector3(.006, .22, 0), Vector3(-.006, .22, 0), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+	var rm := k.build(false); _rain.mesh = rm.mesh; rm.free(); var m: StandardMaterial3D = MeshKit.mat("glow:#8ea6c4").duplicate(); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.albedo_color.a = .3; m.emission_enabled = false; m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y; m.cull_mode = BaseMaterial3D.CULL_DISABLED; _rain.material_override = m
+	_rain.amount = 320; _rain.lifetime = .5; _rain.preprocess = .5; _rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX; _rain.emission_box_extents = Vector3(7, .5, 5.5); _rain.direction = Vector3(.08, -1, 0); _rain.spread = 1.0; _rain.gravity = Vector3.ZERO; _rain.initial_velocity_min = 12; _rain.initial_velocity_max = 14; _rain.local_coords = false
+	_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(_rain)
+
+func _zone_of(p: Vector3) -> Node3D: return zones[_near(Vector2(p.x, p.z)).id]
+
 func _thing(k: MeshKit, c: Vector3, r: float) -> void:
-	var m := k.build(true); add_child(m); _things.append([m, Vector2(c.x, c.z), r])
+	var m := k.build(true); _zone_of(c).add_child(m); _things.append([m, Vector2(c.x, c.z), r])
 
 # ------------------------------------------------------------------ rooms
 func _room(r: Dictionary) -> void:
 	var x: float = r.rect[0]; var z: float = r.rect[1]; var w: float = r.rect[2]; var d: float = r.rect[3]
-	var nx := ceili(w / 8.0); var nz := ceili(d / 8.0)
+	var nx := ceili(w / 8.0); var nz := ceili(d / 8.0); var zn: Node3D = zones[r.id]; var top := _h(r); var fm: String = r.get("floor", "floor"); var cm: String = r.get("ceiling", "upper")
 	for i in nx:
 		for j in nz:
 			var k := MeshKit.new(); var x0 := x + w * i / nx; var x1 := x + w * (i + 1) / nx; var z0 := z + d * j / nz; var z1 := z + d * (j + 1) / nz
-			k.quad("floor", Vector3(x0, 0, z1), Vector3(x1, 0, z1), Vector3(x1, 0, z0), Vector3(x0, 0, z0), Vector2(x0, z1) * .25, Vector2(x1, z1) * .25, Vector2(x1, z0) * .25, Vector2(x0, z0) * .25)
+			k.quad(fm, Vector3(x0, 0, z1), Vector3(x1, 0, z1), Vector3(x1, 0, z0), Vector3(x0, 0, z0), Vector2(x0, z1) * .25, Vector2(x1, z1) * .25, Vector2(x1, z0) * .25, Vector2(x0, z0) * .25)
 			if not r.get("sky", false):
-				k.quad("upper", Vector3(x0, H, z0), Vector3(x1, H, z0), Vector3(x1, H, z1), Vector3(x0, H, z1), Vector2(x0, z0) * .3, Vector2(x1, z0) * .3, Vector2(x1, z1) * .3, Vector2(x0, z1) * .3)
-			add_child(k.build(false))
+				k.quad(cm, Vector3(x0, top, z0), Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x0, top, z1), Vector2(x0, z0) * .3, Vector2(x1, z0) * .3, Vector2(x1, z1) * .3, Vector2(x0, z1) * .3)
+			zn.add_child(k.build(false))
+	if r.get("wall", "") != "car":      # the floor carries on under the walls, for when the camera looks in from outside
+		var g := 5.0; var k := MeshKit.new(); var X0 := x - g; var X1 := x + w + (g if r.get("sides", {}).get("x+", "") != "none" else 0.0); var Z0 := z - g; var Z1 := z + d + g
+		k.quad(fm, Vector3(X0, -.02, Z1), Vector3(X1, -.02, Z1), Vector3(X1, -.02, Z0), Vector3(X0, -.02, Z0), Vector2(X0, Z1) * .25, Vector2(X1, Z1) * .25, Vector2(X1, Z0) * .25, Vector2(X0, Z0) * .25); zn.add_child(k.build(false))
 	var c := Color(r.light)
 	var along_x := w > d; var L := maxf(w, d); var W := minf(w, d)
-	if not r.get("sky", false):
+	if r.has("wall"): _fit(r, c)
+	elif not r.get("sky", false):
 		var n := int(L / 4.5); var k := MeshKit.new()
 		for i in n:
 			var t := (i + .5) * L / n
@@ -194,13 +294,44 @@ func _room(r: Dictionary) -> void:
 				k.quad(gl, gy - ex - ez, gy + ex - ez, gy + ex + ez, gy - ex + ez, Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
 				_lamp(lp - Vector3(0, .7, 0), c, 1.15, W * .75 + 4.5)
 			if bas == bas: pass
-		add_child(k.build(false))
+		zn.add_child(k.build(false))
 	else:
 		_lamp(Vector3(x + 2.0, 4.6, z + d * .55), c, 1.3, 13); _lamp(Vector3(x + w - 2.0, 4.6, z + d * .3), Color("#ffcf94"), 1.15, 12); _lamp(Vector3(x + w * .5, 4.2, z + d - 1.5), Color("#ff8f6a"), 1.1, 8)
 	_props(r)
 
+## Ceiling beams and lights for the themed rooms.
+func _fit(r: Dictionary, c: Color) -> void:
+	var x: float = r.rect[0]; var z: float = r.rect[1]; var w: float = r.rect[2]; var d: float = r.rect[3]; var top := _h(r); var k := MeshKit.new(); var zn: Node3D = zones[r.id]; var style: String = r.wall
+	var lit := "glow:#" + c.lerp(Color.WHITE, .5).to_html(false)
+	if style == "station":
+		var n := maxi(1, roundi(d / 6.0)); var m := maxi(1, roundi(w / 9.0))
+		for i in n:
+			for j in m:
+				var p := Vector3(x + w * (j + .5) / m, top - .16, z + d * (i + .5) / n)
+				k.prism("trainmetal", Transform3D(Basis(), p + Vector3(0, 0, -1.6)), [Vector2(-.26, .16), Vector2(-.2, .0), Vector2(.2, .0), Vector2(.26, .16)], 3.2, false); k.quad(lit, p + Vector3(-.17, -.006, -1.55), p + Vector3(.17, -.006, -1.55), p + Vector3(.17, -.006, 1.55), p + Vector3(-.17, -.006, 1.55), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+				if (i + j) % 2 == 0 or n * m < 4: _lamp(p - Vector3(0, .8, 0), c, 1.2, 9.5)
+			if i: k.prism("concrete", Transform3D(Basis(Vector3.BACK, Vector3.UP, Vector3.LEFT), Vector3(x + w, top - .3, z + d * i / n)), [Vector2(-.25, .3), Vector2(-.2, .0), Vector2(.2, .0), Vector2(.25, .3)], w, false)
+	elif style == "car":
+		for s: float in [-.75, .75]: k.quad(lit, Vector3(x + w / 2 + s - .12, top - .01, z + .4), Vector3(x + w / 2 + s + .12, top - .01, z + .4), Vector3(x + w / 2 + s + .12, top - .01, z + d - .4), Vector3(x + w / 2 + s - .12, top - .01, z + d - .4), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+		for i in 3: _lamp(Vector3(x + w / 2, top - .5, z + d * (i + .5) / 3), c, 1.0, 6.5)
+	elif style == "depot":
+		var n := maxi(2, roundi(d / 5.0))
+		for i in n + 1:      # roof trusses
+			var zz := z + d * i / n
+			for y: float in [top - .75, top - .08]: k.pipe("steel", [Vector3(x, y, zz), Vector3(x + w, y, zz)], .06, 6)
+			var m := int(w / 1.6)
+			for j in m: k.pipe("steel", [Vector3(x + w * j / m, top - (.75 if j % 2 else .08), zz), Vector3(x + w * (j + 1) / m, top - (.08 if j % 2 else .75), zz)], .035, 5)
+		for i in n:
+			for s: float in [.25, .75]:
+				var p := Vector3(x + w * s, top - 1.35, z + d * (i + .5) / n)
+				k.pipe("steel", [p + Vector3(0, .1, 0), p + Vector3(0, 1.3, 0)], .02, 5); k.lathe("steel", RailKit.at(p), [Vector2(.4, -.22), Vector2(.3, -.02), Vector2(.12, .1), Vector2(.05, .16)], 16); k.lathe(lit, RailKit.at(p - Vector3(0, .2, 0)), [Vector2(.0, -.06), Vector2(.2, -.02)], 12)
+				if (i + int(s * 2)) % 2 == 0: _lamp(p - Vector3(0, .5, 0), c, 1.45, 11.5)
+	elif style == "street":
+		_lamp(Vector3(x + 2.5, 4.3, z + 5), Color("#ffcf94"), 1.5, 11); _lamp(Vector3(x + w - 2.5, 4.3, z + 11), Color("#ffcf94"), 1.5, 11); _lamp(Vector3(x + 1.6, 2.6, z + 11.5), Color("#ff6fc0"), 1.6, 7); _lamp(Vector3(x + w - 1.6, 2.6, z + 5), Color("#5fe6ff"), 1.4, 7); _lamp(Vector3(x + w / 2, 3.6, z + d - 1.5), Color("#ff6a4a"), 1.2, 6)
+	if k.parts.size(): zn.add_child(k.build(false))
+
 func _lamp(p: Vector3, c: Color, e: float, rad: float) -> void:
-	var l := OmniLight3D.new(); l.position = p; l.light_color = c; l.light_energy = e; l.omni_range = rad; l.omni_attenuation = 1.1; add_child(l)
+	var l := OmniLight3D.new(); l.position = p; l.light_color = c; l.light_energy = e; l.omni_range = rad; l.omni_attenuation = 1.1; _zone_of(p).add_child(l)
 
 func _solid(p: Vector3, s: Vector3, yaw := 0.0) -> void:
 	var b := StaticBody3D.new(); b.collision_layer = 3; var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = s; c.shape = x; b.add_child(c); b.position = p + Vector3(0, s.y / 2, 0); b.rotation.y = yaw; add_child(b)
@@ -247,7 +378,101 @@ func _props(r: Dictionary) -> void:
 					k.quad(q[2], P.call(q[0], a0), P.call(q[0], a1), P.call(q[1], a1), P.call(q[1], a0), Vector2(s * .3, 0), Vector2(s * .3 + .3, 0), Vector2(s * .3 + .3, .1), Vector2(s * .3, .1))
 			console(k, _at(Vector3(x + w / 2, 0, z + d - .8), PI), 5.0); _lamp(Vector3(x + w / 2, 2.2, z + d - 2.0), Color("#ff5a38"), 2.0, 9)
 		"alarm": _lamp(Vector3(x + w / 2, 3.4, z + d * .5), Color("#ff3a28"), 1.6, 8)
-	if k.parts.size(): add_child(k.build(true))
+		"", "pipes": pass
+		_: _rail_props(r, k)
+	if k.parts.size(): zones[r.id].add_child(k.build(true))
+
+func _put(k: MeshKit, c: Vector3, size: Vector3, rad: float, yaw := 0.0) -> MeshKit: _solid(c, size, yaw); _thing(k, c, rad); return MeshKit.new()
+
+func _rail_props(r: Dictionary, k: MeshKit) -> void:
+	var x: float = r.rect[0]; var z: float = r.rect[1]; var w: float = r.rect[2]; var d: float = r.rect[3]; var top := _h(r); var at := RailKit.at; var E := PI / 2
+	match r.props:
+		"street":
+			RailKit.shop(k, at.call(Vector3(x + .16, 0, z + 11.4), E), 5.2, 5, "#e8a25a"); RailKit.shop(k, at.call(Vector3(x + w - .16, 0, z + 5.2), -E), 5.2, 6, "#4fb8d8"); RailKit.shop(k, at.call(Vector3(x + w - .16, 0, z + 12.6), -E), 4.6, 7, "#c9963a")
+			RailKit.sign_box(k, at.call(Vector3(x + w / 2, 3.55, z + d - .35), PI), 0, 5.6)
+			k.prism("col:#8c1f1a", at.call(Vector3(x + w / 2, 0, z + d - .1), PI) * RailKit.side(6.4), [Vector2(0, 3.5), Vector2(1.3, 3.3), Vector2(1.3, 3.15), Vector2(1.22, 3.15), Vector2(1.2, 3.24), Vector2(0, 3.42), Vector2(0, 3.5)], 6.4)
+			for q: Array in [[x + .75, z + 5.0, E], [x + w - .75, z + 9.0, -E]]: RailKit.lamp_post(k, Vector3(q[0], 0, q[1]), q[2]); k = _put(k, Vector3(q[0], 0, q[1]), Vector3(.4, 4, .4), .3)
+			for q: Array in [[x + .8, z + 7.4], [x + 1.55, z + 7.5], [x + w - .9, z + 16.0]]: RailKit.bin(k, Vector3(q[0], 0, q[1])); k = _put(k, Vector3(q[0], 0, q[1]), Vector3(.7, 1, .7), .45)
+			# kerbs and lane marks
+			for s: float in [1.75, w - 1.75]: k.prism("concrete", Transform3D(Basis(), Vector3(x + s, 0, z + .3)), [Vector2(-.12, 0), Vector2(-.1, .03), Vector2(.1, .03), Vector2(.12, 0)], d - .6, false)
+			for i in 5: k.quad("col:#8a8472", Vector3(x + w / 2 - .08, .006, z + 2.8 + i * 3.4), Vector3(x + w / 2 + .08, .006, z + 2.8 + i * 3.4), Vector3(x + w / 2 + .08, .006, z + 1.2 + i * 3.4), Vector3(x + w / 2 - .08, .006, z + 1.2 + i * 3.4), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+		"concourse":
+			for i in 7:      # ticket gates, all pushed open, with wide gaps to fight through
+				if i in [2, 3, 4]: continue
+				var c := Vector3(x + 1.3 + i * 2.9, 0, z + 8.2); RailKit.turnstile(k, at.call(c)); RailKit.arms(k, at.call(c)); k = _put(k, c, Vector3(.4, 1.1, 1.6), .9)
+			for i in 3: RailKit.ticket_machine(k, at.call(Vector3(x + .5, 0, z + 2.6 + i * 1.25), E))
+			_solid(Vector3(x + .45, 0, z + 3.85), Vector3(.8, 2, 3.6)); RailKit.vending(k, at.call(Vector3(x + w - .55, 0, z + 3.0), -E)); RailKit.vending(k, at.call(Vector3(x + w - .55, 0, z + 4.15), -E), "#b8252e"); _solid(Vector3(x + w - .5, 0, z + 3.6), Vector3(.9, 2, 2.3))
+			for q: Array in [[x + 4.4, z + 12.4], [x + w - 4.4, z + 12.4], [x + 4.4, z + 4.2], [x + w - 4.4, z + 4.2]]: RailKit.column(k, Vector3(q[0], 0, q[1]), top); k = _put(k, Vector3(q[0], 0, q[1]), Vector3(.9, 4, .9), .85)
+			RailKit.sign_box(k, at.call(Vector3(x + w / 2, 3.35, z + d - .5), PI), 1, 4.6); RailKit.sign_box(k, at.call(Vector3(x + w / 2, 3.35, z + .5)), 2, 4.6)
+			for i in 2: RailKit.sign_box(k, at.call(Vector3(x + w / 2, 3.55 - i * .56, z + 8.3), PI), 3 + i, 4.2, true, .7 + i * .56)
+			RailKit.bench(k, at.call(Vector3(x + .6, 0, z + 12.4), E)); _solid(Vector3(x + .5, 0, z + 12.4), Vector3(.7, .9, 1.9))
+		"passage": RailKit.sign_box(k, at.call(Vector3(x + w / 2, 3.0, z + 6.0), PI), 1, 3.0, true, top - 3.4)
+		"platform":
+			_pit(r, k)
+			for i in 4: var c := Vector3(x + w - 3.0, 0, z + 4.5 + i * 7.6); RailKit.column(k, c, top); k = _put(k, c, Vector3(.9, 4, .9), .85)
+			for i in 2:
+				var c := Vector3(x + w - 3.0, 0, z + 8.3 + i * 15.2); RailKit.bench(k, at.call(c, -E)); k = _put(k, c, Vector3(.7, .9, 1.9), 1.0)
+				RailKit.sign_box(k, at.call(Vector3(x + w / 2 - .5, 3.3, z + 7 + i * 14.0), PI), 4 - i, 3.8, true, top - 3.8)
+			RailKit.vending(k, at.call(Vector3(x + w - 3.0, 0, z + 15.9), -E), "#b8252e"); k = _put(k, Vector3(x + w - 3.0, 0, z + 15.9), Vector3(.9, 2, 1.1), .8)
+			for q: Array in [[x + w - .75, .62, "col:#d8a326"], [x + .5, .5, "col:#d8a326"]]:      # warning strips along the edges
+				k.quad(q[2], Vector3(q[0] - q[1] / 2, .008, z + d - .2), Vector3(q[0] + q[1] / 2, .008, z + d - .2), Vector3(q[0] + q[1] / 2, .008, z + .2), Vector3(q[0] - q[1] / 2, .008, z + .2), Vector2(0, 8), Vector2(.2, 8), Vector2(.2, 0), Vector2.ZERO)
+		"car":
+			for s: float in [-1.0, 1.0]:
+				var xx := x + w / 2 + s * (w / 2 - .1)
+				for q: Array in ([[z + 3.0, 4.4], [z + 13.0, 6.0]] if r.id == "car1" and s > 0 else [[z + 4.4, 6.4], [z + 12.6, 6.4]]): RailKit.seats(k, at.call(Vector3(xx, 0, q[0]), -s * E), q[1]); _solid(Vector3(xx - s * .18, 0, q[0]), Vector3(.5, .9, q[1]))
+				RailKit.straps(k, Vector3(x + w / 2 + s * 1.05, 2.42, z + 1), Vector3(x + w / 2 + s * 1.05, 2.42, z + d - 1))
+			for zz: float in [z + 8.5]:
+				for s: float in [-1.35, 1.35]:
+					if r.id == "car1" and s > 0: continue
+					RailKit.pole(k, Vector3(x + w / 2 + s, 0, zz), top)
+			for q: float in [z + .12, z + d - .12]: RailKit.sign_box(k, at.call(Vector3(x + w / 2, 2.36, q), 0.0 if q < z + 1 else PI), 4, 1.9)
+		"depot":
+			for s: float in [.24, .5, .76]: RailKit.rails(k, x + w * s, z + .2, z + d - .2)
+			for q: Array in [[x + 2.4, z + 4.2, 0.0], [x + 2.4, z + 6.0, .1], [x + w - 2.4, z + 11.6, 0.0], [x + w - 2.4, z + 13.4, -.08]]: RailKit.wheelset(k, at.call(Vector3(q[0], 0, q[1]), q[2])); k = _put(k, Vector3(q[0], 0, q[1]), Vector3(1.9, 1, 1.0), 1.0)
+			RailKit.crane(k, x + .3, x + w - .3, z + 9.4, top - .75, x + w * .68)
+			RailKit.loco(k, at.call(Vector3(x + w - 3.6, 0, z + 3.9))); k = _put(k, Vector3(x + w - 3.6, 0, z + 3.4), Vector3(2.8, 3.4, 5.4), 2.8)
+			for i in 3: k.cbox("crate", at.call(Vector3(x + .9 + (i % 2) * 1.05, .45 + (i / 2) * .92, z + d - 1.2), i * .2), Vector3(.9, .9, .9), .05, 1.1)
+			_solid(Vector3(x + 1.4, 0, z + d - 1.2), Vector3(2.0, 1.8, 1.0))
+		"signal":
+			for i in 4: RailKit.relay(k, at.call(Vector3(x + .42, 0, z + 2.4 + i * 1.3), E)); _thing(k, Vector3(x + .42, 0, z + 2.4 + i * 1.3), .8); k = MeshKit.new()
+			_solid(Vector3(x + .4, 0, z + 4.35), Vector3(.7, 2.3, 5.2)); console(k, at.call(Vector3(x + w - .7, 0, z + 8.6), -E), 4.2); _thing(k, Vector3(x + w - .7, 0, z + 8.6), 1.6); k = MeshKit.new()
+			RailKit.relay(k, at.call(Vector3(x + w - .42, 0, z + 2.6), -E)); _thing(k, Vector3(x + w - .42, 0, z + 2.6), .8); k = MeshKit.new(); _solid(Vector3(x + w - .4, 0, z + 2.6), Vector3(.7, 2.3, 1.2)); _lamp(Vector3(x + w - 1.2, 2.2, z + 8.6), Color("#7fc4ff"), 1.0, 5)
+		"roundhouse":
+			var mid := Vector3(x + w / 2, 0, z + d / 2)
+			for q: Array in [[7.0, 7.35, "hazard", .01], [7.35, 7.5, "steel", .012], [1.1, 1.25, "steel", .012]]:
+				for s in 64:
+					var a0 := TAU * s / 64; var a1 := TAU * (s + 1) / 64; var P := func(rr: float, a: float) -> Vector3: return mid + Vector3(cos(a) * rr, q[3], sin(a) * rr)
+					k.quad(q[2], P.call(q[0], a0), P.call(q[0], a1), P.call(q[1], a1), P.call(q[1], a0), Vector2(s * .35, 0), Vector2(s * .35 + .35, 0), Vector2(s * .35 + .35, .18), Vector2(s * .35, .18))
+			RailKit.rails(k, mid.x, z + .3, mid.z + 7.4)
+			for s: float in [-1.0, 1.0]:      # tracks fanning out from the turntable
+				for a: float in [.75, 1.5]:
+					var X := Transform3D(Basis(Vector3.UP, a * s), mid); var kk := MeshKit.new()
+					for t: float in [-.72, .72]: kk.prism("steel", X * Transform3D(Basis(), Vector3(t, 0, 7.5)), [Vector2(-.05, 0), Vector2(-.035, .035), Vector2(.035, .035), Vector2(.05, 0)], 2.6 if a > 1 else 2.2, false, .6)
+					zones[r.id].add_child(kk.build(false))
+			RailKit.loco(k, at.call(Vector3(mid.x, 0, z + d - 2.4), PI)); k = _put(k, Vector3(mid.x, 0, z + d - 2.2), Vector3(2.8, 3.4, 5.0), 2.7)
+			_lamp(Vector3(mid.x, 1.7, z + d - 5.6), Color("#fff0c0"), 2.2, 9)
+			for q: Array in [[x + 2.0, z + 2.0], [x + w - 2.0, z + 2.0], [x + 2.0, z + d - 2.0], [x + w - 2.0, z + d - 2.0]]:
+				k.lathe("concrete", at.call(Vector3(q[0], 0, q[1]), PI / 8), [Vector2(.95, 0), Vector2(.95, .9), Vector2(.7, 1.1), Vector2(.62, top - 1.2), Vector2(1.1, top - .5), Vector2(1.1, top)], 8, 2.4); k.lathe("hazard", at.call(Vector3(q[0], 0, q[1]), PI / 8), [Vector2(.965, .4), Vector2(.965, .78)], 8, 3); k = _put(k, Vector3(q[0], 0, q[1]), Vector3(1.6, 4, 1.6), 1.1)
+
+## The track beside the platform: a drop, sleepers, rails, the far tunnel wall, and a train rushing through.
+func _pit(r: Dictionary, k: MeshKit) -> void:
+	var x: float = r.rect[0] + r.rect[2]; var z0: float = r.rect[1] - .5; var z1: float = r.rect[1] + r.rect[3] + .5; var top := _h(r); var L := z1 - z0; var far := x + 5.2; var Y := -1.1
+	k.quad("concrete", Vector3(x, Y, z1), Vector3(x, Y, z0), Vector3(x, 0, z0), Vector3(x, 0, z1), Vector2(0, 0), Vector2(L * .4, 0), Vector2(L * .4, -.44), Vector2(0, -.44))
+	k.quad("gravel", Vector3(x, Y, z1), Vector3(far, Y, z1), Vector3(far, Y, z0), Vector3(x, Y, z0), Vector2(0, L * .4), Vector2(2.1, L * .4), Vector2(2.1, 0), Vector2.ZERO)
+	var w := MeshKit.new(); var sec := _section("station", top); sec[0][1] = Y
+	for s in sec.size() - 1:
+		var a: Array = sec[s]; var b: Array = sec[s + 1]
+		w.quad(a[2], Vector3(far - a[0], a[1], z0), Vector3(far - a[0], a[1], z1), Vector3(far - b[0], b[1], z1), Vector3(far - b[0], b[1], z0), Vector2(0, -a[1] * .4), Vector2(L * .4, -a[1] * .4), Vector2(L * .4, -b[1] * .4), Vector2(0, -b[1] * .4))
+	for i in int(L / 4.0): RailKit.poster(w, RailKit.at(Vector3(far - .04, .4, z0 + 2.4 + i * 4.0), -PI / 2), (i * 5 + 2) % 8)
+	for i in 2: RailKit.sign_box(w, RailKit.at(Vector3(far - .1, 2.75, z0 + 9 + i * 15.0), -PI / 2), 0, 3.6)
+	w.quad("concrete", Vector3(x - .1, top, z0), Vector3(far, top, z0), Vector3(far, top, z1), Vector3(x - .1, top, z1), Vector2.ZERO, Vector2(2, 0), Vector2(2, L * .4), Vector2(0, L * .4))
+	for q: Array in [[z0, 1.0], [z1, -1.0]]:      # tunnel mouths
+		var c := Vector3((x + far) / 2, 0, q[0]); w.panel("col:#020305", RailKit.at(c + Vector3(0, Y, 0), 0.0 if q[1] > 0 else PI), far - x, top - Y)
+	var m := w.build(false); zones[r.id].add_child(m); _walls.append([m, Vector3(far, 0, z0), Vector3(-1, 0, 0), Vector2(far, z0), Vector2(far, z1)])
+	RailKit.rails(k, x + 2.4, z0, z1, Y + .1)
+	for i in int(L / .8): k.cbox("col:#2a2119", RailKit.at(Vector3(x + 2.4, Y + .05, z0 + .4 + i * .8)), Vector3(2.4, .12, .24), .02)
+	_pass = Node3D.new(); zones[r.id].add_child(_pass); _pass.position = Vector3(x + 2.4, Y + .1, -170)
+	for i in 4: var t := MeshKit.new(); RailKit.coach(t, RailKit.at(Vector3(0, 0, i * 15.4)), 15.0); _pass.add_child(t.build(false))
 
 func container(k: MeshKit, p: Vector3, yaw: float, col: String) -> void:
 	var X := _at(p, yaw); var m := "col:" + col
@@ -296,14 +521,14 @@ func console(k: MeshKit, X: Transform3D, L: float) -> void:
 
 # ------------------------------------------------------------------ doors
 func _door(o: Dictionary) -> void:
-	var g := Gate.new(); g.position = Vector3(o.at[0], 0, o.at[1]); g.rotation.y = deg_to_rad(o.yaw); add_child(g); g.setup(o.w, H); gates[o.gate] = g; _things.append([g, Vector2(o.at[0], o.at[1]), float(o.w) * .5])
+	var g := Gate.new(); g.position = Vector3(o.at[0], 0, o.at[1]); g.rotation.y = deg_to_rad(o.yaw); add_child(g); g.setup(o.w, float(o.get("h", H)) / float(o.get("scale", 1.0)), o.get("mats", ["hazard", "steel", "upper"])); g.scale.y = o.get("scale", 1.0); gates[o.gate] = g; _things.append([g, Vector2(o.at[0], o.at[1]), float(o.w) * .5])
 
 func add_crate(p: Vector3) -> void:
 	var c := Crate.new(); c.position = p; add_child(c)
 
 class Gate extends Node3D:
 	var slab: Node3D; var body: StaticBody3D; var lamp: MeshInstance3D; var is_open := false
-	func setup(w: float, h: float) -> void:
+	func setup(w: float, h: float, mt: Array) -> void:
 		var k := MeshKit.new(); var hw := w / 2
 		# frame: a cut-corner arch outline swept through the wall thickness
 		var arch := [Vector2(-hw + .1, 0), Vector2(-hw + .1, 2.5), Vector2(-hw + .5, 2.95), Vector2(hw - .5, 2.95), Vector2(hw - .1, 2.5), Vector2(hw - .1, 0)]
@@ -313,15 +538,15 @@ class Gate extends Node3D:
 			for i in 5:
 				var q := [Vector3(arch[i].x, arch[i].y, z), Vector3(arch[i + 1].x, arch[i + 1].y, z), Vector3(outer[i + 1].x, outer[i + 1].y, z), Vector3(outer[i].x, outer[i].y, z)]
 				if s > 0: q.reverse()
-				k.flat_quad("hazard" if i in [0, 4] else "steel", q[0], q[1], q[2], q[3], .5)
+				k.flat_quad(mt[0] if i in [0, 4] else mt[1], q[0], q[1], q[2], q[3], .5)
 			# wall over the door
 			var t := [Vector3(-hw - .5, 3.4, s * .7), Vector3(hw + .5, 3.4, s * .7), Vector3(hw + .5, h, s * .7), Vector3(-hw - .5, h, s * .7)]
 			if s < 0: t = [t[1], t[0], t[3], t[2]]
-			k.flat_quad("upper", t[0], t[1], t[2], t[3], .3)
+			if h > 3.41: k.flat_quad(mt[2], t[0], t[1], t[2], t[3], .3)
 			var u := [Vector3(-hw - .3, 3.4, s * .92), Vector3(hw + .3, 3.4, s * .92), Vector3(hw + .3, 3.4, s * .7), Vector3(-hw - .3, 3.4, s * .7)]
 			if s < 0: u.reverse()
-			k.flat_quad("steel", u[0], u[1], u[2], u[3])
-		for i in 5: k.flat_quad("steel", Vector3(arch[i].x, arch[i].y, -.92), Vector3(arch[i].x, arch[i].y, .92), Vector3(arch[i + 1].x, arch[i + 1].y, .92), Vector3(arch[i + 1].x, arch[i + 1].y, -.92), .5)
+			k.flat_quad(mt[1], u[0], u[1], u[2], u[3])
+		for i in 5: k.flat_quad(mt[1], Vector3(arch[i].x, arch[i].y, -.92), Vector3(arch[i].x, arch[i].y, .92), Vector3(arch[i + 1].x, arch[i + 1].y, .92), Vector3(arch[i + 1].x, arch[i + 1].y, -.92), .5)
 		k.quad("floor", Vector3(-hw, .004, .72), Vector3(hw, .004, .72), Vector3(hw, .004, -.72), Vector3(-hw, .004, -.72), Vector2(0, .36), Vector2(w * .25, .36), Vector2(w * .25, 0), Vector2.ZERO)
 		add_child(k.build(false))
 		slab = Node3D.new(); add_child(slab); var d := MeshKit.new()
@@ -333,7 +558,7 @@ class Gate extends Node3D:
 				var a: Vector2 = pr[i]; var b: Vector2 = pr[i + 1]
 				var q := [Vector3(-hw + .1, a.y, a.x * s), Vector3(hw - .1, a.y, a.x * s), Vector3(hw - .1, b.y, b.x * s), Vector3(-hw + .1, b.y, b.x * s)]
 				if s < 0: q = [q[1], q[0], q[3], q[2]]
-				d.flat_quad("hazard" if i < 3 else "steel", q[0], q[1], q[2], q[3], .4)
+				d.flat_quad(mt[0] if i < 3 else mt[1], q[0], q[1], q[2], q[3], .4)
 		slab.add_child(d.build(false))
 		body = StaticBody3D.new(); body.collision_layer = 1; var c := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(w, 4, .5); c.shape = bx; c.position.y = 2; body.add_child(c); add_child(body)
 		lamp = MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(1.2, .1); lamp.mesh = qm; lamp.position = Vector3(0, 3.17, -.93); lamp.rotation.y = PI; add_child(lamp); _color("#ff4030")

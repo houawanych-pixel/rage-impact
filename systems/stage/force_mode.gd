@@ -88,9 +88,10 @@ func _begin(i: int) -> void:
 	active = i; wave = 0; var e: Dictionary = def.encounters[i]
 	log_lines.append("t=%.0fs encounter %d in %s" % [elapsed, i, e.room])
 	# shut the way back during a fight so nobody wanders off
+	if e.has("seal") and world.gates.has(e.seal): world.gates[e.seal].close()
+	if e.has("train"): world.train_want = float(e.train); battle.message.emit("THE TRAIN IS MOVING", "info")
 	if e.get("boss", false):
-		if world.gates.has("hall4"): world.gates.hall4.close()
-		clock = 99; if hud: hud.banner("WARNING", Lib.enemies[e.waves[0][0]].name + ", commander of " + def.name, 2.6)
+		clock = 99; if hud: hud.banner("WARNING", Lib.enemies[e.waves[0][0]].name + ", " + def.get("boss_title", "commander of " + def.name), 2.6)
 		Sfx.play("boss"); Sfx.music("boss")
 	else: clock = 60; Sfx.music("combat")
 	_next_wave()
@@ -115,7 +116,7 @@ func _spawn(id: String, k: int, n: int, e: Dictionary) -> void:
 	p = _open_spot(p)
 	var o := battle.spawn(id, p, 1); o.free_move = false; o.face(player.global_position); o.brain = Brain.new(o, battle); o.target = player
 	o.max_hp *= [.8, 1.0, 1.2][int(Game.settings.difficulty)]; o.hp = o.max_hp
-	if wave > 1 and not e.get("boss", false):       # reinforcements drop in from above
+	if wave > 1 and not e.get("boss", false) and world.rooms[e.room].get("h", 5.0) > 3.4:       # reinforcements drop in from above
 		o.air_y = 3.6; o.state = Fighter.S.JUMP; o.frame = 20; o.rig.pose(o.an("jump"), .5); o.invuln = 20
 		o.state = Fighter.S.INTRO; o.rig.pose("jump_land", 0.0); var tw := create_tween(); tw.tween_property(o, "air_y", 0.0, .38).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD); tw.tween_callback(func() -> void: if is_instance_valid(o): battle.dust(o.global_position); Sfx.play("fall", o.global_position))
 		tw.tween_interval(.35); tw.tween_callback(func() -> void: if is_instance_valid(o) and o.state == Fighter.S.INTRO: o.enter(Fighter.S.STAND))
@@ -141,6 +142,7 @@ func _on_ko(f: Fighter, _by: Fighter) -> void:
 func _cleared() -> void:
 	var e: Dictionary = def.encounters[active]; done[active] = true; var i := active; active = -1
 	log_lines.append("t=%.0fs cleared %d hp %d" % [elapsed, i, player.hp])
+	if e.has("train_stop"): world.train_want = 0.0
 	if e.get("boss", false): state = "won"; _end_t = 0; Sfx.music("victory"); _ban("STAGE CLEAR", "", 3.0); return
 	var left := false
 	for j in range(i + 1, def.encounters.size()): left = left or def.encounters[j].room == e.room

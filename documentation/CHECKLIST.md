@@ -42,6 +42,11 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v0.4 (2026-12-28)
+- [x] Stage 2, Blackline Terminal: street, concourse, passage, platform, two cars of a moving train, depot, signal room, roundhouse. Bot clears it with all four fighters on Normal.
+- [x] New enemies: Line Raider, Line Enforcer, Night Duelist, Iron Railbreaker. New boss: The Conductor, two phases.
+- [x] Stage themes in data: wall style, floor, ceiling height, sky, rain, moving train, one-way gates.
+
 ## v0.3 (2026-12-28)
 - [x] Easy combos: keep tapping one button for a 3, 5 or 10-hit string; the direction held at the start picks a different string (neutral, towards, away, duck, duck + towards). 74 strings in `data/characters/*.json` under `easy`; every one is tested to land in full. Can be switched off in Options; Training stays exact.
 - [x] "Tap to start" fills the screen before the game begins.

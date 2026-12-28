@@ -86,9 +86,9 @@ func select(after: String) -> void:
 func stages() -> void:
 	clear(); mode = "stages"; _backdrop(Game.fighter)
 	var h := UI.label("CHOOSE A STAGE", 44, UI.PAPER, 800); h.position = Vector2(64, 40); ui.add_child(h); var v := _col(560); v.position = Vector2(66, 120); ui.add_child(v); var foc: Button
-	for id: String in Lib.stages:
+	var ids: Array = Lib.stages.keys().filter(func(k: String) -> bool: return not Lib.stages[k].get("hidden", false)); ids.sort_custom(func(a: String, b: String) -> bool: return int(Lib.stages[a].number) < int(Lib.stages[b].number))
+	for id: String in ids:
 		var d: Dictionary = Lib.stages[id]
-		if d.get("hidden", false): continue
 		var b := UI.button("%d   %s" % [d.number, d.name], func() -> void: Game.stage = id; play_force(), 28); v.add_child(b); foc = b if foc == null else foc
 		var best: int = Game.progress.best.get(id, 0); v.add_child(UI.label(d.intro + ("\nBest score %06d" % best if best else ""), 18, UI.DIM))
 	v.add_child(UI.label("Difficulty", 20)); var o := OptionButton.new()

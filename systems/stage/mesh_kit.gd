@@ -3,13 +3,46 @@ class_name MeshKit extends RefCounted
 
 static var _mats := {}
 
-static func mat(n: String) -> StandardMaterial3D:
+## The tunnel wall rushing past a train window (go = metres travelled).
+const TUNNEL := """shader_type spatial;
+render_mode unshaded;
+uniform float go = 0.0;
+varying vec3 w;
+void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+float h(float n) { return fract(sin(n * 91.7) * 4375.5); }
+void fragment() {
+	float z = w.z + go; float c = floor(z / 1.6);
+	vec3 col = vec3(.018, .022, .032) * (1.0 + h(c));
+	col += vec3(.03, .035, .05) * step(.9, fract(z / 1.6));
+	float cable = smoothstep(.03, .0, abs(w.y - 1.25 - .05 * sin(z * 1.3))) + smoothstep(.02, .0, abs(w.y - 1.42 - .04 * sin(z * 1.3 + .6)));
+	col += vec3(.05, .055, .07) * cable;
+	float l = abs(fract(z / 11.0) - .5) * 11.0;
+	col += vec3(1.0, .72, .38) * (smoothstep(.34, .2, l) * smoothstep(.12, .05, abs(w.y - 1.72)) * 1.5 + exp(-l * l * .55) * .16);
+	ALBEDO = col;
+}"""
+## Lit train windows seen from the platform.
+const CARWIN := """shader_type spatial;
+render_mode unshaded;
+varying vec3 w;
+void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float seat = smoothstep(1.42, 1.38, w.y + .06 * step(.5, fract(w.z * 1.1)));
+	float pole = smoothstep(.03, .015, abs(fract(w.z / 1.7) - .5) * 1.7);
+	vec3 c = mix(vec3(.62, .66, .60), vec3(.98, .95, .80), clamp((w.y - 1.0) * .9, 0.0, 1.0));
+	c = mix(c, vec3(.12, .10, .13), seat * .85); c = mix(c, vec3(.9, .55, .2), pole);
+	ALBEDO = c * .8;
+}"""
+
+static func mat(n: String) -> Material:
 	if _mats.has(n): return _mats[n]
+	if n in ["tunnel", "carwin"]:
+		var sm := ShaderMaterial.new(); sm.shader = Shader.new(); sm.shader.code = TUNNEL if n == "tunnel" else CARWIN; _mats[n] = sm; return sm
 	var m := StandardMaterial3D.new()
 	if n.begins_with("glow:"):
 		var c := Color(n.substr(5)); m.albedo_color = c; m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 2.2; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	elif n == "screen":
-		m.albedo_texture = load("res://assets/environments/screen_c.jpg"); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.25, 1.25, 1.25)
+	elif n in ["screen", "signs", "posters"]:
+		m.albedo_texture = load("res://assets/environments/%s_c.jpg" % n); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.25, 1.25, 1.25) if n != "posters" else Color(.62, .62, .62)
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	elif n.begins_with("col:"):
 		m.albedo_color = Color(n.substr(4)); m.roughness = .55; m.metallic = .2
 	else:
@@ -33,6 +66,10 @@ func quad(m: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2
 	var s := st(m); s.set_smooth_group(smooth)
 	for p: Array in [[a, ua], [c, uc], [b, ub], [a, ua], [d, ud], [c, uc]]:
 		s.set_uv(p[1]); s.add_vertex(p[0])
+
+## Flat picture panel: x points at the middle of its foot and faces +z. Atlas part u0 v0 .. u1 v1.
+func panel(m: String, x: Transform3D, w: float, h: float, u0 := 0.0, v0 := 0.0, u1 := 1.0, v1 := 1.0) -> void:
+	quad(m, x * Vector3(-w / 2, 0, 0), x * Vector3(w / 2, 0, 0), x * Vector3(w / 2, h, 0), x * Vector3(-w / 2, h, 0), Vector2(u0, v1), Vector2(u1, v1), Vector2(u1, v0), Vector2(u0, v0))
 
 func flat_quad(m: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, k := .25) -> void:
 	var u := (b - a).length() * k; var v := (d - a).length() * k
@@ -70,6 +107,10 @@ func cbox(m: String, x: Transform3D, s: Vector3, c := .06, k := .5) -> void:
 ## Outline (in x,y) pushed along z by len, open shape, front = left side of the line.
 func prism(m: String, x: Transform3D, pts: Array, length: float, caps := true, k := .25) -> void:
 	var run := 0.0
+	if pts.size() > 3 and pts[0].is_equal_approx(pts[-1]):       # closed outlines always face outward
+		var ar := 0.0
+		for i in pts.size() - 1: ar += pts[i].cross(pts[i + 1])
+		if ar > 0: pts = pts.duplicate(); pts.reverse()
 	for i in pts.size() - 1:
 		var a: Vector2 = pts[i]; var b: Vector2 = pts[i + 1]; var l := a.distance_to(b)
 		quad(m, x * Vector3(a.x, a.y, 0), x * Vector3(a.x, a.y, length), x * Vector3(b.x, b.y, length), x * Vector3(b.x, b.y, 0), Vector2(0, -run * k), Vector2(length * k, -run * k), Vector2(length * k, -(run + l) * k), Vector2(0, -(run + l) * k))

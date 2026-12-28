@@ -17,6 +17,7 @@ var _depth := 4.4
 var _height := 2.2
 var _lat := 0.6
 var _shake := 0.0
+var sway := 0.0                # the train rocking, 0..1
 var _cine := {}
 var _cine_k := 0.0
 var _t := 0.0
@@ -90,6 +91,6 @@ func _place(dt: float) -> void:
 			var ra := lerp_angle(atan2(d0.x, d0.z), ang, e); var rr := lerpf(Vector2(d0.x, d0.z).length(), maxf(float(c.dist), 3.0), e)
 			base = Vector3(piv.x + sin(ra) * rr, lerpf(base.y, float(c.height), e), piv.z + cos(ra) * rr); aim = aim.lerp(mid, e)
 	_shake = maxf(0.0, _shake - dt * .35)
-	var s := Vector3(sin(_t * 61.0), sin(_t * 73.0 + 1.0), 0) * _shake
+	var s := Vector3(sin(_t * 61.0), sin(_t * 73.0 + 1.0), 0) * _shake + Vector3(sin(_t * 1.9) * .022 + sin(_t * 11.0) * .003, sin(_t * 23.0) * .0035 + sin(_t * 3.1) * .008, 0) * sway
 	global_position = base + r * s.x + Vector3.UP * s.y
 	if global_position.distance_to(aim) > .1: look_at(aim + r * s.x + Vector3.UP * s.y)
