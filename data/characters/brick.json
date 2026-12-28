@@ -1,0 +1,19 @@
+{
+ "id": "brick",
+ "name": "Brick Sunday",
+ "model": "brick",
+ "style": "Wrestling",
+ "about": "Slow and huge. Five throws, and he swings enemies into each other.",
+ "height": 1.96,
+ "hp": 150,
+ "walk": 1.8,
+ "run": 5.0,
+ "power": 1.1,
+ "radius": 0.44,
+ "color": "#ff8a3c",
+ "anims": {
+  "stance": "fighting_idle",
+  "idle": "idle_a",
+  "win": "insult"
+ }
+}

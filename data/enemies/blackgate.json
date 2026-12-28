@@ -1,0 +1,211 @@
+{
+ "enemies": [
+  {
+   "id": "trainee",
+   "name": "Gate Trainee",
+   "model": "bore",
+   "hide": [
+    "Weapon"
+   ],
+   "tint": "#c9d6b0",
+   "height": 1.78,
+   "hp": 20,
+   "walk": 1.7,
+   "run": 4.6,
+   "power": 0.8,
+   "down_time": 80,
+   "drop": 0.1,
+   "time": 2,
+   "ai": {
+    "block": 0.12,
+    "sidestep": 0.04,
+    "interrupt": 0.0,
+    "punish": 0.1,
+    "string": 1,
+    "throw": 0.0,
+    "aggression": 0.25,
+    "openers": [
+     "1",
+     "2",
+     "3",
+     "f+3"
+    ]
+   }
+  },
+  {
+   "id": "trooper",
+   "name": "Gate Trooper",
+   "model": "bore",
+   "hide": [
+    "Weapon"
+   ],
+   "tint": "#aebdd8",
+   "height": 1.8,
+   "hp": 32,
+   "walk": 1.8,
+   "run": 4.9,
+   "power": 0.9,
+   "down_time": 66,
+   "drop": 0.14,
+   "time": 3,
+   "moves": "trainee",
+   "ai": {
+    "block": 0.25,
+    "sidestep": 0.08,
+    "interrupt": 0.03,
+    "punish": 0.25,
+    "string": 1,
+    "throw": 0.05,
+    "aggression": 0.45,
+    "openers": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "f+3",
+     "d+3"
+    ]
+   }
+  },
+  {
+   "id": "expert",
+   "name": "Gate Expert",
+   "model": "bore",
+   "hide": [
+    "Weapon"
+   ],
+   "tint": "#ff9a86",
+   "height": 1.8,
+   "hp": 48,
+   "walk": 2.0,
+   "run": 5.4,
+   "power": 1.0,
+   "down_time": 50,
+   "drop": 0.22,
+   "time": 4,
+   "break": 0.15,
+   "ai": {
+    "block": 0.4,
+    "sidestep": 0.16,
+    "interrupt": 0.08,
+    "punish": 0.45,
+    "string": 2,
+    "throw": 0.1,
+    "aggression": 0.7,
+    "openers": [
+     "1",
+     "1",
+     "2",
+     "3",
+     "4",
+     "f+3",
+     "d+3",
+     "d+4",
+     "df+2",
+     "ff+3",
+     "ss+4"
+    ]
+   }
+  },
+  {
+   "id": "heavy",
+   "name": "Gate Crusher",
+   "model": "guard",
+   "tint": "#d8c8ff",
+   "height": 2.02,
+   "hp": 85,
+   "walk": 1.5,
+   "run": 4.2,
+   "power": 1.0,
+   "radius": 0.46,
+   "down_time": 70,
+   "heavy": true,
+   "drop": 0.6,
+   "time": 8,
+   "break": 0.25,
+   "ai": {
+    "block": 0.2,
+    "sidestep": 0.0,
+    "interrupt": 0.1,
+    "punish": 0.3,
+    "string": 0,
+    "throw": 0.25,
+    "aggression": 0.5,
+    "range": 1.5,
+    "openers": [
+     "1",
+     "2",
+     "1+2",
+     "3",
+     "f+2",
+     "d+3"
+    ]
+   }
+  },
+  {
+   "id": "drakus",
+   "name": "Drakus",
+   "model": "drakus",
+   "height": 2.0,
+   "hp": 230,
+   "walk": 2.0,
+   "run": 5.4,
+   "power": 1.0,
+   "radius": 0.44,
+   "down_time": 36,
+   "boss": true,
+   "time": 0,
+   "break": 0.35,
+   "ai": {
+    "block": 0.45,
+    "sidestep": 0.14,
+    "interrupt": 0.12,
+    "punish": 0.55,
+    "string": 2,
+    "throw": 0.14,
+    "aggression": 0.75,
+    "range": 1.6,
+    "openers": [
+     "1",
+     "1",
+     "2",
+     "3",
+     "4",
+     "f+2",
+     "f+4",
+     "d+3",
+     "d+4",
+     "df+2",
+     "ss+4",
+     "b+1+2"
+    ],
+    "phase": {
+     "block": 0.5,
+     "sidestep": 0.2,
+     "string": 3,
+     "throw": 0.2,
+     "aggression": 0.95,
+     "punish": 0.7,
+     "openers": [
+      "1",
+      "1",
+      "2",
+      "f+2",
+      "f+4",
+      "d+4",
+      "df+2",
+      "ff+2",
+      "ff+4",
+      "ss+4",
+      "1+2",
+      "b+1+2"
+     ]
+    }
+   },
+   "anims": {
+    "stance": "fighting_idle",
+    "win": "insult"
+   }
+  }
+ ]
+}

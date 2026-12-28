@@ -1,0 +1,1030 @@
+[
+{
+"id": "kick_front",
+"src": "m2m:kick-front",
+"cat": "kick"
+},
+{
+"id": "kick_roundhouse",
+"src": "m2m:kick-roundhouse",
+"cat": "kick"
+},
+{
+"id": "kick_side",
+"src": "m2m:kick-side",
+"cat": "kick"
+},
+{
+"id": "kick_spin",
+"src": "m2m:kick-spin",
+"cat": "kick"
+},
+{
+"id": "kick_breach",
+"src": "m2m:kick-breach",
+"cat": "kick"
+},
+{
+"id": "fighting_left_jab",
+"src": "m2m:fighting-left-jab",
+"cat": "punch"
+},
+{
+"id": "fighting_right_jab",
+"src": "m2m:fighting-right-jab",
+"cat": "punch"
+},
+{
+"id": "melee_hook",
+"src": "m2m:melee-hook",
+"cat": "punch"
+},
+{
+"id": "melee_hook_rec",
+"src": "m2m:melee-hook-rec",
+"cat": "punch"
+},
+{
+"id": "punch_cross",
+"src": "m2m:punch-cross",
+"cat": "punch"
+},
+{
+"id": "punch_jab",
+"src": "m2m:punch-jab",
+"cat": "punch"
+},
+{
+"id": "fighting_idle",
+"src": "m2m:fighting-idle",
+"cat": "move",
+"loop": true
+},
+{
+"id": "strafe_left",
+"src": "m2m:strafe-left",
+"cat": "move",
+"loop": true
+},
+{
+"id": "strafe_right",
+"src": "m2m:strafe-right",
+"cat": "move",
+"loop": true
+},
+{
+"id": "walk_backwards",
+"src": "m2m:walk-backwards",
+"cat": "move",
+"loop": true
+},
+{
+"id": "walk",
+"src": "m2m:walk",
+"cat": "move",
+"loop": true
+},
+{
+"id": "jog",
+"src": "m2m:jog",
+"cat": "move",
+"loop": true
+},
+{
+"id": "sprint",
+"src": "m2m:sprint",
+"cat": "move",
+"loop": true
+},
+{
+"id": "run_anime",
+"src": "m2m:run-anime",
+"cat": "move",
+"loop": true
+},
+{
+"id": "crouch_idle",
+"src": "m2m:crouch-idle",
+"cat": "move",
+"loop": true
+},
+{
+"id": "crouch_walk",
+"src": "m2m:crouch-walk",
+"cat": "move",
+"loop": true
+},
+{
+"id": "idle_a",
+"src": "m2m:idle-a",
+"cat": "move",
+"loop": true
+},
+{
+"id": "dodge_back",
+"src": "m2m:dodge-back",
+"cat": "action"
+},
+{
+"id": "dodge_left",
+"src": "m2m:dodge-left",
+"cat": "action"
+},
+{
+"id": "dodge_right",
+"src": "m2m:dodge-right",
+"cat": "action"
+},
+{
+"id": "jump_start",
+"src": "m2m:jump-start",
+"cat": "action"
+},
+{
+"id": "jump_air",
+"src": "m2m:jump-air",
+"cat": "action"
+},
+{
+"id": "jump_land",
+"src": "m2m:jump-land",
+"cat": "action"
+},
+{
+"id": "roll",
+"src": "m2m:roll",
+"cat": "action"
+},
+{
+"id": "jump_attack",
+"src": "m2m:jump-attack",
+"cat": "action"
+},
+{
+"id": "attack_ground_pound",
+"src": "m2m:attack-ground-pound",
+"cat": "action"
+},
+{
+"id": "backflip",
+"src": "m2m:backflip",
+"cat": "action"
+},
+{
+"id": "hit_chest",
+"src": "m2m:hit-chest",
+"cat": "react"
+},
+{
+"id": "hit_head",
+"src": "m2m:hit-head",
+"cat": "react"
+},
+{
+"id": "hit_knockback",
+"src": "m2m:hit-knockback",
+"cat": "react"
+},
+{
+"id": "death_a",
+"src": "m2m:death-a",
+"cat": "react"
+},
+{
+"id": "death_b",
+"src": "m2m:death-b",
+"cat": "react"
+},
+{
+"id": "death_c",
+"src": "m2m:death-c",
+"cat": "react"
+},
+{
+"id": "death_d",
+"src": "m2m:death-d",
+"cat": "react"
+},
+{
+"id": "death_spin_rm",
+"src": "m2m:death-spin-rm",
+"cat": "react"
+},
+{
+"id": "laytoidle",
+"src": "m2m:laytoidle",
+"cat": "react"
+},
+{
+"id": "dizzy",
+"src": "m2m:dizzy",
+"cat": "react"
+},
+{
+"id": "idle_hurt",
+"src": "m2m:idle-hurt",
+"cat": "react"
+},
+{
+"id": "idle_shield_break",
+"src": "m2m:idle-shield-break",
+"cat": "react"
+},
+{
+"id": "defend",
+"src": "m2m:defend",
+"cat": "react"
+},
+{
+"id": "sword_block",
+"src": "m2m:sword-block",
+"cat": "react"
+},
+{
+"id": "weapon_block",
+"src": "m2m:weapon-block",
+"cat": "react"
+},
+{
+"id": "idle_shield",
+"src": "m2m:idle-shield",
+"cat": "react"
+},
+{
+"id": "overhandthrow",
+"src": "m2m:overhandthrow",
+"cat": "grab"
+},
+{
+"id": "throw_object",
+"src": "m2m:throw-object",
+"cat": "grab"
+},
+{
+"id": "rope_pull",
+"src": "m2m:rope-pull",
+"cat": "grab"
+},
+{
+"id": "pick_up",
+"src": "m2m:pick-up",
+"cat": "grab"
+},
+{
+"id": "two_handed_overhead_slam",
+"src": "m2m:two-handed-overhead-slam",
+"cat": "grab"
+},
+{
+"id": "two_handed_horizontal_swing",
+"src": "m2m:two-handed-horizontal-swing",
+"cat": "grab"
+},
+{
+"id": "push",
+"src": "m2m:push",
+"cat": "grab"
+},
+{
+"id": "power_up",
+"src": "m2m:power-up",
+"cat": "grab"
+},
+{
+"id": "power_burst",
+"src": "m2m:power-burst",
+"cat": "grab"
+},
+{
+"id": "two_hand_blast",
+"src": "m2m:two-hand-blast",
+"cat": "grab"
+},
+{
+"id": "victory",
+"src": "m2m:victory",
+"cat": "show"
+},
+{
+"id": "victory_fist_pump",
+"src": "m2m:victory-fist-pump",
+"cat": "show"
+},
+{
+"id": "cheer_two_arms",
+"src": "m2m:cheer-two-arms",
+"cat": "show"
+},
+{
+"id": "insult",
+"src": "m2m:insult",
+"cat": "show"
+},
+{
+"id": "idle_foldarms",
+"src": "m2m:idle-foldarms",
+"cat": "show"
+},
+{
+"id": "tm_spinkick",
+"src": "own:tm_spinkick",
+"cat": "kick"
+},
+{
+"id": "tm_sidekick",
+"src": "own:tm_sidekick",
+"cat": "kick"
+},
+{
+"id": "tm_frontkick",
+"src": "own:tm_frontkick",
+"cat": "kick"
+},
+{
+"id": "tm_highkick",
+"src": "own:tm_highkick",
+"cat": "kick"
+},
+{
+"id": "tm_axe",
+"src": "own:tm_axe",
+"cat": "kick"
+},
+{
+"id": "tm_fly",
+"src": "own:tm_fly",
+"cat": "kick"
+},
+{
+"id": "tm_rise",
+"src": "own:tm_rise",
+"cat": "kick"
+},
+{
+"id": "tm_knee",
+"src": "own:tm_knee",
+"cat": "kick"
+},
+{
+"id": "tm_tornado",
+"src": "own:tm_tornado",
+"cat": "kick"
+},
+{
+"id": "tm_roundhouse",
+"src": "own:tm_roundhouse",
+"cat": "kick"
+},
+{
+"id": "tm_palms",
+"src": "own:tm_palms",
+"cat": "punch"
+},
+{
+"id": "tm_pull",
+"src": "own:tm_pull",
+"cat": "punch"
+},
+{
+"id": "tm_lift",
+"src": "own:tm_lift",
+"cat": "punch"
+},
+{
+"id": "tm_thrust",
+"src": "own:tm_thrust",
+"cat": "punch"
+},
+{
+"id": "tm_cape",
+"src": "own:tm_cape",
+"cat": "punch"
+},
+{
+"id": "mae_geri_r",
+"src": "cmu:135_04",
+"cat": "kick",
+"a": 2.55,
+"b": 3.7,
+"yaw": 7,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "mae_geri_l",
+"src": "cmu:135_04",
+"cat": "kick",
+"a": 4.28,
+"b": 5.43,
+"yaw": -6,
+"limb": "LK",
+"hit": 0.55
+},
+{
+"id": "mawashi_r",
+"src": "cmu:135_07",
+"cat": "kick",
+"a": 0.42,
+"b": 1.57,
+"yaw": 0,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "mawashi_l",
+"src": "cmu:135_07",
+"cat": "kick",
+"a": 3.12,
+"b": 4.27,
+"yaw": 4,
+"limb": "LK",
+"hit": 0.55
+},
+{
+"id": "mawashi_r2",
+"src": "cmu:135_07",
+"cat": "kick",
+"a": 5.87,
+"b": 7.02,
+"yaw": -4,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "yoko_r",
+"src": "cmu:135_11",
+"cat": "kick",
+"a": 2.32,
+"b": 3.47,
+"yaw": -8,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "yoko_l",
+"src": "cmu:135_11",
+"cat": "kick",
+"a": 10.32,
+"b": 11.47,
+"yaw": -172,
+"limb": "LK",
+"hit": 0.55
+},
+{
+"id": "yoko_l2",
+"src": "cmu:135_11",
+"cat": "kick",
+"a": 17.17,
+"b": 18.32,
+"yaw": -170,
+"limb": "LK",
+"hit": 0.55
+},
+{
+"id": "kata_kick",
+"src": "cmu:135_01",
+"cat": "kick",
+"a": 30.77,
+"b": 31.92,
+"yaw": -171,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "kata_low",
+"src": "cmu:135_01",
+"cat": "kick",
+"a": 18.93,
+"b": 20.08,
+"yaw": 2,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "kata_sweep",
+"src": "cmu:135_02",
+"cat": "kick",
+"a": 36.32,
+"b": 37.47,
+"yaw": 174,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "kata_jab",
+"src": "cmu:135_01",
+"cat": "punch",
+"a": 13.52,
+"b": 14.32,
+"yaw": -1,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "kata_cross",
+"src": "cmu:135_01",
+"cat": "punch",
+"a": 12.95,
+"b": 13.75,
+"yaw": 5,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "empi_l",
+"src": "cmu:135_02",
+"cat": "punch",
+"a": 7.97,
+"b": 8.82,
+"yaw": -13,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "empi_r",
+"src": "cmu:135_02",
+"cat": "punch",
+"a": 12.4,
+"b": 13.15,
+"yaw": -169,
+"limb": "RP",
+"hit": 0.35
+},
+{
+"id": "empi_low",
+"src": "cmu:135_02",
+"cat": "punch",
+"a": 26.13,
+"b": 26.88,
+"yaw": 83,
+"limb": "LP",
+"hit": 0.35
+},
+{
+"id": "gedan",
+"src": "cmu:135_05",
+"cat": "punch",
+"a": 2.35,
+"b": 3.45,
+"yaw": -15,
+"limb": "LP",
+"hit": 0.6
+},
+{
+"id": "heian_r",
+"src": "cmu:135_06",
+"cat": "punch",
+"a": 14.32,
+"b": 15.12,
+"yaw": -76,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "heian_l",
+"src": "cmu:135_06",
+"cat": "punch",
+"a": 17.5,
+"b": 18.3,
+"yaw": 169,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "f_kick_low",
+"src": "cmu:144_05",
+"cat": "kick",
+"a": 0.68,
+"b": 1.83,
+"yaw": -3,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "f_kick_high",
+"src": "cmu:144_05",
+"cat": "kick",
+"a": 4.38,
+"b": 5.53,
+"yaw": 3,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "f_kick_l",
+"src": "cmu:144_09",
+"cat": "kick",
+"a": 4.85,
+"b": 6.0,
+"yaw": 3,
+"limb": "LK",
+"hit": 0.55
+},
+{
+"id": "f_kick_l_low",
+"src": "cmu:144_09",
+"cat": "kick",
+"a": 0.82,
+"b": 1.97,
+"yaw": 0,
+"limb": "LK",
+"hit": 0.55
+},
+{
+"id": "box00",
+"src": "cmu:14_01",
+"cat": "punch",
+"a": 10.93,
+"b": 11.73,
+"yaw": 40,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box01",
+"src": "cmu:14_01",
+"cat": "punch",
+"a": 14.92,
+"b": 15.72,
+"yaw": 37,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "box02",
+"src": "cmu:14_01",
+"cat": "punch",
+"a": 23.37,
+"b": 24.17,
+"yaw": 28,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box03",
+"src": "cmu:14_01",
+"cat": "punch",
+"a": 31.13,
+"b": 31.93,
+"yaw": -5,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box04",
+"src": "cmu:14_01",
+"cat": "punch",
+"a": 36.97,
+"b": 37.77,
+"yaw": 67,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box05",
+"src": "cmu:14_02",
+"cat": "punch",
+"a": 5.9,
+"b": 6.7,
+"yaw": 13,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "box06",
+"src": "cmu:14_02",
+"cat": "punch",
+"a": 14.57,
+"b": 15.37,
+"yaw": 16,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box07",
+"src": "cmu:14_02",
+"cat": "punch",
+"a": 22.87,
+"b": 23.67,
+"yaw": 18,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "box08",
+"src": "cmu:14_02",
+"cat": "punch",
+"a": 36.77,
+"b": 37.57,
+"yaw": 25,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box09",
+"src": "cmu:14_02",
+"cat": "punch",
+"a": 40.88,
+"b": 41.68,
+"yaw": 12,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box10",
+"src": "cmu:14_02",
+"cat": "punch",
+"a": 43.03,
+"b": 43.83,
+"yaw": -11,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "box11",
+"src": "cmu:14_03",
+"cat": "punch",
+"a": 16.6,
+"b": 17.4,
+"yaw": 28,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "box12",
+"src": "cmu:14_03",
+"cat": "punch",
+"a": 24.88,
+"b": 25.68,
+"yaw": 56,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box13",
+"src": "cmu:14_03",
+"cat": "punch",
+"a": 26.8,
+"b": 27.6,
+"yaw": 2,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "box14",
+"src": "cmu:14_03",
+"cat": "punch",
+"a": 26.98,
+"b": 27.78,
+"yaw": 34,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box15",
+"src": "cmu:14_03",
+"cat": "punch",
+"a": 28.75,
+"b": 29.55,
+"yaw": 52,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box16",
+"src": "cmu:14_03",
+"cat": "punch",
+"a": 36.05,
+"b": 36.85,
+"yaw": 32,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box17",
+"src": "cmu:14_03",
+"cat": "punch",
+"a": 44.55,
+"b": 45.35,
+"yaw": 29,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "box18",
+"src": "cmu:13_17",
+"cat": "punch",
+"a": 1.6,
+"b": 2.4,
+"yaw": -1,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box19",
+"src": "cmu:13_17",
+"cat": "punch",
+"a": 10.57,
+"b": 11.37,
+"yaw": 14,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box20",
+"src": "cmu:13_17",
+"cat": "punch",
+"a": 21.45,
+"b": 22.25,
+"yaw": 36,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box21",
+"src": "cmu:13_18",
+"cat": "punch",
+"a": 19.52,
+"b": 20.32,
+"yaw": -10,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box22",
+"src": "cmu:15_13",
+"cat": "punch",
+"a": 18.68,
+"b": 19.48,
+"yaw": -12,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box23",
+"src": "cmu:15_13",
+"cat": "punch",
+"a": 25.73,
+"b": 26.53,
+"yaw": 3,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box24",
+"src": "cmu:15_13",
+"cat": "punch",
+"a": 44.8,
+"b": 45.6,
+"yaw": 17,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "box25",
+"src": "cmu:15_13",
+"cat": "punch",
+"a": 64.22,
+"b": 65.02,
+"yaw": -17,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "box26",
+"src": "cmu:15_13",
+"cat": "punch",
+"a": 70.05,
+"b": 70.85,
+"yaw": -1,
+"limb": "LP",
+"hit": 0.4
+},
+{
+"id": "box27",
+"src": "cmu:17_10",
+"cat": "punch",
+"a": 17.62,
+"b": 18.42,
+"yaw": 35,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "spin_jump",
+"src": "cmu:90_05",
+"cat": "kick",
+"a": 1.62,
+"b": 3.02,
+"yaw": -166,
+"limb": "LK",
+"hit": 0.7
+},
+{
+"id": "jump_spin",
+"src": "cmu:88_06",
+"cat": "kick",
+"a": 0.12,
+"b": 1.42,
+"yaw": 35,
+"limb": "RK",
+"hit": 0.5
+},
+{
+"id": "air_spin",
+"src": "cmu:87_01",
+"cat": "kick",
+"a": 1.37,
+"b": 3.07,
+"yaw": -53,
+"limb": "RK",
+"hit": 0.8
+},
+{
+"id": "mma_kick1",
+"src": "cmu:141_14",
+"cat": "kick",
+"a": 2.43,
+"b": 3.58,
+"yaw": 131,
+"limb": "LK",
+"hit": 0.55
+},
+{
+"id": "mma_kick2",
+"src": "cmu:141_14",
+"cat": "kick",
+"a": 2.98,
+"b": 4.13,
+"yaw": 138,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "mma_kick3",
+"src": "cmu:113_13",
+"cat": "kick",
+"a": 7.77,
+"b": 8.92,
+"yaw": 96,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "mma_punch",
+"src": "cmu:113_13",
+"cat": "punch",
+"a": 1.43,
+"b": 2.23,
+"yaw": 84,
+"limb": "RP",
+"hit": 0.4
+},
+{
+"id": "mma_low",
+"src": "cmu:143_24",
+"cat": "kick",
+"a": 4.62,
+"b": 5.77,
+"yaw": 89,
+"limb": "RK",
+"hit": 0.55
+},
+{
+"id": "mma_mid",
+"src": "cmu:143_24",
+"cat": "kick",
+"a": 1.93,
+"b": 3.08,
+"yaw": 92,
+"limb": "LK",
+"hit": 0.55
+},
+{
+"id": "box_stance",
+"src": "cmu:15_13",
+"cat": "move",
+"a": 28.5,
+"b": 30.5,
+"loop": true,
+"inplace": true
+},
+{
+"id": "box_stance2",
+"src": "cmu:13_17",
+"cat": "move",
+"a": 4.0,
+"b": 4.9,
+"loop": true,
+"inplace": true
+},
+{
+"id": "kata_stance",
+"src": "cmu:135_04",
+"cat": "move",
+"a": 0.3,
+"b": 1.6,
+"loop": true,
+"inplace": true
+}
+]

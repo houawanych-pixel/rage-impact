@@ -1,0 +1,18 @@
+{
+ "id": "rhee",
+ "name": "Thunderclap Rhee",
+ "model": "rhee",
+ "style": "Boxing",
+ "about": "Punch combinations, body shots and ducking under attacks.",
+ "height": 1.86,
+ "hp": 135,
+ "walk": 2.1,
+ "run": 5.6,
+ "power": 1.05,
+ "color": "#4f8dff",
+ "anims": {
+  "stance": "box_stance2",
+  "idle": "idle_a",
+  "win": "cheer_two_arms"
+ }
+}

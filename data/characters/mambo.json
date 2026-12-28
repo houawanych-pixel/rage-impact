@@ -1,0 +1,18 @@
+{
+ "id": "mambo",
+ "name": "Mambo Knuckles",
+ "model": "mambo",
+ "style": "Karate and kung fu",
+ "about": "Balanced. Clean strikes, a reversal, and the Thunder Fist.",
+ "height": 1.8,
+ "hp": 130,
+ "walk": 2.1,
+ "run": 5.8,
+ "power": 1.0,
+ "color": "#f0b93a",
+ "anims": {
+  "stance": "fighting_idle",
+  "idle": "idle_a",
+  "win": "victory_fist_pump"
+ }
+}

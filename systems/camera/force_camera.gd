@@ -1,0 +1,99 @@
+class_name ForceCamera extends Camera3D
+## The Force-mode camera. Numbers in REF come from measuring Tekken 4 screenshots
+## (see documentation/REFERENCE.md): low three-quarter view from behind the fighter's shoulder.
+
+const REF := {"fov": 42.0, "height": 2.15, "depth": 3.55, "pitch": 13.0, "angle_min": 24.0, "angle_max": 48.0,
+	"explore_depth": 4.4, "explore_height": 2.25, "explore_pitch": 9.0}
+
+var battle: Battle
+var yaw := 0.0                 # direction the camera looks (0 = +Z)
+var guide: Callable            # stage direction at a position (yaw), set by the stage
+var bounds := AABB()
+var _side := 1.0
+var _pos := Vector3.ZERO
+var _focus := Vector3.ZERO
+var _pitch := 11.0
+var _depth := 4.4
+var _height := 2.2
+var _lat := 0.6
+var _shake := 0.0
+var _cine := {}
+var _cine_k := 0.0
+var _t := 0.0
+
+func _ready() -> void:
+	fov = REF.fov; near = .08; far = 160; keep_aspect = Camera3D.KEEP_HEIGHT; current = true
+
+func snap(p: Vector3, y: float) -> void:
+	yaw = y; _focus = p; _depth = REF.explore_depth; _place(1.0)
+
+func shake(a: float) -> void: _shake = maxf(_shake, a * Game.settings.shake)
+
+func cinematic(a: Fighter, c: Dictionary, frames: int) -> void:
+	_cine = {"a": a, "c": c, "n": frames, "f": 0, "yaw": a.heading}
+
+func step(dt: float) -> void:
+	_t += dt
+	var p := battle.player if battle else null
+	if p == null or not is_instance_valid(p): return
+	var ground := p.global_position
+	_focus = _focus.lerp(ground, 1.0 - exp(-9.0 * dt))
+	var tgt := p.target
+	var fight := tgt != null and is_instance_valid(tgt) and not p.free_move
+	var d_want: float = REF.explore_depth; var h_want: float = REF.explore_height; var pi_want: float = REF.explore_pitch; var lat_want := .45 * _side
+	if fight:
+		var line := p.flat(tgt.global_position - ground); var dist := line.length()
+		var fy := atan2(line.x, line.z) if dist > .3 else p.heading
+		var off := rad_to_deg(angle_difference(fy, yaw))
+		# stay on the side we are already on; only turn when the fight line leaves the comfortable band
+		if absf(off) > 100.0: _side = signf(off) if off != 0.0 else _side
+		elif absf(off) > 8.0: _side = signf(off)
+		var a := clampf(absf(off) if signf(off) == _side else 0.0, REF.angle_min, REF.angle_max) * _side
+		var want := fy + deg_to_rad(a)
+		var gap := absf(angle_difference(yaw, want))
+		yaw = lerp_angle(yaw, want, 1.0 - exp(-(2.4 + gap * 2.0) * dt))
+		# pull back when more enemies are close, so they stay in view
+		var crowd := 0.0
+		for o in battle.enemies_of(p):
+			if o != tgt and o.dist(p) < 4.5: crowd += .28
+		d_want = REF.depth + clampf(dist - 1.9, 0.0, 4.0) * .4 + minf(crowd, .85)
+		h_want = REF.height + minf(crowd, .85) * .25; pi_want = REF.pitch
+		lat_want = clampf(dist * sin(deg_to_rad(absf(a))) * .62 + .25, .5, 1.5) * _side
+	elif guide.is_valid():
+		var g: float = guide.call(ground)
+		yaw = lerp_angle(yaw, g, 1.0 - exp(-1.9 * dt))
+	var k := 1.0 - exp(-4.0 * dt)
+	_depth = lerpf(_depth, d_want, k); _height = lerpf(_height, h_want, k); _pitch = lerpf(_pitch, pi_want, k); _lat = lerpf(_lat, lat_want, k)
+	_place(dt)
+
+func _place(dt: float) -> void:
+	var f := Vector3(sin(yaw), 0, cos(yaw)); var r := Vector3(-cos(yaw), 0, sin(yaw))
+	var base := _focus - f * _depth + r * _lat + Vector3(0, _height, 0)
+	var look := yaw; var pit := deg_to_rad(_pitch); var fv: float = REF.fov
+	# throws and specials get their own short camera move, then hand back smoothly
+	if not _cine.is_empty():
+		_cine.f += 1
+		var a: Fighter = _cine.a
+		if not is_instance_valid(a) or _cine.f > int(_cine.n): _cine_k = move_toward(_cine_k, 0.0, dt * 3.5)
+		else: _cine_k = move_toward(_cine_k, 1.0, dt * 5.0)
+		if _cine_k <= 0.0 and _cine.f > int(_cine.n): _cine = {}
+		elif is_instance_valid(a):
+			var c: Dictionary = _cine.c; var u := clampf(_cine.f / float(_cine.n), 0, 1)
+			var ang: float = _cine.yaw + deg_to_rad(lerpf(c.from, c.to, u * u * (3 - 2 * u))) * _side
+			var cp := a.global_position + Vector3(sin(ang), 0, cos(ang)) * float(c.dist) + Vector3(0, c.height, 0)
+			var mid := a.global_position + Vector3(0, 1.0, 0)
+			if a.target and is_instance_valid(a.target): mid = mid.lerp(a.target.global_position + Vector3(0, .8 + a.target.air_y, 0), .4)
+			var dv := (mid - cp).normalized(); var e := _cine_k * _cine_k * (3 - 2 * _cine_k)
+			base = base.lerp(cp, e); look = lerp_angle(look, atan2(dv.x, dv.z), e); pit = lerpf(pit, asin(-dv.y), e)
+	# keep out of solid things
+	var from := _focus + Vector3(0, 1.5, 0)
+	if is_inside_tree():
+		var q := PhysicsRayQueryParameters3D.create(from, base, 2)
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit: base = hit.position + hit.normal * .15
+	_shake = maxf(0.0, _shake - dt * .35)
+	var s := Vector3(sin(_t * 61.0), sin(_t * 73.0 + 1.0), 0) * _shake
+	global_position = base + r * s.x + Vector3.UP * s.y
+	var dir := Vector3(sin(look) * cos(pit), -sin(pit), cos(look) * cos(pit))
+	look_at(global_position + dir)
+	fov = fv
