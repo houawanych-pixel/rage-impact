@@ -196,7 +196,7 @@ func _props(r: Dictionary) -> void:
 			for q: Array in [[x + 1.9, z + 5.5, 0.0, "#7a2f2a"], [x + w - 1.9, z + 12.4, 0.0, "#2c4d63"]]:
 				container(k, Vector3(q[0], 0, q[1]), q[2], q[3]); _solid(Vector3(q[0], 0, q[1]), Vector3(2.5, 2.6, 6.1))
 			container(k, Vector3(x + 1.9, 2.62, z + 5.9), .05, "#4a5a3a")
-			for q: Array in [[x + 1.2, z + 13.0], [x + w - 1.2, z + 3.0]]:
+			for q: Array in [[x + .55, z + 14.6], [x + w - .55, z + 2.4]]:
 				k.lathe("steel", _at(Vector3(q[0], 0, q[1])), [Vector2(.32, 0), Vector2(.32, .3), Vector2(.12, .5), Vector2(.09, 5.4), Vector2(.0, 5.5)], 12)
 				k.cbox("steel", _at(Vector3(q[0], 5.5, q[1])), Vector3(1.3, .5, .3), .08); k.cbox("glow:#fff0cf", _at(Vector3(q[0], 5.46, q[1])), Vector3(1.1, .34, .34), .06); _solid(Vector3(q[0], 0, q[1]), Vector3(.5, 5, .5))
 		"generator":
@@ -271,8 +271,8 @@ func console(k: MeshKit, X: Transform3D, L: float) -> void:
 	k.prism("steel", X * B, [Vector2(.45, 0), Vector2(.36, .12), Vector2(.36, .72), Vector2(.52, .84), Vector2(.5, .9), Vector2(.0, 1.02), Vector2(-.08, 1.72), Vector2(-.22, 1.76), Vector2(-.3, 0), Vector2(.45, 0)], L)
 	var n := int(L / .8)
 	for i in n:
-		var x := -L / 2 + (i + .5) * L / n; var col: String = ["glow:#3fd0b0", "glow:#ff8a3c", "glow:#5aa6ff"][i % 3]
-		k.quad(col, X * Vector3(x - .3, 1.1, .0), X * Vector3(x + .3, 1.1, .0), X * Vector3(x + .3, 1.62, -.062), X * Vector3(x - .3, 1.62, -.062), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+		var x := -L / 2 + (i + .5) * L / n; var u := (i % 3) / 3.0
+		k.quad("screen", X * Vector3(x - .3, 1.1, .0), X * Vector3(x + .3, 1.1, .0), X * Vector3(x + .3, 1.62, -.062), X * Vector3(x - .3, 1.62, -.062), Vector2(u, 1), Vector2(u + .3333, 1), Vector2(u + .3333, 0), Vector2(u, 0))
 	var o := X * Vector3.ZERO; _solid(o, Vector3(L, 1.7, .8), X.basis.get_euler().y)
 
 # ------------------------------------------------------------------ doors

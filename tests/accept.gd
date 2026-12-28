@@ -94,6 +94,14 @@ func _ready() -> void:
 		for t in 400: press([0, 0, 1, 2, 0, 8, 0, 4][(t / 7) % 8], ["n", "f", "n", "b"][(t / 23) % 4]); s += "%.4f,%.4f,%d;" % [a.global_position.z, v.global_position.z, v.hp]
 		sums.append(s.md5_text())
 	check(sums[0] == sums[1], "Fight is repeatable")
+	print("7a. Keyboard reaches the fight")
+	arena("mambo", 1.3); var pi := PlayerInput.new(); pi.battle = b
+	for q: Array in [["1", "jab"], ["4", "round"], ["grab", "throw1"]]:
+		arena("mambo", 1.3); pi.battle = b; var e := InputEventKey.new(); e.physical_keycode = Game.keys[q[0]]; e.pressed = true; Input.parse_input_event(e); Input.flush_buffered_events(); var got := ""
+		for t in 8:
+			pi.poll(a); b.step(1.0 / 60.0)
+			if a.move.has("id"): got = a.move.id
+		var e2: InputEventKey = e.duplicate(); e2.pressed = false; Input.parse_input_event(e2); Input.flush_buffered_events(); check(got == q[1], "Key for %s gave '%s'" % [q[0], got])
 	print("7. New motion: import, assign, save, appears in training")
 	var files := Array(OS.get_cmdline_user_args()).filter(func(x: String) -> bool: return x.begins_with("motion="))
 	for fp: String in files:

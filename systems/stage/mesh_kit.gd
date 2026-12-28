@@ -8,6 +8,8 @@ static func mat(n: String) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	if n.begins_with("glow:"):
 		var c := Color(n.substr(5)); m.albedo_color = c; m.emission_enabled = true; m.emission = c; m.emission_energy_multiplier = 2.2; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	elif n == "screen":
+		m.albedo_texture = load("res://assets/environments/screen_c.jpg"); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.25, 1.25, 1.25)
 	elif n.begins_with("col:"):
 		m.albedo_color = Color(n.substr(4)); m.roughness = .55; m.metallic = .2
 	else:

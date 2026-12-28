@@ -9,6 +9,7 @@ var fighter := "mambo"
 var stage := "blackgate"
 
 func _enter_tree() -> void:
+	if DisplayServer.is_touchscreen_available(): settings.scale = .8      # phones start a little softer and smoother
 	if FileAccess.file_exists(PATH):
 		var j := JSON.new()
 		if j.parse(FileAccess.get_file_as_string(PATH)) == OK and j.data is Dictionary:

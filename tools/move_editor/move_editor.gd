@@ -72,7 +72,7 @@ func pick_file(target := "move") -> void:
 	if OS.has_feature("web"):
 		_js = JavaScriptBridge.create_callback(func(args: Array) -> void: _got(Marshalls.base64_to_raw(args[1]), args[0]))
 		JavaScriptBridge.get_interface("window").yoinkFile = _js
-		JavaScriptBridge.eval("(()=>{const i=document.createElement('input');i.type='file';i.accept='.bvh,.glb,.gltf,.fbx';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>window.yoinkFile(f.name,r.result.split(',')[1]);r.readAsDataURL(f)};i.click()})()", true)
+		JavaScriptBridge.get_interface("window").yoinkPick()
 	else:
 		if _fd == null:
 			_fd = FileDialog.new(); _fd.access = FileDialog.ACCESS_FILESYSTEM; _fd.file_mode = FileDialog.FILE_MODE_OPEN_FILE; _fd.use_native_dialog = true; _fd.filters = PackedStringArray(["*.bvh,*.glb,*.gltf,*.fbx ; Motion files"]); ui.add_child(_fd)

@@ -1,0 +1,31 @@
+# Development checklist (v0.1)
+
+## Done and tested automatically (`tests/accept.tscn`)
+- 60-frames-a-second fight rules; same inputs always give the same fight
+- Every strike of all four fighters lands on its start-up frame; every command reaches its move
+- Every combo challenge really combos; every throw holds together, does damage and lets go
+- High, mid, low, duck, guard, sidestep, counter hit and reversal rules
+- New BVH and GLB motions: import, assign, save, survive a restart, appear in training
+- Keyboard input. Web build started and tapped through at phone size
+- Stage 1 played from start to results by a test player with all four fighters
+
+## Done, checked by eye
+- Four fighters (41, 39, 36 and 26 moves), five enemy types, boss with two phases
+- Camera, HUD, pickups, crates, gates, results, pause move list, options, key and pad changes, save
+- Training: moves, demonstrations (slow and frame by frame), lessons with hints, combos, throws, opponent settings, frame data, hit boxes
+- Move Editor: timing, hit, command, follow-ups, sound, spark, paired throws
+
+## Not done yet
+- Music: folder and cross-fades are ready (`assets/music/stage*.mp3`, `combat`, `boss`, `menu`, `training`, `victory`), no tracks yet
+- Voices and shouts; footsteps; more hit sounds
+- Aurora as guide
+- Stages 2 and up, stage editor, unlocks, slopes and stairs (stages are flat)
+- Wall-carry combos, ground grapples, throw escapes by direction
+- Camera tracks inside imported animations (throws use a simple camera path in the data)
+- A real gamepad and a real phone have not been tried
+- FBX import is written but untested; BVH and GLB are tested
+
+## Known limits
+- Open hands: the models have no finger bones, so fists stay open
+- Stage 1 takes a test player 5 to 6 minutes, shorter than the 10 to 15 minute target
+- A crowd can briefly stand between the camera and the player

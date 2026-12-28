@@ -3,7 +3,7 @@ extends Node
 var o := {"go": "menu", "at": "40", "out": "/tmp/x", "do": ""}; var n := 0; var main: Node
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.get_slice("=", 1)
-	get_window().size = Vector2i(1280, 720); seed(3); main = load("res://scenes/main.tscn").instantiate(); add_child(main)
+	get_window().size = Vector2i(1280, 720); seed(3); Game.settings.touch = int(o.get("touch", 0)); main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 func _process(_d: float) -> void:
 	n += 1
 	if n == 6 and o.do != "":

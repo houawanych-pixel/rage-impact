@@ -161,7 +161,7 @@ var last_info := {}
 
 # ------------------------------------------------------------------ screen
 func _draw_overlay(h: Hud) -> void:
-	var W := h.size.x; var H := h.size.y; var x0 := 24.0 + (panel.size.x if panel and panel.visible else 0.0)
+	var W := h.size.x; var H := h.size.y; var x0 := 24.0 + (panel.size.x if panel and panel.visible else 84.0)
 	if note_t > 0: h._txt(Vector2((W + x0) / 2, 92), note, 32, Color(note_c, clampf(note_t * 2, 0, 1)), 800, 1, 7)
 	if mode == "move" or (mode == "demo" and demo.steps.size() == 1):
 		var m := lesson if mode == "move" else Lib.find_move(char_id, demo.steps[0])
@@ -218,12 +218,12 @@ func _refresh() -> void:
 				if m.has("grapple") != (tab == "Throws") : continue
 				var r := HBoxContainer.new(); list.add_child(r); var b := MoveRow.make(m, Game.is_trained(char_id, m.id)); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; b.set_meta("id", m.id)
 				b.pressed.connect(func() -> void: teach(m); _hide_small()); r.add_child(b)
-				var d := UI.button("DEMO", func() -> void: play_demo(chain_of(m)); _demo_bar(), 15); d.custom_minimum_size = Vector2(76, 46); r.add_child(d)
+				var d := UI.button("DEMO", func() -> void: play_demo(chain_of(m)); _hide_small(); _demo_bar(), 15); d.custom_minimum_size = Vector2(76, 46); r.add_child(d)
 		"Combos":
 			for c: Dictionary in Lib.combos.get(char_id, []):
 				var r := HBoxContainer.new(); list.add_child(r)
 				var b := UI.button(("Level %d   " % int(c.level)) + c.name + ("   done" if Game.is_trained(char_id, "combo:" + c.name) else ""), func() -> void: start_combo(c); _hide_small(), 19); b.size_flags_horizontal = Control.SIZE_EXPAND_FILL; r.add_child(b)
-				var d := UI.button("DEMO", func() -> void: play_demo(c.steps); _demo_bar(), 15); d.custom_minimum_size = Vector2(76, 46); r.add_child(d)
+				var d := UI.button("DEMO", func() -> void: play_demo(c.steps); _hide_small(); _demo_bar(), 15); d.custom_minimum_size = Vector2(76, 46); r.add_child(d)
 		"Free":
 			list.add_child(UI.button("Practise freely", func() -> void: mode = "free"; reset_positions(); _hide_small()))
 			for k: Array in [["boxes", "Show hit boxes"], ["frames", "Show frame data"], ["inputs", "Show input history"], ["states", "Show fighter states and animation timing"]]:

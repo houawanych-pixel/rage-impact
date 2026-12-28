@@ -52,7 +52,7 @@ func _draw() -> void:
 	if not is_instance_valid(battle): return
 	var W := size.x; var H := size.y; var p := battle.player
 	var top := Game.touch(); var y := 34.0 if top else H - 62.0
-	if p and is_instance_valid(p):
+	if p and is_instance_valid(p) and mode != "training":
 		var bw := minf(W * .36, 480.0); var cx := W / 2
 		_bar(Vector2(cx - 62 - bw, y), bw, 20, p.hp / p.max_hp, _shown.get(p, p.hp) / p.max_hp, false, Color("#ffb52e"))
 		_txt(Vector2(cx - 62 - bw, y + 46), p.data.name.to_upper(), 19, UI.PAPER, 800)
@@ -64,7 +64,8 @@ func _draw() -> void:
 			_txt(Vector2(cx + 62 + bw, y + 46), t.data.name.to_upper(), 19, UI.PAPER, 800, 2)
 		if time_left >= 0:
 			var s := ceili(time_left); _txt(Vector2(cx, y + 32), str(s), 46, Color.WHITE if s > 10 else Color("#ff5040"), 800, 1, 8)
-		# name tags in the world
+	if p and is_instance_valid(p):
+		var t := p.target
 		var cam := get_viewport().get_camera_3d()
 		if cam:
 			for f in battle.fighters:

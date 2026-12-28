@@ -34,10 +34,10 @@ func _input(e: InputEvent) -> void:
 func _draw() -> void:
 	var c := _so if _st >= 0 else Vector2(size.x * .13, size.y * .76)
 	draw_circle(c, 72, Color(0, 0, 0, .25)); draw_arc(c, 72, 0, TAU, 48, Color(1, 1, 1, .35), 2, true); draw_circle(c + Vector2(stick.x, -stick.y) * 60, 30, Color(1, 1, 1, .5))
-	var names := {"grab": "GRAB", "guard": "GUARD", "crouch": "DUCK", "jump": "JUMP", "target": "SWITCH"}
+	var names := {"grab": "GRAB", "guard": "GUARD", "crouch": "DUCK", "jump": "JUMP", "target": "SWAP"}
 	for b: String in btns:
 		var p: Vector2 = btns[b][0]; var r: float = btns[b][1]; var on := down(b)
 		var col: Color = UI.BTN_COL[int(b) - 1] if b.is_valid_int() else UI.PAPER
 		draw_circle(p, r, Color(col, .75 if on else .22)); draw_arc(p, r, 0, TAU, 40, Color(col, .85), 2.5, true)
-		var t: String = UI.BTN_TXT[int(b) - 1] if b.is_valid_int() else names[b]; var fs := int(r * (.56 if b.is_valid_int() else .42)); var w := UI.font(800).get_string_size(t, 0, -1, fs).x
+		var t: String = UI.BTN_TXT[int(b) - 1] if b.is_valid_int() else names[b]; var fs := int(r * (.56 if b.is_valid_int() else .5)); var w := UI.font(800).get_string_size(t, 0, -1, fs).x
 		draw_string(UI.font(800), p + Vector2(-w / 2, fs * .36), t, 0, -1, fs, UI.INK if on else Color.WHITE)
