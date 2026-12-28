@@ -14,5 +14,125 @@
   "stance": "fighting_idle",
   "idle": "idle_a",
   "win": "victory_fist_pump"
+ },
+ "easy": {
+  "n1": [
+   "jab",
+   "jab2",
+   "upper",
+   "jab",
+   "palms"
+  ],
+  "n2": [
+   "rev",
+   "rev2",
+   "low1",
+   "jab",
+   "jab2",
+   "elbow",
+   "mae_l",
+   "low4",
+   "elbow2",
+   "mae_r"
+  ],
+  "n3": [
+   "mae_l",
+   "mae_l2",
+   "ss4"
+  ],
+  "n4": [
+   "mae_r",
+   "hook3",
+   "hop4",
+   "jab",
+   "ff4"
+  ],
+  "f1": [
+   "gate",
+   "gate2",
+   "ff2"
+  ],
+  "f2": [
+   "oi",
+   "elbow",
+   "upper",
+   "jab",
+   "ss2"
+  ],
+  "f3": [
+   "mae_l",
+   "hook4",
+   "mae_l2"
+  ],
+  "f4": [
+   "mae_r",
+   "low4",
+   "ws4",
+   "upper",
+   "palms"
+  ],
+  "b1": [
+   "back1",
+   "rev2",
+   "gate2"
+  ],
+  "b2": [
+   "low1",
+   "ss2",
+   "oi"
+  ],
+  "b3": [
+   "hook3",
+   "low4",
+   "hop4",
+   "jab",
+   "mae_r"
+  ],
+  "b4": [
+   "hook4",
+   "mae_l",
+   "ff4"
+  ],
+  "d1": [
+   "low1",
+   "elbow",
+   "elbow2",
+   "jab",
+   "palms"
+  ],
+  "d2": [
+   "low1",
+   "ws2",
+   "mae_r"
+  ],
+  "d3": [
+   "sweep3",
+   "mae_l",
+   "mae_r"
+  ],
+  "d4": [
+   "low4",
+   "mae_l2",
+   "hop4",
+   "jab",
+   "ff4"
+  ],
+  "x2": [
+   "cd2",
+   "jab",
+   "palms"
+  ],
+  "x1": [
+   "elbow",
+   "elbow2",
+   "jab",
+   "rev2",
+   "ff4"
+  ],
+  "x4": [
+   "cd4",
+   "upper",
+   "mae_r"
+  ]
  }
 }

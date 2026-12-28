@@ -31,6 +31,23 @@ func _ready() -> void:
 				if at[0] > 0: hit = int(at[0]); break
 			b.hit_landed.disconnect(cb)
 			check(hit >= int(m.startup) and hit < int(m.startup) + int(m.active), "%s %s (%s) hit frame %d, expected %d" % [c, m.name, m.input, hit, m.startup])
+	print("1b. Easy combos: tapping one button lands the whole string")
+	for c: String in Lib.chars:
+		for k: String in Lib.chars[c].get("easy", {}):
+			var l: Array = Lib.chars[c].easy[k]; arena(c, 1.3); a.easy = true; var btn := 1 << (int(k[1]) - 1); var got: Array = []; var gap := [0]; var last := [-1]; var dmg := [0]
+			var cb := func(_x: Fighter, _y: Fighter, i: Dictionary) -> void: got.append(i.move.id); dmg[0] += int(i.damage)
+			b.hit_landed.connect(cb)
+			if k[0] in ["d", "x"]: for i in 3: press(0, "f" if k[0] == "x" else "n", true)
+			for i in 420:
+				var rel := "n" if not got.is_empty() else ("f" if k[0] in ["f", "x"] else ("b" if k[0] == "b" else "n"))
+				if k[0] == "b" and got.is_empty() and i > 0 and a.state != Fighter.S.ATTACK: rel = "b"
+				press(btn if i % 6 < 3 else 0, rel, k[0] in ["d", "x"] and got.is_empty())
+				if a.state == Fighter.S.ATTACK: last[0] = i
+				elif i - int(last[0]) > 6 and not got.is_empty(): break
+				if got.size() >= l.size(): break
+			b.hit_landed.disconnect(cb); a.easy = false
+			check(got == l, "%s %s wanted %s got %s" % [c, k, l, got])
+			if "v" in OS.get_cmdline_user_args(): print("   ", c, " ", k, " ", l.size(), " hits  damage ", dmg[0])
 	print("2. Commands reach the right move through the controls")
 	for c: String in Lib.chars:
 		for m: Dictionary in Lib.move_list(c):

@@ -103,6 +103,7 @@ func options(back: Callable) -> void:
 		s.value_changed.connect(func(x: float) -> void: Game.settings[q[1]] = x; Sfx.volumes(); get_viewport().scaling_3d_scale = Game.settings.scale)
 	var sh := CheckButton.new(); sh.text = "Shadows (from the next stage)"; sh.button_pressed = Game.settings.shadows; sh.toggled.connect(func(on: bool) -> void: Game.settings.shadows = on); v.add_child(sh)
 	var tb := CheckButton.new(); tb.text = "On-screen buttons"; tb.button_pressed = Game.touch(); tb.toggled.connect(func(on: bool) -> void: Game.settings.touch = 1 if on else 0); v.add_child(tb)
+	var ez := CheckButton.new(); ez.text = "Easy combos (keep tapping one button)"; ez.button_pressed = Game.settings.easy; ez.toggled.connect(func(on: bool) -> void: Game.settings.easy = on; if world is ForceMode and world.player: world.player.easy = on); v.add_child(ez)
 	v.add_child(UI.label("Controls: tap one, then press the new key or gamepad button", 17, UI.DIM)); var g := GridContainer.new(); g.columns = 2; v.add_child(g)
 	var names := {"1": "Left punch", "2": "Right punch", "3": "Left kick", "4": "Right kick", "crouch": "Duck", "jump": "Jump", "guard": "Guard", "grab": "Grab", "run": "Run", "target": "Switch target"}
 	for k: String in names:

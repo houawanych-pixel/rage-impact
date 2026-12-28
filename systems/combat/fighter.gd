@@ -40,6 +40,8 @@ var charge := false            # power drink: next hit counts as a counter
 var free_move := true          # exploring (no enemies near)
 var controllable := true
 var immortal := false
+var easy := false              # easy combos: keep tapping one button
+var _ez := []                  # [string id like "f2", button, step] while an easy string runs
 var anim_t := 0.0
 var move_speed := 0.0
 var last_hit := {}             # for the training display
@@ -278,10 +280,37 @@ func _try_attack() -> bool:
 	var p := pad.pressed()
 	if p == 0 or not pad.settled(): return false
 	battle.redirect(self)
+	var sit := situation()
+	if easy and Pad.popc(p) == 1 and sit in ["n", "f", "b", "d", "df", "db", "cd"] and not (target and target.state == S.DOWN and dist(target) < 1.7):
+		var bn := str({1: 1, 2: 2, 4: 3, 8: 4}[p]); var k := "x" + bn if sit in ["df", "cd"] else sit[0] + bn; var e := easy_step(k, 0)
+		if e.is_empty() and sit in ["df", "cd"]: k = "d" + bn; e = easy_step(k, 0)
+		if not e.is_empty(): pad.use(); start(e); _ez = [k, p, 0]; return true
 	var m := pick(situation(), p)
 	if m.is_empty(): return false
 	pad.use(); start(m)
 	return true
+
+## Easy combos: step i of a string (data/characters "easy"). The direction held on the first press picks the string: n, f, b, d (duck) or x (duck + towards, the God Fist way) + button. Every hit but the last just stuns, so the string holds together.
+func easy_step(k: String, i: int) -> Dictionary:
+	var l: Array = data.get("easy", {}).get(k, [])
+	if i >= l.size(): return {}
+	for m: Dictionary in moves():
+		if m.id != l[i]: continue
+		var e := m.duplicate(); var launcher: bool = m.result == "launch"
+		var after_launch := false
+		for j in i:
+			for q: Dictionary in moves(): after_launch = after_launch or (q.id == l[j] and q.result == "launch" and l.size() <= 5)
+		if l.size() > 5: e.damage = ceilf(float(m.damage) * (.36 if i < l.size() - 1 else .8))
+		elif i > 0: e.damage = ceilf(float(m.damage) * .75)
+		if i < l.size() - 1:
+			if not (launcher and l.size() <= 5): e.result = "stun"
+			e.erase("counter"); e.push = .06; e.on_hit = maxi(int(m.on_hit), 6); e.recovery = mini(int(m.recovery), 22)
+		else: e.result = "knock" if m.result in ["stun", "launch"] else m.result; e.on_hit = 0
+		if i > 0: e.startup = mini(int(m.startup), 14); e.height = "mid" if m.height in ["high", "low", "overhead"] and not after_launch else m.height; e.lunge = maxf(float(m.lunge), .7)
+		e.tracking = maxf(float(m.tracking), 3.0); e.cancel = int(e.startup) + int(e.active) + 1; e.window = MoveDef.total(e) - 2
+		e.clip_start = snappedf(maxf(0.0, float(m.clip_hit) - float(e.startup) / 60.0 * float(m.speed)), .001)
+		return e
+	return {}
 
 ## Best move for a situation and button press; falls back to simpler commands.
 func pick(sit: String, btn: int) -> Dictionary:
@@ -307,7 +336,7 @@ func pick(sit: String, btn: int) -> Dictionary:
 func start(m: Dictionary) -> void:
 	if m.has("grapple"): _start_grab(m); return
 	var from_run := state == S.RUN or state == S.DASH
-	enter(S.ATTACK); move = m; hit_ids = {}; next_move = {}
+	enter(S.ATTACK); move = m; hit_ids = {}; next_move = {}; _ez = []
 	air_y = 0.0; step_repeat = 0
 	if target and not free_move: face(target.global_position, 60)
 	_clip_prev = m.clip_start
@@ -336,13 +365,19 @@ func _attack(dt: float) -> Vector3:
 	if frame >= su and frame < su + int(m.active): battle.strike(self)
 	# follow-ups
 	var p := pad.pressed()
+	if p and next_move.is_empty() and pad.settled() and frame <= int(m.window) and not _ez.is_empty() and _ez[1] == p and not (hit_ids.is_empty() and frame > int(m.startup) + int(m.active)):
+		var e := easy_step(_ez[0], int(_ez[2]) + 1)
+		if not e.is_empty(): e.ez = [_ez[0], _ez[1], int(_ez[2]) + 1]; next_move = e; pad.use(); p = 0
 	if p and next_move.is_empty() and pad.settled() and frame <= int(m.window):
 		for n: Dictionary in moves():
 			if n.get("from", "") == m.id and n.cmd_btn == p:
 				var need: String = n.get("needs", "")
 				if need == "hit" and hit_ids.is_empty(): continue
 				next_move = n; pad.use(); break
-	if not next_move.is_empty() and frame >= int(m.cancel): var n := next_move; start(n); return v
+	if not next_move.is_empty() and frame >= int(m.cancel):
+		var n := next_move
+		if n.has("ez") and hit_ids.is_empty(): next_move = {}      # a miss ends the string
+		else: start(n); _ez = n.get("ez", []); return v
 	if frame >= MoveDef.total(m):
 		air_y = 0.0
 		if m.get("ends", "") == "crouch": enter(S.CROUCH, .12)

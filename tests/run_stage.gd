@@ -1,6 +1,6 @@
 extends Node
 ## Plays a full stage with the test bot.  godot [--headless] res://tests/run_stage.tscn -- f=mambo seed=1 shots=/tmp/s speed=1 max=900
-var fm: ForceMode; var bot: TestBot; var o := {"f": "mambo", "seed": "1", "skill": ".5", "shots": "", "every": "240", "max": "900", "boxes": "0", "at": "", "diff": "1", "touch": "0", "tall": "0"}
+var fm: ForceMode; var bot: TestBot; var o := {"f": "mambo", "seed": "1", "skill": ".5", "shots": "", "every": "240", "max": "900", "boxes": "0", "at": "", "diff": "1", "touch": "0", "tall": "0", "stage": "blackgate", "easy": "1", "from": "0"}
 var n := 0; var t0 := 0; var near_cam := 99.0
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.get_slice("=", 1)
@@ -10,7 +10,7 @@ func _ready() -> void:
 	fm = ForceMode.new()
 	if o.shots != "":
 		var cl := CanvasLayer.new(); add_child(cl); fm.hud = Hud.new(); fm.hud.theme = UI.theme(); cl.add_child(fm.hud); cl.visible = o.tall != "1"
-	add_child(fm); bot = TestBot.new(int(o.seed), float(o.skill)); fm.bot = bot.play; fm.start("blackgate", o.f)
+	add_child(fm); bot = TestBot.new(int(o.seed), float(o.skill)); fm.bot = bot.play; Game.settings.easy = o.easy == "1"; fm.start(o.stage, o.f)
 	fm.battle.show_boxes = o.boxes == "1"
 	fm.finished.connect(func(r: Dictionary) -> void: _done(r))
 	RenderingServer.render_loop_enabled = o.shots != ""   # only draw when pictures are wanted (needs --fixed-fps 60)

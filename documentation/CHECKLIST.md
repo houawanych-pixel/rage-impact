@@ -42,5 +42,9 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v0.3 (2026-12-28)
+- [x] Easy combos: keep tapping one button for a 3, 5 or 10-hit string; the direction held at the start picks a different string (neutral, towards, away, duck, duck + towards). 74 strings in `data/characters/*.json` under `easy`; every one is tested to land in full. Can be switched off in Options; Training stays exact.
+- [x] "Tap to start" fills the screen before the game begins.
+
 ## v0.2.1 (2026-12-28)
 - Full-screen button stays until the game fills the screen (beside pause in a fight). It used to vanish after 9 seconds.

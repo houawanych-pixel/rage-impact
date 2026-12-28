@@ -8,7 +8,9 @@ func play(fm: ForceMode) -> void:
 	p.move = Vector2.ZERO; p.rel = "n"; p.crouch = false; p.guard = false; p.run = false
 	if not f.alive() or not f.controllable: p.step(0); return
 	if f.state in [Fighter.S.ATTACK]:
-		if f.frame == int(f.move.startup) and rng.randf() < .8:
+		if not f._ez.is_empty():      # easy combos: keep tapping the same button, now and then stopping short
+			if f.frame == int(f.move.startup) + 1 and not f.hit_ids.is_empty() and rng.randf() < .85: b = f._ez[1]
+		elif f.frame == int(f.move.startup) and rng.randf() < .8:
 			for m: Dictionary in f.moves():
 				if m.get("from", "") == f.move.id and rng.randf() < .7: b = m.cmd_btn; break
 		p.step(b); return
