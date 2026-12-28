@@ -41,3 +41,6 @@
 - Aurora is in the web version (`systems/aurora_link.gd`, `tools/web/guide.js`). For launch, set `TEST` to false in guide.js.
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
+
+## v0.2.1 (2026-12-28)
+- Full-screen button stays until the game fills the screen (beside pause in a fight). It used to vanish after 9 seconds.
