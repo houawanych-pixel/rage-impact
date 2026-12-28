@@ -8,7 +8,8 @@
 #turn{display:none}@media(orientation:portrait) and (max-width:700px){#turn{display:block;position:fixed;bottom:18px;left:0;right:0;text-align:center;z-index:2;color:#ffb48a;pointer-events:none}}</style></head>
 <body><canvas id="canvas" tabindex="0"></canvas><div id="turn">Turn your phone sideways for the full screen</div><button id="fs">Full screen</button>
 <div id="l"><b>PROJECT YOINK</b><div id="bar"><i></i></div><div id="t">Loading</div></div>
-<script src="index.js"></script><script>{
+<script>/* some viewers block service workers; the game does not need one */
+{const n=()=>{},w={addEventListener:n,removeEventListener:n,register:()=>Promise.reject(),getRegistration:()=>Promise.resolve(),getRegistrations:()=>Promise.resolve([]),ready:new Promise(n),controller:null};try{Object.defineProperty(navigator,'serviceWorker',{get:()=>w,configurable:true})}catch(e){}}</script><script src="index.js"></script><script>{
 const $=i=>document.getElementById(i),bar=$('bar').firstChild,say=t=>$('t').textContent=t;
 /* the engine file is stored compressed; unpack it as it streams in */
 const f0=window.fetch.bind(window);window.fetch=async(u,o)=>{if(!String(u&&u.url||u).endsWith('.wasm'))return f0(u,o);const r=await f0('engine.bin',o);if(!r.ok)return r;return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'Content-Type':'application/wasm'}})};
