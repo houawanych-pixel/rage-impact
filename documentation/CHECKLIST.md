@@ -42,6 +42,13 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v0.6 (2026-12-28)
+- [x] The game opens on the roster: pick a character, press the big green START. Force Mode, Versus and Training are tabs. START goes to the first stage not beaten yet. Portraits: `tests/portraits.tscn`.
+- [x] Phone controls: stick on the left, eight buttons in two straight rows. Light blue, Medium yellow, Hard red, plus Grab and Guard. Guard + attack = ducking version. Hard strings are `h2` and `h4` under `easy`.
+- [x] Fixed: the camera went through walls. It now turns to where there is room, and stops at walls and shut gates (`_open`, `_solid` in force_camera.gd). The stage and versus runs count any frame outside the walls.
+- [x] Fixed: blocking failed against a second enemy, low hits, and during dashes and sidesteps.
+- [ ] Some light models have small holes near the shoulders and chest; seen on the portraits.
+
 ## v0.5 (2026-12-28)
 - [x] Versus: one on one, best of three, side camera, three full 3D arenas (Neon Roof, Crimson Court, Iron Foundry), Easy, Normal and Hard computer opponent.
 - [x] Two grapplers: Granite (seven throws) and Tether (six throws). Four new throws: Suplex, Cyclone Driver, Rock Slam, Whirl Toss. Chain throws.

@@ -28,7 +28,7 @@ func start(stage_id: String, fighter_id: String, touch: TouchPad = null) -> void
 	def = Lib.stages[stage_id]
 	world = StageBuilder.new(); add_child(world); world.build(def)
 	battle = Battle.new(); add_child(battle)
-	cam = ForceCamera.new(); add_child(cam); cam.battle = battle; battle.cam = cam; cam.guide = world.guide
+	cam = ForceCamera.new(); add_child(cam); cam.battle = battle; battle.cam = cam; cam.guide = world.guide; cam.roof = world.roof
 	player = battle.spawn(fighter_id, Vector3(def.start[0], 0, def.start[1]), 0, deg_to_rad(def.start[2])); battle.player = player
 	player.free_move = true; player.easy = Game.settings.easy; player.enter(Fighter.S.STAND)
 	cam.snap(player.global_position, deg_to_rad(def.start[2]))

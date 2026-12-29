@@ -91,6 +91,15 @@ func nearest(f: Fighter, from := Vector3.INF) -> Fighter:
 		if d < bd: bd = d; best = o
 	return best
 
+## The enemy whose blow will reach f soonest.
+func threat(f: Fighter) -> Fighter:
+	var best: Fighter = null; var bt := 99
+	for o in enemies_of(f):
+		if o.state != Fighter.S.ATTACK or o.dist(f) > 3.2: continue
+		var left := int(o.move.startup) + int(o.move.active) - o.frame
+		if left >= 0 and left < bt: bt = left; best = o
+	return best
+
 func switch_target(f: Fighter, dir := 1) -> void:
 	var l := enemies_of(f).filter(func(o: Fighter) -> bool: return f.dist(o) < 12.0)
 	if l.size() < 2: return
@@ -154,11 +163,14 @@ func _resolve(a: Fighter, v: Fighter, m: Dictionary) -> void:
 	if v.state == Fighter.S.ATTACK and v.move.has("parry") and v.frame >= int(v.move.parry[0]) and v.frame <= int(v.move.parry[1]) and facing > .2 and a.air_y < .3:
 		message.emit("REVERSAL", "counter"); stats.counters += int(v == player); Sfx.play("parry", point); fx.spark(point, "parry")
 		v.target = a; v.face(a.global_position); start_grapple(v, a, v.move.parry[2]); return
-	var guarding := v.state in [Fighter.S.GUARD, Fighter.S.BLOCKSTUN]
+	var held := v == player and v.pad.guard and v.controllable and not v.busy()      # holding Guard always counts, also on the frame between two states
+	var guarding := held or v.state in [Fighter.S.GUARD, Fighter.S.BLOCKSTUN]
+	var sure := v == player and v.easy and guarding                    # easy combos on: one Guard button stops high, low and hits from any side
 	if not guarding and v.brain and not v.busy(): guarding = v.brain.wants_block(a, m)
-	if guarding and facing > .1 and not m.get("unblockable", false):
+	if guarding and (facing > .1 or sure) and not m.get("unblockable", false):
 		var low_ok := (h == "low") == v.guard_low if h in ["low", "overhead", "mid"] else true
 		if v.brain and v.state != Fighter.S.GUARD and v.state != Fighter.S.BLOCKSTUN: v.guard_low = h == "low"; low_ok = true
+		if sure: v.guard_low = h == "low"; low_ok = true
 		if h == "high" and v.guard_low: return
 		if low_ok:
 			if v.parry_t > 0 and v == player:         # last-moment guard: parry

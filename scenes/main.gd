@@ -1,5 +1,5 @@
 extends Node
-## Screens and flow: menu, fighter select, stage select, Force stage, results, training, move editor, options, pause.
+## Screens and flow: the roster (pick a fighter, START), stage select, Force stage, results, training, move editor, options, pause.
 var world: Node3D               # running mode
 var layer: CanvasLayer; var ui: Control; var screen: Control
 var touch: TouchPad; var hud: Hud
@@ -61,33 +61,59 @@ func _unhandled_input(e: InputEvent) -> void:
 	if (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == Game.keys.pause) or (e is InputEventJoypadButton and e.pressed and e.button_index == Game.pads.pause):
 		if mode in ["force", "training", "versus"]: _toggle()
 
-# ------------------------------------------------------------------ menu
-func menu() -> void:
-	clear(); mode = "menu"; _backdrop(Game.fighter); Sfx.music("menu")
-	var t := UI.label("RAGE IMPACT", 86, UI.PAPER, 800); t.position = Vector2(64, 60); ui.add_child(t)
-	var s := UI.label("Pick a fighter. Walk in. Fight your way out.", 24, UI.DIM); s.position = Vector2(70, 168); ui.add_child(s)
-	var v := _col(); v.position = Vector2(66, 240); ui.add_child(v)
-	var first := UI.button("Force Mode", func() -> void: select("force"), 28); v.add_child(first)
-	v.add_child(UI.button("Versus", func() -> void: select("versus"), 28)); v.add_child(UI.button("Training", func() -> void: select("training"), 28)); v.add_child(UI.button("Move Editor", func() -> void: play_editor(), 28)); v.add_child(UI.button("Options", func() -> void: options(menu), 28))
-	if not OS.has_feature("web"): v.add_child(UI.button("Quit", func() -> void: get_tree().quit(), 28))
-	first.grab_focus()
+# ------------------------------------------------------------------ the roster: the first screen
+var pick := "force"
+func menu() -> void: select(pick if pick != "rival" else "versus")
 
+## Pick a character, press START. after = force, versus, training or rival (the opponent in Versus).
 func select(after: String) -> void:
-	clear(); mode = "select"; _after = after; var rival := after == "rival"; _backdrop(Game.rival if rival else Game.fighter)
-	var h := UI.label("CHOOSE YOUR OPPONENT" if rival else "CHOOSE YOUR FIGHTER", 44, UI.PAPER, 800); h.position = Vector2(64, 40); ui.add_child(h)
-	var v := GridContainer.new(); v.columns = 2; v.add_theme_constant_override("h_separation", 10); v.add_theme_constant_override("v_separation", 8); v.position = Vector2(66, 120); ui.add_child(v); var info := UI.label("", 20, UI.PAPER); info.position = Vector2(66, 420); info.custom_minimum_size.x = 520; info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var foc: Button; var first := ["mambo", "jinhua", "rhee", "brick", "granite", "tether"]
+	clear(); mode = "select"; _after = after; pick = after; Sfx.music("menu"); var rival := after == "rival"; _backdrop(Game.rival if rival else Game.fighter, .72)
+	var gr := Gradient.new(); gr.colors = PackedColorArray([Color(UI.INK, .92), Color(UI.INK, .8), Color(UI.INK, 0)]); gr.offsets = PackedFloat32Array([0, .72, 1]); var gt := GradientTexture2D.new(); gt.gradient = gr; gt.width = 128; gt.height = 4
+	var shade := TextureRect.new(); shade.texture = gt; shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; shade.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(shade); shade.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE); shade.offset_right = 860
+	var t := UI.label("RAGE IMPACT", 30, UI.ACC, 800); t.position = Vector2(48, 16); ui.add_child(t)
+	var h := UI.label("PICK YOUR OPPONENT" if rival else "PICK YOUR FIGHTER", 46, UI.PAPER, 800); h.position = Vector2(48, 46); ui.add_child(h)
+	if not rival:
+		var tabs := HBoxContainer.new(); tabs.add_theme_constant_override("separation", 8); tabs.position = Vector2(48, 122); ui.add_child(tabs)
+		for q: Array in [["force", "Force Mode"], ["versus", "Versus"], ["training", "Training"]]:
+			var b := UI.button(q[1], func() -> void: select(q[0]), 22); b.custom_minimum_size = Vector2(192, 48); b.alignment = HORIZONTAL_ALIGNMENT_CENTER; tabs.add_child(b)
+			if q[0] == after: b.add_theme_stylebox_override("normal", b.get_theme_stylebox("pressed")); b.add_theme_color_override("font_color", UI.INK)
+	var info := VBoxContainer.new(); info.add_theme_constant_override("separation", 0); info.mouse_filter = Control.MOUSE_FILTER_IGNORE; ui.add_child(info)
+	info.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT); info.offset_left = -424; info.offset_right = -40; info.offset_top = -430; info.offset_bottom = -226; info.alignment = BoxContainer.ALIGNMENT_END
+	var who := UI.label("", 40, UI.PAPER, 800); var style := UI.label("", 22, UI.ACC); var about := UI.label("", 19, UI.PAPER)
+	for l: Label in [who, style, about]: l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.add_theme_constant_override("outline_size", 8); l.add_theme_color_override("font_outline_color", Color(UI.INK, .85)); info.add_child(l)
+	var go := UI.start_button("NEXT" if after == "versus" else "START", _chosen); ui.add_child(go); go.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT); go.offset_left = -424; go.offset_right = -40; go.offset_top = -152; go.offset_bottom = -36
+	if after == "force":
+		_next_stage(); var st: Dictionary = Lib.stages[Game.stage]; var sb := UI.button("Stage %d   %s" % [st.number, st.name], stages, 20); ui.add_child(sb); sb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT); sb.offset_left = -424; sb.offset_right = -40; sb.offset_top = -212; sb.offset_bottom = -164
+	var sc := ScrollContainer.new(); sc.position = Vector2(44, 182); sc.custom_minimum_size = Vector2(606, 446); sc.size = sc.custom_minimum_size; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; ui.add_child(sc)
+	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); sc.add_child(g)
+	var cards: Array[FighterCard] = []; var first := ["mambo", "jinhua", "rhee", "brick", "granite", "tether"]
+	var choose := func(c: String) -> void:
+		if rival: Game.rival = c
+		else: Game.fighter = c
+		var d := Lib.fighter(c); who.text = d.name.to_upper(); style.text = d.style; about.text = d.about
+		for k in cards: k.chosen = k.id == c; k.queue_redraw()
+		if show_id != c: _show(c)
 	for c: String in first + Lib.chars.keys().filter(func(k: String) -> bool: return not k in first):
-		var d: Dictionary = Lib.chars[c]; var b := UI.button(d.name, func() -> void:
-			if rival: Game.rival = c
-			else: Game.fighter = c
-			_chosen(), 26); b.custom_minimum_size.x = 268
-		var up := func() -> void:
-			if rival: Game.rival = c
-			else: Game.fighter = c
-			_show(c); info.text = "%s\n%s\n%d moves   %d health" % [d.style, d.about, Lib.move_list(c).size(), int(d.hp)]
-		b.focus_entered.connect(up); b.mouse_entered.connect(func() -> void: b.grab_focus()); v.add_child(b); if c == (Game.rival if rival else Game.fighter): foc = b
-	ui.add_child(info); var bk := UI.button("Back", func() -> void: select("versus") if rival else menu()); bk.position = Vector2(66, 640); ui.add_child(bk); if foc: foc.grab_focus()
+		var k := FighterCard.make(c); cards.append(k); g.add_child(k)
+		k.focus_entered.connect(func() -> void: choose.call(c)); k.pressed.connect(func() -> void: choose.call(c); Sfx.play("ui_ok"); go.grab_focus())
+	var row := HBoxContainer.new(); row.add_theme_constant_override("separation", 8); row.position = Vector2(48, 648); ui.add_child(row)
+	if rival: row.add_child(UI.button("Back", func() -> void: select("versus"), 18))
+	else:
+		row.add_child(UI.button("Move Editor", play_editor, 18)); row.add_child(UI.button("Options", func() -> void: options(menu), 18))
+		if not OS.has_feature("web"): row.add_child(UI.button("Quit", func() -> void: get_tree().quit(), 18))
+	var now: String = Game.rival if rival else Game.fighter; choose.call(now)
+	for k in cards: if k.id == now: k.grab_focus()
+
+## START goes to the first stage that has not been beaten yet, unless another one was picked.
+var _stage_set := false
+func _next_stage() -> void:
+	if _stage_set: return
+	var ids := _stage_ids()
+	for id: String in ids:
+		if not Game.progress.cleared.get(id, false): Game.stage = id; return
+	Game.stage = ids[0]
+func _stage_ids() -> Array:
+	var ids: Array = Lib.stages.keys().filter(func(k: String) -> bool: return not Lib.stages[k].get("hidden", false)); ids.sort_custom(func(a: String, b: String) -> bool: return int(Lib.stages[a].number) < int(Lib.stages[b].number)); return ids
 
 func arenas() -> void:
 	clear(); mode = "arenas"; _backdrop(Game.rival)
@@ -113,10 +139,10 @@ func versus_over(r: Dictionary) -> void:
 func stages() -> void:
 	clear(); mode = "stages"; _backdrop(Game.fighter)
 	var h := UI.label("CHOOSE A STAGE", 44, UI.PAPER, 800); h.position = Vector2(64, 40); ui.add_child(h); var v := _col(560); v.position = Vector2(66, 120); ui.add_child(v); var foc: Button
-	var ids: Array = Lib.stages.keys().filter(func(k: String) -> bool: return not Lib.stages[k].get("hidden", false)); ids.sort_custom(func(a: String, b: String) -> bool: return int(Lib.stages[a].number) < int(Lib.stages[b].number))
+	var ids := _stage_ids()
 	for id: String in ids:
 		var d: Dictionary = Lib.stages[id]
-		var b := UI.button("%d   %s" % [d.number, d.name], func() -> void: Game.stage = id; play_force(), 28); v.add_child(b); foc = b if foc == null else foc
+		var b := UI.button("%d   %s" % [d.number, d.name], func() -> void: Game.stage = id; _stage_set = true; play_force(), 28); v.add_child(b); foc = b if foc == null else foc
 		var best: int = Game.progress.best.get(id, 0); v.add_child(UI.label(d.intro + ("\nBest score %06d" % best if best else ""), 18, UI.DIM))
 	v.add_child(UI.label("Difficulty", 20)); v.add_child(_difficulty()); v.add_child(UI.button("Back", func() -> void: select("force"))); foc.grab_focus()
 
@@ -130,7 +156,7 @@ func options(back: Callable) -> void:
 	var tb := CheckButton.new(); tb.text = "On-screen buttons"; tb.button_pressed = Game.touch(); tb.toggled.connect(func(on: bool) -> void: Game.settings.touch = 1 if on else 0); v.add_child(tb)
 	var ez := CheckButton.new(); ez.text = "Easy combos (keep tapping one button)"; ez.button_pressed = Game.settings.easy; ez.toggled.connect(func(on: bool) -> void: Game.settings.easy = on; if (world is ForceMode or world is VersusMode) and world.player: world.player.easy = on); v.add_child(ez)
 	v.add_child(UI.label("Controls: tap one, then press the new key or gamepad button", 17, UI.DIM)); var g := GridContainer.new(); g.columns = 2; v.add_child(g)
-	var names := {"1": "Left punch", "2": "Right punch", "3": "Left kick", "4": "Right kick", "crouch": "Duck", "jump": "Jump", "guard": "Guard", "grab": "Grab", "run": "Run", "target": "Switch target"}
+	var names := {"1": "Left punch", "2": "Right punch", "3": "Left kick", "4": "Right kick", "5": "Hard punch", "6": "Hard kick", "crouch": "Duck", "jump": "Jump", "guard": "Guard", "grab": "Grab", "run": "Run", "target": "Switch target"}
 	for k: String in names:
 		var b := Button.new(); b.custom_minimum_size = Vector2(262, 42); b.add_theme_font_size_override("font_size", 16)
 		var tx := func() -> void: b.text = "%s   %s" % [names[k], OS.get_keycode_string(Game.keys[k])]
@@ -154,7 +180,8 @@ func play_force() -> void:
 	clear(); mode = "force"; _fight_ui(); var fm := ForceMode.new(); fm.hud = hud; fm.process_mode = PROCESS_MODE_PAUSABLE; add_child(fm); world = fm; fm.start(Game.stage, Game.fighter, touch); fm.finished.connect(results)
 
 func play_training(move_id := "") -> void:
-	clear(); mode = "training"; _fight_ui(); var t := Training.new(); t.hud = hud; t.ui = ui; t.process_mode = PROCESS_MODE_PAUSABLE; add_child(t); world = t; t.start(Game.fighter, touch)
+	clear(); mode = "training"; _fight_ui(); var t := Training.new(); t.hud = hud; t.ui = ui; t.process_mode = PROCESS_MODE_PAUSABLE; if touch: touch.extra = true; touch._layout()
+	add_child(t); world = t; t.start(Game.fighter, touch)
 	t.leave.connect(func() -> void: select("training")); t.edit.connect(func(c: String) -> void: Game.fighter = c; play_editor())
 	if move_id != "": t.panel.visible = false; t.teach(Lib.find_move(Game.fighter, move_id))
 
@@ -178,7 +205,7 @@ func resume() -> void:
 	if screen: screen.queue_free(); screen = null
 
 func results(r: Dictionary) -> void:
-	if r.cleared: Game.progress.cleared[Game.stage] = true; Game.progress.best[Game.stage] = maxi(int(Game.progress.best.get(Game.stage, 0)), int(r.score)); Game.save()
+	if r.cleared: _stage_set = false; Game.progress.cleared[Game.stage] = true; Game.progress.best[Game.stage] = maxi(int(Game.progress.best.get(Game.stage, 0)), int(r.score)); Game.save()
 	mode = "results"; get_tree().paused = true; var p := PanelContainer.new(); ui.add_child(p); p.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE); p.custom_minimum_size.x = 560; var v := _col(520); p.add_child(v)
 	v.add_child(UI.label("STAGE CLEAR" if r.cleared else "GAME OVER", 50, UI.PAPER, 800))
 	if r.cleared:
@@ -193,7 +220,7 @@ func _toggle() -> void:
 	else: pause()
 func _chosen() -> void:
 	match _after:
-		"force": stages()
+		"force": play_force()
 		"versus": select("rival")
 		"rival": arenas()
 		_: play_training()

@@ -3,9 +3,11 @@ extends Node
 var o := {"go": "menu", "at": "40", "out": "/tmp/x", "do": ""}; var n := 0; var main: Node
 func _ready() -> void:
 	for a in OS.get_cmdline_user_args(): o[a.get_slice("=", 0)] = a.get_slice("=", 1)
-	get_window().size = Vector2i(1280, 720); seed(3); Game.settings.touch = int(o.get("touch", 0)); main = load("res://scenes/main.tscn").instantiate(); add_child(main)
+	get_window().size = Vector2i(int(o.get("w", 1280)), 720); seed(3); Game.settings.touch = int(o.get("touch", 0)); main = load("res://scenes/main.tscn").instantiate(); add_child(main)
 func _process(_d: float) -> void:
-	n += 1
+	n += 1; var soon := false
+	for k: String in o.at.split(","): soon = soon or (int(k) - n <= 4 and int(k) - n >= 0)
+	RenderingServer.render_loop_enabled = soon or n < 3      # needs --fixed-fps 60
 	if n == 6 and o.do != "":
 		var e := Expression.new(); e.parse(o.do, ["w", "main", "Lib"]); e.execute([main.world, main, Lib]); if e.has_execute_failed(): print("ERR ", e.get_error_text())
 	var at: Array = Array(o.at.split(","))

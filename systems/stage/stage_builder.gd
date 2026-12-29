@@ -5,6 +5,7 @@ class_name StageBuilder extends Node3D
 const H := 5.2
 const T := .5
 var data := {}
+var outline: PackedVector2Array  # the walls, seen from above
 var gates := {}                 # room id -> Gate
 var _walls: Array = []          # [node, point, inward normal] hidden when the camera is behind them
 var rooms := {}
@@ -27,7 +28,7 @@ func build(d: Dictionary) -> void:
 	for o: Dictionary in d.doors:
 		var c := Vector2(o.at[0], o.at[1]); var w: float = o.w
 		polys.append(_rect(c.x - w / 2, c.y - .7, w, 1.4) if int(o.yaw) == 0 else _rect(c.x - .7, c.y - w / 2, 1.4, w))
-	var outline: PackedVector2Array = polys.pop_front()
+	outline = polys.pop_front()
 	var guard := 0
 	while polys.size() and guard < 400:
 		guard += 1
@@ -49,6 +50,10 @@ func room_at(p: Vector3) -> Dictionary:
 	for r: Dictionary in data.rooms:
 		if Rect2(r.rect[0], r.rect[1], r.rect[2], r.rect[3]).has_point(Vector2(p.x, p.z)): return r
 	return {}
+
+## Highest the camera may go here.
+func roof(p: Vector3) -> float:
+	var r := _near(Vector2(p.x, p.z)); return 99.0 if r.get("sky", false) else _h(r)
 
 ## Which way the stage runs at a position (camera guide).
 func guide(p: Vector3) -> float:
@@ -83,7 +88,8 @@ func _walls_from(o: PackedVector2Array) -> void:
 	var n := o.size(); var inn: Array[Vector2] = []
 	for i in n:
 		var d := (o[(i + 1) % n] - o[i]).normalized(); inn.append(Vector2(-d.y, d.x))   # counter-clockwise in x/z: inside is here
-	var bodies := StaticBody3D.new(); bodies.collision_layer = 1; add_child(bodies)
+	outline = o
+	var bodies := StaticBody3D.new(); bodies.collision_layer = 1 | ForceCamera.WALL; add_child(bodies)
 	for i in n:
 		var a := o[i]; var b := o[(i + 1) % n]; var nn := inn[i]; var L := a.distance_to(b)
 		var ma := _miter(inn[(i - 1 + n) % n], nn); var mb := _miter(nn, inn[(i + 1) % n])
@@ -207,11 +213,9 @@ func _rib(k: MeshKit, c: Vector3, dir: Vector3, n: Vector3, top: float) -> void:
 	var y := Vector3(0, 2.05, 0); var f := n * .206
 	k.quad("glow:#ffd9a6", c + y - dir * .05 + f, c + y + dir * .05 + f, c + y + dir * .05 + f + Vector3(0, .42, 0), c + y - dir * .05 + f + Vector3(0, .42, 0), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
 
-## Does a wall, or the pillars on it, stand between the camera and a fighter?
+## Does a wall stand between the camera and a fighter?
 func _cuts(eye: Vector2, who: Vector2, w: Array) -> bool:
-	if Geometry2D.segment_intersects_segment(eye, who, w[3], w[4]) != null: return true
-	var q := Geometry2D.get_closest_points_between_segments(eye, who, w[3], w[4])
-	return q[0].distance_to(q[1]) < .55 and q[0].distance_to(who) > 1.0
+	return Geometry2D.segment_intersects_segment(eye, who, w[3], w[4]) != null
 
 ## Walls behind the camera and props between the camera and the player are not drawn.
 func _process(dt: float) -> void:
@@ -225,7 +229,7 @@ func _process(dt: float) -> void:
 	var me := Vector2(fc.battle.player.global_position.x, fc.battle.player.global_position.z); var eye := Vector2(c.x, c.z)
 	for w: Array in _walls:      # a wall of the next room can still stand in the way
 		if not w[0].visible: continue
-		if _cuts(eye, me, w) or Geometry2D.get_closest_point_to_segment(eye, w[3], w[4]).distance_to(eye) < .9: w[0].visible = false; continue
+		if _cuts(eye, me, w): w[0].visible = false; continue
 		var tg := fc.battle.player.target
 		if tg and is_instance_valid(tg) and not fc.battle.player.free_move and fc.battle.player.dist(tg) < 5.0 and _cuts(eye, Vector2(tg.global_position.x, tg.global_position.z), w): w[0].visible = false
 	var p := fc.battle.player.global_position; var a := Vector2(c.x, c.z); var see := [Vector2(p.x, p.z)]
@@ -585,7 +589,7 @@ class Gate extends Node3D:
 				if s < 0: q = [q[1], q[0], q[3], q[2]]
 				d.flat_quad(mt[0] if i < 3 else mt[1], q[0], q[1], q[2], q[3], .4)
 		slab.add_child(d.build(false))
-		body = StaticBody3D.new(); body.collision_layer = 1; var c := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(w, 4, .5); c.shape = bx; c.position.y = 2; body.add_child(c); add_child(body)
+		body = StaticBody3D.new(); body.collision_layer = 1 | ForceCamera.WALL; var c := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(w, 4, .5); c.shape = bx; c.position.y = 2; body.add_child(c); add_child(body)
 		lamp = MeshInstance3D.new(); var qm := QuadMesh.new(); qm.size = Vector2(1.2, .1); lamp.mesh = qm; lamp.position = Vector3(0, 3.17, -.93); lamp.rotation.y = PI; add_child(lamp); _color("#ff4030")
 	func _color(c: String) -> void: lamp.material_override = MeshKit.mat("glow:" + c)
 	func open() -> void:
@@ -594,7 +598,7 @@ class Gate extends Node3D:
 		create_tween().tween_property(slab, "position:y", 2.9, .9).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	func close() -> void:
 		if not is_open: return
-		is_open = false; body.collision_layer = 1; _color("#ff4030"); Sfx.play("wall", global_position)
+		is_open = false; body.collision_layer = 1 | ForceCamera.WALL; _color("#ff4030"); Sfx.play("wall", global_position)
 		create_tween().tween_property(slab, "position:y", 0.0, .35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
 class Crate extends StaticBody3D:

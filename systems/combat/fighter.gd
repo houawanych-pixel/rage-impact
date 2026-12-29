@@ -117,6 +117,7 @@ func tick(dt: float) -> void:
 	if parry_t > 0: parry_t -= 1
 	if invuln > 0: invuln -= 1
 	var v := Vector3.ZERO
+	if _guard_now(): air_y = 0.0; enter(S.STAND, .05)
 	match state:
 		S.STAND, S.WALK, S.RUN, S.CROUCH, S.GUARD: v = _neutral(dt)
 		S.DASH: v = _dash(dt)
@@ -170,6 +171,24 @@ func face(p: Vector3, max_deg := 360.0) -> void:
 	var want := atan2(d.x, d.z)
 	heading = wrapf(heading + clampf(angle_difference(heading, want), -deg_to_rad(max_deg), deg_to_rad(max_deg)), -PI, PI)
 
+# ------------------------------------------------------------------ guard
+## Pressing Guard answers at once for the player: it cuts dashes and sidesteps short, and the tail of a finished attack.
+func _guard_now() -> bool:
+	if self != battle.player or not pad.guard or not controllable: return false
+	if state in [S.DASH, S.BACKDASH, S.CROUCH_DASH] or (state == S.STEP and frame > 3): return pad.pressed() == 0
+	return easy and state == S.ATTACK and next_move.is_empty() and pad.pressed() == 0 and frame > int(move.startup) + int(move.active) + int(move.recovery) / 2
+
+func _guard(dt: float) -> Vector3:
+	if self == battle.player:          # turn to whoever is swinging, not only the one we were fighting
+		var o := battle.threat(self)
+		if o: target = o; face(o.global_position, 30.0)
+	if state != S.GUARD or guard_low != pad.crouch:
+		if state != S.GUARD: parry_t = 7       # a guard pressed at the last moment parries
+		guard_low = pad.crouch; enter(S.GUARD)
+		once(an("guard_low") if guard_low else an("guard"), 0.0, .05)
+	anim_t = minf(anim_t + dt * 2.5, data.get("guard_t", .42)); rig.pose(rig.clip_id, anim_t)
+	return Vector3.ZERO if pad.guard else -fwd() * .5
+
 # ------------------------------------------------------------------ movement
 func _neutral(dt: float) -> Vector3:
 	if not controllable: _stance(dt); return Vector3.ZERO
@@ -178,19 +197,13 @@ func _neutral(dt: float) -> Vector3:
 	if pad.jump: pad.jump = false; enter(S.JUMP); return Vector3.ZERO
 	if not locked: return _free(dt)
 	face(target.global_position, 9.0 if state != S.RUN else 6.0)
-	if pad.crouch and state != S.CROUCH and state != S.GUARD and pad.forward_then_crouch() and rising <= 0:
+	if pad.crouch and not pad.guard and state != S.CROUCH and state != S.GUARD and pad.forward_then_crouch() and rising <= 0:
 		enter(S.CROUCH_DASH); return Vector3.ZERO
-	if pad.double_tap("f"): enter(S.DASH); return Vector3.ZERO
-	if pad.double_tap("b"): enter(S.BACKDASH); return Vector3.ZERO
+	if not pad.guard and pad.double_tap("f"): enter(S.DASH); return Vector3.ZERO
+	if not pad.guard and pad.double_tap("b"): enter(S.BACKDASH); return Vector3.ZERO
 	if pad.rel in ["l", "r"] and not pad.guard and not pad.crouch and (state != S.WALK or step_repeat == 0):
 		step_dir = 1 if pad.rel == "l" else -1; enter(S.STEP); return Vector3.ZERO
-	if pad.guard or (pad.rel == "b" and _threatened()):
-		if state != S.GUARD or guard_low != pad.crouch:
-			if state != S.GUARD: parry_t = 7       # a guard pressed at the last moment parries
-			guard_low = pad.crouch; enter(S.GUARD)
-			once(an("guard_low") if guard_low else an("guard"), 0.0, .05)
-		anim_t = minf(anim_t + dt * 2.5, data.get("guard_t", .42)); rig.pose(rig.clip_id, anim_t)
-		return Vector3.ZERO if pad.guard else -fwd() * .5
+	if pad.guard or (pad.rel == "b" and _threatened()): return _guard(dt)
 	if pad.crouch:
 		if state != S.CROUCH: enter(S.CROUCH, .07)
 		anim_t += dt; rig.pose(an("crouch"), anim_t)
@@ -224,6 +237,7 @@ func _threatened() -> bool:
 	return false
 
 func _free(dt: float) -> Vector3:
+	if pad.guard: return _guard(dt)
 	if pad.crouch:
 		if state != S.CROUCH: enter(S.CROUCH)
 		anim_t += dt; rig.pose(an("crouch"), anim_t); return Vector3.ZERO
@@ -282,10 +296,13 @@ func _try_attack() -> bool:
 	battle.redirect(self)
 	var sit := situation()
 	if easy and Pad.popc(p) == 1 and sit in ["n", "f", "b", "d", "df", "db", "cd"] and not (target and target.state == S.DOWN and dist(target) < 1.7):
-		var bn := str({1: 1, 2: 2, 4: 3, 8: 4}[p]); var k := "x" + bn if sit in ["df", "cd"] else sit[0] + bn; var e := easy_step(k, 0)
+		var bn := str({1: 1, 2: 2, 4: 3, 8: 4}[p]); var k := "x" + bn if sit in ["df", "cd"] else sit[0] + bn
+		if pad.hard: k = ("x2" if p == Pad.B2 else "d4") if k[0] in ["d", "x"] or (pad.guard and self == battle.player) else "h" + bn
+		elif pad.guard and self == battle.player: k = "d" + bn      # Guard + attack is the ducking version
+		var e := easy_step(k, 0)
 		if e.is_empty() and sit in ["df", "cd"]: k = "d" + bn; e = easy_step(k, 0)
 		if not e.is_empty(): pad.use(); start(e); _ez = [k, p, 0]; return true
-	var m := pick(situation(), p)
+	var m := pick("f" if pad.hard and sit == "n" else sit, p)
 	if m.is_empty(): return false
 	pad.use(); start(m)
 	return true

@@ -41,7 +41,7 @@ func _ready() -> void:
 			for i in 420:
 				var rel := "n" if not got.is_empty() else ("f" if k[0] in ["f", "x"] else ("b" if k[0] == "b" else "n"))
 				if k[0] == "b" and got.is_empty() and i > 0 and a.state != Fighter.S.ATTACK: rel = "b"
-				press(btn if i % 6 < 3 else 0, rel, k[0] in ["d", "x"] and got.is_empty())
+				a.pad.hard = k[0] == "h"; press(btn if i % 6 < 3 else 0, rel, k[0] in ["d", "x"] and got.is_empty())
 				if a.state == Fighter.S.ATTACK: last[0] = i
 				elif i - int(last[0]) > 6 and not got.is_empty(): break
 				if got.size() >= l.size(): break
@@ -117,6 +117,33 @@ func _ready() -> void:
 	arena("mambo", 1.3); b.player = v; v.parry_t = 0; v.pad.guard = true
 	for t in 60: if t == 8: a.start(jab)
 	arena("mambo", 1.25); v.start(Lib.find_move("trainee", "k3")); a.start(jab); var c_hit := [false]; b.hit_landed.connect(func(_x: Fighter, _y: Fighter, i: Dictionary) -> void: c_hit[0] = c_hit[0] or i.get("counter", false), CONNECT_ONE_SHOT); tick(14); check(c_hit[0], "Hitting someone mid-attack is a counter hit")
+	print("5b. Guard works for the player: from every side, high and low, and out of dashes and sidesteps")
+	for h: Dictionary in [jab, mid, low]:
+		for side_: float in [0.0, PI / 2, PI, -PI / 2]:
+			arena("mambo", 1.2); b.player = v; v.easy = true; v.immortal = true; var other := b.spawn("trooper", v.global_position + Vector3(0, 0, 3.0), 0); v.target = other; v.heading = side_; var hp2 := v.hp
+			for t in 8: v.pad.guard = true; tick()
+			v.heading = side_; a.start(h)
+			for t in 40: v.pad.guard = true; tick()
+			check(v.hp == hp2, "guard against %s, facing %d degrees off" % [h.name, rad_to_deg(side_)])
+	for st: int in [Fighter.S.STAND, Fighter.S.DASH, Fighter.S.BACKDASH, Fighter.S.STEP, Fighter.S.CROUCH_DASH, Fighter.S.CROUCH]:
+		arena("mambo", 1.4); b.player = a; a.easy = true; a.enter(st); tick(5); a.pad.guard = true; tick(3); check(a.state == Fighter.S.GUARD, "guard out of state %s gives %s" % [Fighter.S.keys()[st], Fighter.S.keys()[a.state]])
+	arena("mambo", 1.4); b.player = a; a.free_move = true; a.pad.guard = true; b.step(1.0 / 60.0); check(a.state in [Fighter.S.GUARD, Fighter.S.STAND], "guard with nobody near")
+	print("5c. The eight phone buttons")
+	for c: String in Lib.chars:
+		var dm := []
+		for q: Array in [["1", "n1"], ["2", "n2"], ["5", "h2"], ["3", "n3"], ["4", "n4"], ["6", "h4"]]:
+			arena(c, 1.3); b.player = a; a.easy = true; var pi3 := PlayerInput.new(); pi3.battle = b; var tp3 := TouchPad.new(); pi3.touch = tp3; tp3._held[0] = q[0]; var got := ""
+			for t in 8:
+				pi3.poll(a); b.step(1.0 / 60.0)
+				if a.move.has("id"): got = a.move.id
+			var want: String = Lib.chars[c].easy[q[1]][0]; check(got == want, "%s button %s gave %s, wanted %s" % [c, q[0], got, want]); dm.append(int(Lib.find_move(c, want).damage)); tp3.free()
+		check(dm[0] < dm[1] and dm[1] < dm[2] and dm[3] < dm[4] and dm[4] < dm[5], "%s light, medium, hard damage goes up: %s" % [c, dm])
+	arena("mambo", 1.3); b.player = a; a.easy = true; var pq := PlayerInput.new(); pq.battle = b; var tq := TouchPad.new(); pq.touch = tq; tq.size = Vector2(1280, 720); add_child(tq); tq._layout(); var quick := ""
+	for down_: bool in [true, false]: var te := InputEventScreenTouch.new(); te.index = 1; te.pressed = down_; te.position = tq.btns["5"][0]; tq._input(te)
+	for t in 8:
+		pq.poll(a); b.step(1.0 / 60.0)
+		if a.move.has("id"): quick = a.move.id
+	check(quick == Lib.chars.mambo.easy.h2[0], "a tap shorter than a frame gave '%s'" % quick); tq.queue_free()
 	print("6. Same inputs give the same fight")
 	var sums := []
 	for r in 2:

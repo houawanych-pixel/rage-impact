@@ -133,6 +133,18 @@
    "cd4",
    "upper",
    "mae_r"
+  ],
+  "h2": [
+   "oi",
+   "elbow",
+   "upper",
+   "jab",
+   "ss2"
+  ],
+  "h4": [
+   "hook4",
+   "mae_l",
+   "ff4"
   ]
  }
 }

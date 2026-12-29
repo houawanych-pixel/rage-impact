@@ -16,6 +16,7 @@ var _press_t := -99
 var _last_rel := "n"
 var _taps: Array = []           # [[dir, tick]]
 var consumed := false
+var hard := false                # the last press was a Hard button
 var strict := false              # AI: never merge two separate presses into one
 
 const BUFFER := 9               # frames a press stays alive

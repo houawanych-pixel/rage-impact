@@ -24,8 +24,16 @@ static func button(txt: String, fn: Callable, size := 22) -> Button:
 	var b := Button.new(); b.text = txt; b.alignment = HORIZONTAL_ALIGNMENT_LEFT; b.add_theme_font_size_override("font_size", size); b.custom_minimum_size.y = 48
 	b.pressed.connect(func() -> void: Sfx.play("ui_ok"); fn.call()); b.focus_entered.connect(func() -> void: Sfx.play("ui_move")); return b
 
-const BTN_COL := [Color("#4fb4ff"), Color("#ffd23f"), Color("#5fe08a"), Color("#ff5a4d")]
-const BTN_TXT := ["LP", "RP", "LK", "RK"]
+## The big green one that starts the fight.
+static func start_button(txt: String, fn: Callable) -> Button:
+	var b := Button.new(); b.text = txt; b.add_theme_font_override("font", font(800)); b.add_theme_font_size_override("font_size", 58)
+	for k: Array in [["normal", "#25c45a", "#0f7a34"], ["hover", "#33dd6b", "#0f7a34"], ["focus", "#33dd6b", "#eef2f0"], ["pressed", "#1a9c46", "#0b5a26"]]:
+		var s := StyleBoxFlat.new(); s.bg_color = Color(k[1]); s.border_color = Color(k[2]); s.set_corner_radius_all(14); s.set_border_width_all(4 if k[0] == "focus" else 0); s.border_width_bottom = 4 if k[0] in ["focus", "pressed"] else 8; b.add_theme_stylebox_override(k[0], s)
+	for k: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]: b.add_theme_color_override(k, Color("#04250f"))
+	b.pressed.connect(func() -> void: Sfx.play("ui_ok"); fn.call()); return b
+
+const BTN_COL := [Color("#3fa9ff"), Color("#ffd23f"), Color("#3fa9ff"), Color("#ffd23f")]      # light, medium; the Hard buttons are red
+const BTN_TXT := ["LP", "MP", "LK", "MK"]
 
 ## Draws a command such as "df+2" or "1,2,4" as arrows and buttons. Returns the width used.
 static func command(ci: CanvasItem, at: Vector2, input: String, s := 26.0, done := -1) -> float:

@@ -44,8 +44,13 @@ func poll(f: Fighter) -> void:
 	if hit("target"): battle.switch_target(f)
 	var b := 0
 	for i in 4:
-		if _down(str(i + 1)): b |= 1 << i
+		if hit(str(i + 1)): p.hard = false
+		if _prev[str(i + 1)]: b |= 1 << i
+	for q: Array in [["5", Pad.B2], ["6", Pad.B4]]:      # Hard punch and Hard kick
+		if hit(q[0]): p.hard = true; p.held &= ~int(q[1])
+		if _prev[q[0]]: b |= q[1]
 	if _down("grab"): b |= Pad.B1 | Pad.B3
+	if touch: touch.seen()
 	# two buttons + jump become a jumping attack
 	p.step(b)
 

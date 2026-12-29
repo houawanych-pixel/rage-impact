@@ -19,7 +19,7 @@ var _reset_t := 0; var _tabs: HBoxContainer; var _stage: StageBuilder
 func start(cid: String, touch: TouchPad = null) -> void:
 	char_id = cid
 	_stage = StageBuilder.new(); add_child(_stage); _stage.build(Lib.stages.training)
-	battle = Battle.new(); add_child(battle); cam = ForceCamera.new(); add_child(cam); cam.battle = battle; battle.cam = cam; cam.guide = _stage.guide
+	battle = Battle.new(); add_child(battle); cam = ForceCamera.new(); add_child(cam); cam.battle = battle; battle.cam = cam; cam.guide = _stage.guide; cam.roof = _stage.roof
 	input.battle = battle; input.touch = touch; hud.bind(battle); hud.mode = "training"; hud.training = _draw_overlay
 	battle.hit_landed.connect(_on_hit); Lib.changed.connect(_refresh)
 	_spawn(); _build_ui(); Sfx.music("training")

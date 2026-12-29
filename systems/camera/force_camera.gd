@@ -5,11 +5,13 @@ class_name ForceCamera extends Camera3D
 const REF := {"fov": 42.0, "height": 2.15, "depth": 3.55, "pitch": 13.0, "angle_min": 24.0, "angle_max": 48.0,
 	"explore_depth": 4.4, "explore_height": 2.25, "explore_pitch": 9.0}
 
+const WALL := 8                # collision layer of walls and shut gates
 var battle: Battle
 var yaw := 0.0                 # direction the camera looks (0 = +Z)
 var versus := false             # side view for one on one
 var guide: Callable            # stage direction at a position (yaw), set by the stage
-var bounds := AABB()
+var roof: Callable             # ceiling height at a position, set by the stage
+var _fit := 1.0                # how much of the wanted distance the walls allow
 var _side := 1.0
 var _pos := Vector3.ZERO
 var _focus := Vector3.ZERO
@@ -55,7 +57,8 @@ func step(dt: float) -> void:
 		if absf(off) > 100.0: _side = signf(off) if off != 0.0 else _side
 		elif absf(off) > 8.0: _side = signf(off)
 		var a := clampf(absf(off) if signf(off) == _side else 0.0, REF.angle_min, REF.angle_max) * _side
-		var want := fy + deg_to_rad(a)
+		var want := _open(ground, fy + deg_to_rad(a), fy, REF.depth + .6)
+		if absf(angle_difference(want, fy)) > .2: _side = signf(angle_difference(fy, want))
 		var gap := absf(angle_difference(yaw, want))
 		yaw = lerp_angle(yaw, want, 1.0 - exp(-(2.4 + gap * 2.0) * dt))
 		# pull back when more enemies are close, so they stay in view
@@ -66,7 +69,7 @@ func step(dt: float) -> void:
 		h_want = REF.height + minf(crowd, .85) * .25; pi_want = REF.pitch
 		lat_want = clampf(dist * sin(deg_to_rad(absf(a))) * .62 + .25, .5, 1.5) * _side
 	elif guide.is_valid():
-		var g: float = guide.call(ground)
+		var g: float = guide.call(ground); g = _open(ground, g, g, 3.0)
 		yaw = lerp_angle(yaw, g, 1.0 - exp(-1.9 * dt))
 	var k := 1.0 - exp(-4.0 * dt)
 	_depth = lerpf(_depth, d_want, k); _height = lerpf(_height, h_want, k); _pitch = lerpf(_pitch, pi_want, k); _lat = lerpf(_lat, lat_want, k)
@@ -78,11 +81,43 @@ func _versus(p: Fighter, t: Fighter, dt: float) -> void:
 	if dist > .3:
 		var fy := atan2(line.x, line.z); var a := fy + PI / 2; var b := fy - PI / 2
 		var want := a if absf(angle_difference(yaw, a)) <= absf(angle_difference(yaw, b)) else b
+		want = _open(_focus, want, want, _depth + .4, true)
 		yaw = lerp_angle(yaw, want, 1.0 - exp(-4.5 * dt))
 	_focus = _focus.lerp((p.global_position + t.global_position) / 2, 1.0 - exp(-10.0 * dt))
 	var k := 1.0 - exp(-5.0 * dt); var up := maxf(p.air_y, t.air_y)
 	_depth = lerpf(_depth, clampf(3.1 + dist * .55, 3.7, 7.0), k); _height = lerpf(_height, 1.42 + up * .25, k); _pitch = lerpf(_pitch, 4.0, k); _lat = lerpf(_lat, 0.0, k)
 	_place(dt)
+
+## Turns the wanted view away from walls: of all directions near it, take the one with room behind the camera.
+func _open(from: Vector3, want: float, line: float, need: float, side_view := false) -> float:
+	if not is_inside_tree(): return want
+	var sp := get_world_3d().direct_space_state; var eye := from + Vector3(0, 1.3, 0); var best := 1e9; var out := want
+	var list: Array = range(-85, 86, 10)
+	if side_view: list = [0, -12, 12, -24, 24, -36, 36, -48, 48, 180, 168, 192, 156, 204]
+	else: list.append(0)
+	for d: int in list:
+		var y := line + deg_to_rad(d)
+		var q := PhysicsRayQueryParameters3D.create(eye, eye - Vector3(sin(y), 0, cos(y)) * need, WALL); var h := sp.intersect_ray(q)
+		var free := need if h.is_empty() else eye.distance_to(h.position)
+		var c := absf(angle_difference(y, want)) * .5 + absf(angle_difference(y, yaw)) * .25 + maxf(0.0, need - free) * 1.1
+		if c < best: best = c; out = y
+	if best >= 1e9 or _clear(eye, want, need, sp): return want
+	return out
+func _clear(eye: Vector3, y: float, need: float, sp: PhysicsDirectSpaceState3D) -> bool:
+	return sp.intersect_ray(PhysicsRayQueryParameters3D.create(eye, eye - Vector3(sin(y), 0, cos(y)) * need, WALL)).is_empty()
+
+## The last word on where the camera is: a ball rolled from the fighter to the camera stops at the first wall.
+var _ball: PhysicsShapeQueryParameters3D
+func _solid(from: Vector3, to: Vector3, dt: float) -> Vector3:
+	if not is_inside_tree(): return to
+	if _ball == null: _ball = PhysicsShapeQueryParameters3D.new(); var s := SphereShape3D.new(); s.radius = .3; _ball.shape = s; _ball.collision_mask = WALL
+	var top: float = (roof.call(from) if roof.is_valid() else 99.0) - .3
+	to.y = minf(to.y, top); _ball.transform = Transform3D(Basis(), from); _ball.motion = to - from
+	var k: float = get_world_3d().direct_space_state.cast_motion(_ball)[0]
+	_fit = k if k < _fit else minf(k, _fit + dt * 1.2)        # in at once, out gently
+	var p := from.lerp(to, _fit); var d := Vector2(p.x - from.x, p.z - from.z).length()
+	p.y = minf(lerpf(p.y, maxf(p.y, 3.0), clampf((2.3 - d) / 1.4, 0, 1)), top)      # short of room: look over the shoulder from higher up
+	return p
 
 func _place(dt: float) -> void:
 	var f := Vector3(sin(yaw), 0, cos(yaw)); var r := Vector3(-cos(yaw), 0, sin(yaw))
@@ -106,5 +141,9 @@ func _place(dt: float) -> void:
 			base = Vector3(piv.x + sin(ra) * rr, lerpf(base.y, float(c.height), e), piv.z + cos(ra) * rr); aim = aim.lerp(mid, e)
 	_shake = maxf(0.0, _shake - dt * .35)
 	var s := Vector3(sin(_t * 61.0), sin(_t * 73.0 + 1.0), 0) * _shake + Vector3(sin(_t * 1.9) * .022 + sin(_t * 11.0) * .003, sin(_t * 23.0) * .0035 + sin(_t * 3.1) * .008, 0) * sway
+	var who := battle.player if battle else null
+	if who and is_instance_valid(who):
+		var from := who.global_position if not versus else _focus
+		base = _solid(Vector3(from.x, 1.35, from.z), base, dt)
 	global_position = base + r * s.x + Vector3.UP * s.y
 	if global_position.distance_to(aim) > .1: look_at(aim + r * s.x + Vector3.UP * s.y)

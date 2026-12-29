@@ -12,7 +12,7 @@ func start(arena: String, me: String, other: String, touch: TouchPad = null) -> 
 	def = Lib.stages[arena]; _ids = [me, other]
 	world = StageBuilder.new(); add_child(world); world.build(def)
 	battle = Battle.new(); add_child(battle); battle.versus = true; battle.max_attackers = 2
-	cam = ForceCamera.new(); add_child(cam); cam.battle = battle; battle.cam = cam; cam.versus = true
+	cam = ForceCamera.new(); add_child(cam); cam.battle = battle; battle.cam = cam; cam.versus = true; cam.roof = world.roof
 	battle.knocked_out.connect(func(f: Fighter, _b: Fighter) -> void: _round_over(1 if f == player else 0, "K.O."))
 	input.battle = battle; input.touch = touch
 	if hud: hud.bind(battle); hud.mode = "versus"; hud.versus = self
