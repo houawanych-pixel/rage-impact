@@ -1,0 +1,716 @@
+{
+ "id": "palace",
+ "name": "Jade Palace",
+ "number": 6,
+ "boss": "unbound",
+ "boss_title": "on the jade throne",
+ "backdrop": "peaks",
+ "air": "petals",
+ "intro": "Climb the grand stair. He is waiting on the throne.",
+ "start": [
+  0,
+  4.4,
+  0
+ ],
+ "theme": {
+  "sky": "#2a3458",
+  "horizon": "#e8a070",
+  "ambient": "#b4aab8",
+  "ambient_power": 0.58,
+  "fog": "#8a6a70",
+  "fog_density": 0.004,
+  "sun": "#ffdcb8",
+  "sun_power": 0.9,
+  "sun_angle": [
+   -38,
+   150
+  ]
+ },
+ "rooms": [
+  {
+   "id": "steps",
+   "rect": [
+    -7,
+    0,
+    14,
+    22
+   ],
+   "wall": "temple",
+   "floor": "flagstone",
+   "ceiling": "wood",
+   "light": "#ffb870",
+   "props": "palace_steps",
+   "h": 5.0,
+   "stairs": "concrete",
+   "nose": "concrete",
+   "sky": true,
+   "rise": [
+    [
+     0,
+     0
+    ],
+    [
+     7.4,
+     0
+    ],
+    [
+     12.4,
+     2.4,
+     "s"
+    ],
+    [
+     22,
+     2.4
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "gallery",
+   "rect": [
+    -8,
+    23,
+    16,
+    18
+   ],
+   "wall": "hall",
+   "floor": "wood",
+   "ceiling": "wood",
+   "light": "#ffc890",
+   "props": "gallery",
+   "h": 5.0,
+   "y": 2.4
+  },
+  {
+   "id": "garden",
+   "rect": [
+    -10,
+    42,
+    20,
+    18
+   ],
+   "wall": "temple",
+   "floor": "grass",
+   "ceiling": "wood",
+   "light": "#ffb870",
+   "props": "garden2",
+   "h": 5.0,
+   "sky": true,
+   "rise": [
+    [
+     42,
+     1.4
+    ],
+    [
+     49,
+     1.4
+    ],
+    [
+     55,
+     2.6
+    ],
+    [
+     60,
+     2.6
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "stair",
+   "rect": [
+    -4.5,
+    61,
+    9,
+    21
+   ],
+   "wall": "hall",
+   "floor": "wood",
+   "ceiling": "wood",
+   "light": "#ffc080",
+   "props": "stairhall",
+   "h": 4.8,
+   "nose": "col:#b8902a",
+   "rise": [
+    [
+     61,
+     2.6
+    ],
+    [
+     64.2,
+     2.6
+    ],
+    [
+     69.8,
+     5.0,
+     "s"
+    ],
+    [
+     73.2,
+     5.0
+    ],
+    [
+     78.8,
+     7.4,
+     "s"
+    ],
+    [
+     82,
+     7.4
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "treasury",
+   "rect": [
+    -9,
+    83,
+    18,
+    14
+   ],
+   "wall": "hall",
+   "floor": "terrazzo",
+   "ceiling": "wood",
+   "light": "#ffe0b0",
+   "props": "treasury",
+   "h": 5.0,
+   "y": 7.4
+  },
+  {
+   "id": "throne",
+   "rect": [
+    -11,
+    98,
+    22,
+    24
+   ],
+   "wall": "rail",
+   "floor": "flagstone",
+   "ceiling": "wood",
+   "light": "#ffb060",
+   "props": "throne",
+   "h": 6.0,
+   "stairs": "concrete",
+   "nose": "col:#b8902a",
+   "sky": true,
+   "rise": [
+    [
+     98,
+     6.2
+    ],
+    [
+     104.6,
+     6.2
+    ],
+    [
+     107.2,
+     7.4,
+     "s"
+    ],
+    [
+     122,
+     7.4
+    ]
+   ],
+   "rise_axis": "z"
+  }
+ ],
+ "doors": [
+  {
+   "at": [
+    0,
+    22.5
+   ],
+   "yaw": 0,
+   "w": 4.0,
+   "gate": "steps",
+   "h": 5.0,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "wood"
+   ]
+  },
+  {
+   "at": [
+    0,
+    41.5
+   ],
+   "yaw": 0,
+   "w": 4.4,
+   "gate": "gallery",
+   "h": 5.0,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "wood"
+   ],
+   "window": true
+  },
+  {
+   "at": [
+    0,
+    60.5
+   ],
+   "yaw": 0,
+   "w": 3.8,
+   "gate": "garden",
+   "h": 4.8,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "wood"
+   ]
+  },
+  {
+   "at": [
+    0,
+    82.5
+   ],
+   "yaw": 0,
+   "w": 3.6,
+   "gate": "stair",
+   "h": 5.0,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "wood"
+   ]
+  },
+  {
+   "at": [
+    0,
+    97.5
+   ],
+   "yaw": 0,
+   "w": 4.6,
+   "gate": "treasury",
+   "h": 5.0,
+   "mats": [
+    "col:#7a2318",
+    "wood",
+    "wood"
+   ],
+   "window": true
+  }
+ ],
+ "path": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   122
+  ]
+ ],
+ "encounters": [
+  {
+   "room": "steps",
+   "trigger": 5,
+   "waves": [
+    [
+     "jadeguard",
+     "jadeguard"
+    ],
+    [
+     "jadeguard",
+     "dancer"
+    ]
+   ]
+  },
+  {
+   "room": "steps",
+   "trigger": 14.5,
+   "waves": [
+    [
+     "dancer",
+     "jadeguard"
+    ],
+    [
+     "monk",
+     "jadeguard"
+    ]
+   ]
+  },
+  {
+   "room": "gallery",
+   "trigger": 26,
+   "waves": [
+    [
+     "dancer",
+     "dancer"
+    ],
+    [
+     "monk",
+     "jadeguard",
+     "jadeguard"
+    ]
+   ]
+  },
+  {
+   "room": "garden",
+   "trigger": 45,
+   "waves": [
+    [
+     "monk",
+     "dancer"
+    ],
+    [
+     "golem",
+     "jadeguard"
+    ],
+    [
+     "dancer",
+     "monk"
+    ]
+   ]
+  },
+  {
+   "room": "stair",
+   "trigger": 66,
+   "waves": [
+    [
+     "jadeguard",
+     "jadeguard"
+    ],
+    [
+     "monk",
+     "dancer"
+    ]
+   ]
+  },
+  {
+   "room": "stair",
+   "trigger": 75.5,
+   "waves": [
+    [
+     "monk",
+     "monk"
+    ]
+   ]
+  },
+  {
+   "room": "treasury",
+   "trigger": 85.5,
+   "waves": [
+    [
+     "dancer",
+     "monk"
+    ],
+    [
+     "golem",
+     "dancer"
+    ]
+   ]
+  },
+  {
+   "room": "throne",
+   "trigger": 102,
+   "waves": [
+    [
+     "unbound"
+    ]
+   ],
+   "boss": true
+  }
+ ],
+ "items": [
+  {
+   "item": "rice",
+   "at": [
+    5.2,
+    4
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    -5.4,
+    20.4
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    6.6,
+    24.6
+   ]
+  },
+  {
+   "item": "drink",
+   "at": [
+    -6.8,
+    39.4
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    -8.2,
+    46
+   ]
+  },
+  {
+   "item": "medal",
+   "at": [
+    8.6,
+    58.2
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    3.4,
+    71.6
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    -3.4,
+    81
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    7.4,
+    86
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    -7.8,
+    90
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    9,
+    101
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    -9.4,
+    112
+   ]
+  }
+ ],
+ "breaks": [
+  [
+   "statue",
+   -3.0,
+   14.6
+  ],
+  [
+   "statue",
+   3.0,
+   14.6
+  ],
+  [
+   "vase",
+   -5.6,
+   12.9
+  ],
+  [
+   "vase",
+   5.6,
+   12.9
+  ],
+  [
+   "barrel",
+   5.6,
+   7.4
+  ],
+  [
+   "case",
+   -4.6,
+   28.4,
+   90
+  ],
+  [
+   "case",
+   4.6,
+   28.4,
+   90
+  ],
+  [
+   "case",
+   -4.6,
+   35.0,
+   90
+  ],
+  [
+   "case",
+   4.6,
+   35.0,
+   90
+  ],
+  [
+   "vase",
+   -2.6,
+   31.8
+  ],
+  [
+   "vase",
+   2.6,
+   31.8
+  ],
+  [
+   "vase",
+   -6.9,
+   24.4
+  ],
+  [
+   "statue",
+   3.4,
+   39.2
+  ],
+  [
+   "statue",
+   -3.4,
+   39.2
+  ],
+  [
+   "statue",
+   -4.4,
+   50.0
+  ],
+  [
+   "statue",
+   4.6,
+   48.2
+  ],
+  [
+   "vase",
+   7.6,
+   55.4
+  ],
+  [
+   "barrel",
+   -8.0,
+   56.0
+  ],
+  [
+   "barrel",
+   -8.6,
+   55.2
+  ],
+  [
+   "vase",
+   -3.6,
+   63.0
+  ],
+  [
+   "vase",
+   3.6,
+   63.0
+  ],
+  [
+   "statue",
+   -3.5,
+   72.4
+  ],
+  [
+   "vase",
+   3.6,
+   74.0
+  ],
+  [
+   "case",
+   -3.6,
+   88.6,
+   0
+  ],
+  [
+   "case",
+   3.6,
+   88.6,
+   0
+  ],
+  [
+   "case",
+   0,
+   92.4,
+   90
+  ],
+  [
+   "vase",
+   -6.8,
+   91.8
+  ],
+  [
+   "vase",
+   6.8,
+   91.8
+  ],
+  [
+   "glass",
+   -5.8,
+   85.6,
+   0
+  ],
+  [
+   "statue",
+   -4.2,
+   108.6
+  ],
+  [
+   "statue",
+   4.2,
+   108.6
+  ],
+  [
+   "vase",
+   -8.8,
+   104.0
+  ],
+  [
+   "vase",
+   8.8,
+   104.0
+  ]
+ ],
+ "zones": {
+  "steps": [
+   "steps",
+   "gallery"
+  ],
+  "gallery": [
+   "steps",
+   "gallery",
+   "garden"
+  ],
+  "garden": [
+   "gallery",
+   "garden",
+   "stair"
+  ],
+  "stair": [
+   "garden",
+   "stair",
+   "treasury"
+  ],
+  "treasury": [
+   "stair",
+   "treasury",
+   "throne"
+  ],
+  "throne": [
+   "treasury",
+   "throne"
+  ]
+ },
+ "rain_rooms": [
+  "steps",
+  "garden",
+  "throne"
+ ],
+ "crates": []
+}

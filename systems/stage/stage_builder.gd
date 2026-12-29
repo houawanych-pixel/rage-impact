@@ -28,7 +28,7 @@ func build(d: Dictionary) -> void:
 	for o: Dictionary in d.doors:
 		var c := Vector2(o.at[0], o.at[1]); var w: float = o.w
 		polys.append(_rect(c.x - w / 2, c.y - .7, w, 1.4) if int(o.yaw) == 0 else _rect(c.x - .7, c.y - w / 2, 1.4, w))
-	outline = polys.pop_front()
+	outline = polys.pop_front(); MeshKit.flat()
 	var guard := 0
 	while polys.size() and guard < 400:
 		guard += 1
@@ -36,12 +36,72 @@ func build(d: Dictionary) -> void:
 		var solid := m.filter(func(q: PackedVector2Array) -> bool: return not Geometry2D.is_polygon_clockwise(q))
 		if solid.size() == 1: outline = solid[0]
 		else: polys.append(p)
-	_walls_from(outline)
-	for r: Dictionary in d.rooms: _room(r)
+	_walls_from(_mark(outline))
+	for r: Dictionary in d.rooms: MeshKit.stand(r); _room(r)
+	MeshKit.flat()
+	for r: Dictionary in d.rooms: _stairs(r)
 	for o: Dictionary in d.doors: _door(o)
 	if d.has("air") or d.get("rain", false): _make_rain(d.get("air", "rain"))
 	if d.has("backdrop"): _back = Places.backdrop(d.backdrop); add_child(_back)
-	for c: Array in d.get("crates", []): add_crate(Vector3(c[0], 0, c[1]))
+	for c: Array in d.get("crates", []): add_break("crate", Vector3(c[0], 0, c[1]), randf_range(-.4, .4))
+	for c: Array in d.get("breaks", []): add_break(c[0], Vector3(c[1], 0, c[2]), deg_to_rad(c[3]) if c.size() > 3 else 0.0)
+
+## Height of the floor. Fights are worked out on a flat plan; this only lifts what is drawn (fighters, camera, sparks).
+func ground(p: Vector3) -> float:
+	var q := Vector2(p.x, p.z)
+	for r: Dictionary in data.rooms:
+		if q.x >= r.rect[0] and q.y >= r.rect[1] and q.x <= r.rect[0] + r.rect[2] and q.y <= r.rect[1] + r.rect[3]: return floor_of(r, p)
+	for o: Dictionary in data.doors:      # a doorway belongs to the room before it, so a window with a drop behind it falls at the far edge
+		if q.distance_to(Vector2(o.at[0], o.at[1])) < float(o.w) and rooms.has(o.gate): return floor_of(rooms[o.gate], p)
+	return floor_of(_near(q), p)
+static func floor_of(r: Dictionary, p: Vector3) -> float:
+	return MeshKit.height(r.rise, p.x if r.get("rise_axis", "z") == "x" else p.z) if r.has("rise") else float(r.get("y", 0.0))
+
+## Extra corners where a ramp starts or ends, so every stretch of wall is either level or one straight slope.
+func _mark(o: PackedVector2Array) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in o.size():
+		var a := o[i]; var b := o[(i + 1) % o.size()]; var cut: Array = []; out.append(a)
+		for r: Dictionary in data.rooms:
+			if not r.has("rise"): continue
+			var ax := 0 if r.get("rise_axis", "z") == "x" else 1; var m := a.lerp(b, .5)
+			if absf(b[ax] - a[ax]) < .5 or _near(m).id != r.id: continue
+			for q: Array in r.rise:
+				var t := (float(q[0]) - a[ax]) / (b[ax] - a[ax])
+				if t * a.distance_to(b) > .4 and (1.0 - t) * a.distance_to(b) > .4: cut.append(t)
+		cut.sort()
+		for t: float in cut: out.append(a.lerp(b, t))
+	return out
+
+## Where to cut a floor along one side: every 8 m and at each change of slope.
+static func _cuts_of(a: float, l: float, r: Dictionary, axis: String) -> Array:
+	var c: Array = []; var n := ceili(l / 8.0)
+	for i in n + 1: c.append(a + l * i / n)
+	if r.has("rise") and r.get("rise_axis", "z") == axis:
+		for q: Array in r.rise: if float(q[0]) > a + .05 and float(q[0]) < a + l - .05: c.append(float(q[0]))
+	c.sort(); return c
+static func _on_stairs(r: Dictionary, a: float, b: float) -> bool:
+	if r.has("rise"):
+		for i in range(1, r.rise.size()): if r.rise[i].size() > 2 and a >= float(r.rise[i - 1][0]) - .01 and b <= float(r.rise[i][0]) + .01: return true
+	return false
+
+## Real steps wherever a slope is marked as stairs.
+func _stairs(r: Dictionary) -> void:
+	if not r.has("rise"): return
+	var X := Transform3D(Basis(Vector3.UP, PI / 2), Vector3.ZERO) if r.get("rise_axis", "z") == "x" else Transform3D.IDENTITY; var ax: bool = r.get("rise_axis", "z") == "x"
+	var x0: float = -(r.rect[1] + r.rect[3]) if ax else float(r.rect[0]); var x1: float = -float(r.rect[1]) if ax else float(r.rect[0]) + r.rect[2]; var m: String = r.get("stairs", r.get("floor", "floor"))
+	for i in range(1, r.rise.size()):
+		if r.rise[i].size() < 3: continue
+		var a: Array = r.rise[i - 1]; var b: Array = r.rise[i]; var dh := float(b[1]) - float(a[1]); var n := maxi(1, roundi(absf(dh) / .17)); var g := (float(b[0]) - float(a[0])) / n; var k := MeshKit.new(); var last: float = a[1]
+		for j in n + 1:
+			var z := float(a[0]) + g * j; var y: float = float(a[1]) + dh * (j + .5) / n if j < n else float(b[1]); var lo := minf(y, last); var hi := maxf(y, last)
+			var L := x0 if y < last else x1; var R := x1 if y < last else x0      # the riser faces whoever is below
+			k.quad(m, X * Vector3(L, lo, z), X * Vector3(R, lo, z), X * Vector3(R, hi, z), X * Vector3(L, hi, z), Vector2(L, lo) * .5, Vector2(R, lo) * .5, Vector2(R, hi) * .5, Vector2(L, hi) * .5)
+			if j < n:
+				k.quad(m, X * Vector3(x0, y, z + g), X * Vector3(x1, y, z + g), X * Vector3(x1, y, z), X * Vector3(x0, y, z), Vector2(x0, z + g) * .5, Vector2(x1, z + g) * .5, Vector2(x1, z) * .5, Vector2(x0, z) * .5)
+				var e := z + .02 if dh > 0 else z + g - .07; k.quad(r.get("nose", "steel"), X * Vector3(x0, y + .006, e + .05), X * Vector3(x1, y + .006, e + .05), X * Vector3(x1, y + .006, e), X * Vector3(x0, y + .006, e), Vector2(0, .05), Vector2(6, .05), Vector2(6, 0), Vector2.ZERO)
+			last = y
+		zones[r.id].add_child(k.build(false))
 
 func _rect(x: float, z: float, w: float, h: float) -> PackedVector2Array:
 	return PackedVector2Array([Vector2(x, z), Vector2(x + w, z), Vector2(x + w, z + h), Vector2(x, z + h)])
@@ -50,6 +110,28 @@ func room_at(p: Vector3) -> Dictionary:
 	for r: Dictionary in data.rooms:
 		if Rect2(r.rect[0], r.rect[1], r.rect[2], r.rect[3]).has_point(Vector2(p.x, p.z)): return r
 	return {}
+
+## The way on foot between two places: straight there in the same room, otherwise the middle of the next doorway.
+func route(from: Vector3, to: Vector3) -> Vector3:
+	var a: String = room_at(from).get("id", ""); var b: String = room_at(to).get("id", "")
+	if a == "" or a == b: return to
+	var ids: Array = data.rooms.map(func(r: Dictionary) -> String: return r.id); var i := ids.find(a); var j := ids.find(b) if b != "" else -1
+	var best := to; var bd := 1e9
+	for o: Dictionary in data.doors:
+		var g := ids.find(o.gate); var p := Vector3(o.at[0], 0, o.at[1])
+		if (j >= 0 and g == (i if j > i else i - 1)) or (j < 0 and g in [i, i - 1]):
+			var d := p.distance_to(to); var on := p - from; on.y = 0
+			if d < bd: bd = d; best = p + (on.normalized() * .9 if on.length() < 1.2 else Vector3.ZERO)
+	return best
+
+func inside(p: Vector3) -> bool: return Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), outline)
+## Nobody ends up outside the walls, whatever threw them.
+func hold(p: Vector3) -> Vector3:
+	if not room_at(p).is_empty(): return p
+	for o: Dictionary in data.doors:
+		var d := Vector2(p.x - o.at[0], p.z - o.at[1]); if int(o.yaw) != 0: d = Vector2(d.y, d.x)
+		if absf(d.x) < float(o.w) / 2 + .1 and absf(d.y) < 1.0: return p
+	var r: Array = _near(Vector2(p.x, p.z)).rect; return Vector3(clampf(p.x, r[0] + .5, r[0] + r[2] - .5), p.y, clampf(p.z, r[1] + .5, r[1] + r[3] - .5))
 
 ## Highest the camera may go here.
 func roof(p: Vector3) -> float:
@@ -96,7 +178,7 @@ func _walls_from(o: PackedVector2Array) -> void:
 		var k := MeshKit.new()
 		var room := _near(a.lerp(b, .5) + nn * .3); var style: String = room.get("wall", ""); var side_key := ("x+" if nn.x < -.5 else "x-") if absf(nn.x) > .5 else ("z+" if nn.y < -.5 else "z-")
 		style = room.get("sides", {}).get(side_key, style)
-		var sky: bool = _sky(a.lerp(b, .5) + nn * .5)
+		var sky: bool = _sky(a.lerp(b, .5) + nn * .5); MeshKit.stand(room)
 		var top := 4.2 if sky else _h(room)
 		# wall section: [distance into the room, height, material of the band above]
 		var sec := [[.10, 0.0, "steel"], [.10, .32, "steel"], [.0, .42, "wall"], [.0, 2.78, "steel"], [.14, 2.9, "steel"], [.14, 3.1, "steel"], [.02, 3.22, "upper"], [.02, top - .45, "steel"], [.24, top - .3, "steel"], [.24, top, "steel"]]
@@ -139,6 +221,7 @@ func _walls_from(o: PackedVector2Array) -> void:
 		var mi := k.build(false); zones[room.id].add_child(mi); _walls.append([mi, Vector3(a.x, 0, a.y), n3, a, b])
 		var cs := CollisionShape3D.new(); var bx := BoxShape3D.new(); bx.size = Vector3(L + .2, 6, 1.0); cs.shape = bx
 		cs.transform = Transform3D(Basis(dir, Vector3.UP, dir.cross(Vector3.UP)), (a3 + a3 + dir * L) / 2 - n3 * .38 + Vector3(0, 3, 0)); bodies.add_child(cs)
+	MeshKit.flat()
 
 func _h(r: Dictionary) -> float: return r.get("h", H)
 
@@ -288,14 +371,16 @@ func _thing(k: MeshKit, c: Vector3, r: float) -> void:
 func _room(r: Dictionary) -> void:
 	var x: float = r.rect[0]; var z: float = r.rect[1]; var w: float = r.rect[2]; var d: float = r.rect[3]
 	var nx := ceili(w / 8.0); var nz := ceili(d / 8.0); var zn: Node3D = zones[r.id]; var top := _h(r); var fm: String = r.get("floor", "floor"); var cm: String = r.get("ceiling", "upper")
+	var cx := _cuts_of(x, w, r, "x"); var cz := _cuts_of(z, d, r, "z"); nx = cx.size() - 1; nz = cz.size() - 1; var ax: bool = r.get("rise_axis", "z") == "x"
 	for i in nx:
 		for j in nz:
-			var k := MeshKit.new(); var x0 := x + w * i / nx; var x1 := x + w * (i + 1) / nx; var z0 := z + d * j / nz; var z1 := z + d * (j + 1) / nz
-			k.quad(fm, Vector3(x0, 0, z1), Vector3(x1, 0, z1), Vector3(x1, 0, z0), Vector3(x0, 0, z0), Vector2(x0, z1) * .25, Vector2(x1, z1) * .25, Vector2(x1, z0) * .25, Vector2(x0, z0) * .25)
+			var k := MeshKit.new(); var x0: float = cx[i]; var x1: float = cx[i + 1]; var z0: float = cz[j]; var z1: float = cz[j + 1]
+			if not _on_stairs(r, x0 if ax else z0, x1 if ax else z1):
+				k.quad(fm, Vector3(x0, 0, z1), Vector3(x1, 0, z1), Vector3(x1, 0, z0), Vector3(x0, 0, z0), Vector2(x0, z1) * .25, Vector2(x1, z1) * .25, Vector2(x1, z0) * .25, Vector2(x0, z0) * .25)
 			if not r.get("sky", false):
 				k.quad(cm, Vector3(x0, top, z0), Vector3(x1, top, z0), Vector3(x1, top, z1), Vector3(x0, top, z1), Vector2(x0, z0) * .3, Vector2(x1, z0) * .3, Vector2(x1, z1) * .3, Vector2(x0, z1) * .3)
 			zn.add_child(k.build(false))
-	if r.get("wall", "") != "car" and r.get("skirt", true):      # the floor carries on under the walls, for when the camera looks in from outside
+	if r.get("wall", "") != "car" and r.get("skirt", not (r.has("rise") or r.has("y"))):      # the floor carries on under the walls, for when the camera looks in from outside
 		var g: float = r.get("skirt_size", 5.0); var k := MeshKit.new(); var X0 := x - g; var X1 := x + w + (g if r.get("sides", {}).get("x+", "") != "none" else 0.0); var Z0 := z - g; var Z1 := z + d + g
 		k.quad(fm, Vector3(X0, -.02, Z1), Vector3(X1, -.02, Z1), Vector3(X1, -.02, Z0), Vector3(X0, -.02, Z0), Vector2(X0, Z1) * .25, Vector2(X1, Z1) * .25, Vector2(X1, Z0) * .25, Vector2(X0, Z0) * .25); zn.add_child(k.build(false))
 	var c := Color(r.light)
@@ -357,7 +442,7 @@ func _fit(r: Dictionary, c: Color) -> void:
 	if k.parts.size(): zn.add_child(k.build(false))
 
 func _lamp(p: Vector3, c: Color, e: float, rad: float) -> void:
-	var l := OmniLight3D.new(); l.position = p; l.light_color = c; l.light_energy = e; l.omni_range = rad; l.omni_attenuation = 1.1; _zone_of(p).add_child(l)
+	var l := OmniLight3D.new(); l.position = MeshKit.up(p); l.light_color = c; l.light_energy = e; l.omni_range = rad; l.omni_attenuation = 1.1; _zone_of(p).add_child(l)
 
 func _solid(p: Vector3, s: Vector3, yaw := 0.0) -> void:
 	var b := StaticBody3D.new(); b.collision_layer = 3; var c := CollisionShape3D.new(); var x := BoxShape3D.new(); x.size = s; c.shape = x; b.add_child(c); b.position = p + Vector3(0, s.y / 2, 0); b.rotation.y = yaw; add_child(b)
@@ -412,7 +497,7 @@ func _put(k: MeshKit, c: Vector3, size: Vector3, rad: float, yaw := 0.0) -> Mesh
 
 func _rail_props(r: Dictionary, k: MeshKit) -> void:
 	var x: float = r.rect[0]; var z: float = r.rect[1]; var w: float = r.rect[2]; var d: float = r.rect[3]; var top := _h(r); var at := RailKit.at; var E := PI / 2
-	Places.props(self, r, MeshKit.new())
+	Places.props(self, r, MeshKit.new()); Heights.props(self, r)
 	match r.props:
 		"street":
 			RailKit.shop(k, at.call(Vector3(x + .16, 0, z + 11.4), E), 5.2, 5, "#e8a25a"); RailKit.shop(k, at.call(Vector3(x + w - .16, 0, z + 5.2), -E), 5.2, 6, "#4fb8d8"); RailKit.shop(k, at.call(Vector3(x + w - .16, 0, z + 12.6), -E), 4.6, 7, "#c9963a")
@@ -548,12 +633,14 @@ func console(k: MeshKit, X: Transform3D, L: float) -> void:
 
 # ------------------------------------------------------------------ doors
 func _door(o: Dictionary) -> void:
-	var g := Gate.new(); g.position = Vector3(o.at[0], 0, o.at[1]); g.rotation.y = deg_to_rad(o.yaw); add_child(g); g.setup(o.w, float(o.get("h", H)) / float(o.get("scale", 1.0)), o.get("mats", ["hazard", "steel", "upper"])); g.scale.y = o.get("scale", 1.0); gates[o.gate] = g
+	var here := Vector3(o.at[0], 0, o.at[1]); var up := ground(here); var g: Gate = Pane.new() if o.get("window", false) else Gate.new(); g.position = here + Vector3(0, up, 0); g.rotation.y = deg_to_rad(o.yaw); add_child(g); g.setup(o.w, float(o.get("h", H)) / float(o.get("scale", 1.0)), o.get("mats", ["hazard", "steel", "upper"])); g.scale.y = o.get("scale", 1.0); gates[o.gate] = g; g.body.position.y = -up
+	if g is Pane:
+		var f := Vector3(sin(g.rotation.y), 0, cos(g.rotation.y)); var next := here + f * .8 if _near(Vector2(here.x, here.z) - Vector2(f.x, f.z)).id == o.gate else here - f * .8
+		g.glaze(o.w, up - floor_of(_near(Vector2(next.x, next.z)), next), 1.0 if (next - here).dot(f) > 0 else -1.0)
 	if o.get("roof", false): var rk := MeshKit.new(); Places.gate_roof(rk, RailKit.at(g.position, g.rotation.y), o.w); _zone_of(g.position - Vector3(sin(g.rotation.y), 0, cos(g.rotation.y)) * 1.5).add_child(rk.build(false))
 	_things.append([g, Vector2(o.at[0], o.at[1]), float(o.w) * .5])
 
-func add_crate(p: Vector3) -> void:
-	var c := Crate.new(); c.position = p; add_child(c)
+func add_break(kind: String, p: Vector3, yaw := 0.0) -> void: add_child(Breakable.make(kind, p, yaw, ground(p)))
 
 class Gate extends Node3D:
 	var slab: Node3D; var body: StaticBody3D; var lamp: MeshInstance3D; var is_open := false
@@ -601,10 +688,30 @@ class Gate extends Node3D:
 		is_open = false; body.collision_layer = 1 | ForceCamera.WALL; _color("#ff4030"); Sfx.play("wall", global_position)
 		create_tween().tween_property(slab, "position:y", 0.0, .35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 
-class Crate extends StaticBody3D:
-	var broken := false
-	func _ready() -> void:
-		add_to_group("crates"); collision_layer = 1; rotation.y = randf_range(-.4, .4)
-		var k := MeshKit.new(); k.cbox("crate", Transform3D(Basis(), Vector3(0, .42, 0)), Vector3(.84, .84, .84), .05, 1.19); add_child(k.build(true))
-		var c := CollisionShape3D.new(); var b := BoxShape3D.new(); b.size = Vector3(.84, 1.4, .84); c.shape = b; c.position.y = .7; add_child(c)
-	func smash() -> void: broken = true; queue_free()
+## A doorway closed by a big window. A body thrown at it breaks it at any time; once the area is clear the player can go through it himself.
+class Pane extends Gate:
+	var broken := false; var wide := 3.6; var drop := 0.0
+	func glaze(w: float, d: float, toward: float) -> void:
+		wide = w; drop = d; add_to_group("breaks"); body.collision_layer = Breakable.LAYER | ForceCamera.WALL
+		for c in slab.get_children(): c.queue_free()
+		var k := MeshKit.new(); var n := 3; var pw := (w - .2) / n
+		for i in n:
+			var X := Transform3D(Basis(), Vector3(-w / 2 + .1 + pw * (i + .5), 0, 0)); k.panel("glass", X, pw, 2.9)
+			for q: float in [-.22, .1]: k.quad("glass", X * Vector3(q * pw, .5, .01), X * Vector3((q + .1) * pw, .5, .01), X * Vector3((q + .3) * pw, 2.4, .01), X * Vector3((q + .2) * pw, 2.4, .01), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+			if i: k.cbox("steel", X * Transform3D(Basis(), Vector3(-pw / 2, 1.45, 0)), Vector3(.07, 2.9, .1), .02)
+		k.cbox("steel", Transform3D(Basis(), Vector3(0, 1.05, 0)), Vector3(w - .2, .06, .09), .02); slab.add_child(k.build(false))
+		var e := MeshKit.new()      # what stays in the frame afterwards
+		for i in 16:
+			var x := -w / 2 + .12 + (w - .24) * i / 15.0; var h := .08 + .2 * absf(sin(i * 5.3)); var up := i % 2 == 0; var y := .0 if up else 2.88
+			e.quad("glass", Vector3(x - .13, y, 0), Vector3(x + .13, y, 0), Vector3(x + .03, y + (h if up else -h), 0), Vector3(x - .02, y + (h if up else -h), 0), Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN)
+		if d > .05: e.cbox("concrete", Transform3D(Basis(), Vector3(0, -d / 2, toward * .42)), Vector3(w + 1.1, d, .62), .03)
+		add_child(e.build(false))
+	func near(p: Vector3, r: float) -> bool:
+		var l := global_transform.affine_inverse() * p; return absf(l.x) < wide / 2 and absf(l.z) < .1 + r
+	func bits() -> Array: return ["glass"]
+	func noise() -> String: return "glass"
+	func middle() -> Vector3: return Vector3(global_position.x, 1.4, global_position.z)
+	func spread() -> Vector3: return (Basis(Vector3.UP, rotation.y) * Vector3(wide * .45, 1.3, .1)).abs()
+	func smash() -> void: broken = true; body.collision_layer = 0; slab.visible = false; remove_from_group("breaks"); _color("#4dffb0")
+	func open() -> void: is_open = true; _color("#4dffb0")
+	func close() -> void: pass

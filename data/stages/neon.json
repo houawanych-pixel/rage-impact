@@ -1,0 +1,670 @@
+{
+ "id": "neon",
+ "name": "Neon Heights",
+ "number": 4,
+ "boss": "fang",
+ "boss_title": "owner of the night",
+ "backdrop": "city",
+ "air": "rain",
+ "intro": "Up the hill, through the club, and out onto the roof. Mind the glass.",
+ "start": [
+  0,
+  3.4,
+  0
+ ],
+ "theme": {
+  "sky": "#070a1c",
+  "horizon": "#4a2560",
+  "ambient": "#a8a6cc",
+  "ambient_power": 0.56,
+  "fog": "#1c1636",
+  "fog_density": 0.006,
+  "sun": "#b8c4ff",
+  "sun_power": 0.5
+ },
+ "rooms": [
+  {
+   "id": "hill",
+   "rect": [
+    -6,
+    0,
+    12,
+    24
+   ],
+   "wall": "street",
+   "floor": "asphalt",
+   "ceiling": "concrete",
+   "light": "#ffb070",
+   "props": "hillstreet",
+   "h": 7.8,
+   "sky": true,
+   "rise": [
+    [
+     0,
+     0
+    ],
+    [
+     8,
+     0
+    ],
+    [
+     16,
+     2
+    ],
+    [
+     24,
+     2
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "lobby",
+   "rect": [
+    -8,
+    25,
+    16,
+    14
+   ],
+   "wall": "station",
+   "floor": "terrazzo",
+   "ceiling": "concrete",
+   "light": "#ffd9b8",
+   "props": "lobby",
+   "h": 5.0,
+   "y": 2
+  },
+  {
+   "id": "club",
+   "rect": [
+    -9,
+    40,
+    18,
+    20
+   ],
+   "wall": "depot",
+   "floor": "terrazzo",
+   "ceiling": "trainmetal",
+   "light": "#c79aff",
+   "props": "club",
+   "h": 6.0,
+   "nose": "glow:#ff3f9a",
+   "rise": [
+    [
+     40,
+     2
+    ],
+    [
+     46.6,
+     2
+    ],
+    [
+     48.8,
+     3.2,
+     "s"
+    ],
+    [
+     60,
+     3.2
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "kitchen",
+   "rect": [
+    -5,
+    61,
+    10,
+    14
+   ],
+   "wall": "station",
+   "floor": "tile",
+   "ceiling": "concrete",
+   "light": "#e8f4ff",
+   "props": "kitchen",
+   "h": 4.4,
+   "y": 2.2
+  },
+  {
+   "id": "ramp",
+   "rect": [
+    -4.5,
+    76,
+    9,
+    20
+   ],
+   "wall": "station",
+   "floor": "concrete",
+   "ceiling": "concrete",
+   "light": "#ffe0a8",
+   "props": "carramp",
+   "h": 4.4,
+   "rise": [
+    [
+     76,
+     2.2
+    ],
+    [
+     78.5,
+     2.2
+    ],
+    [
+     93.5,
+     6.0
+    ],
+    [
+     96,
+     6.0
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "roof",
+   "rect": [
+    -10,
+    97,
+    20,
+    21
+   ],
+   "wall": "fence",
+   "floor": "concrete",
+   "ceiling": "concrete",
+   "light": "#ffd2a0",
+   "props": "helipad",
+   "h": 7.0,
+   "sky": true,
+   "rise": [
+    [
+     97,
+     6.0
+    ],
+    [
+     101.5,
+     6.0
+    ],
+    [
+     103.9,
+     6.8
+    ],
+    [
+     118,
+     6.8
+    ]
+   ],
+   "rise_axis": "z"
+  }
+ ],
+ "doors": [
+  {
+   "at": [
+    0,
+    24.5
+   ],
+   "yaw": 0,
+   "w": 4.6,
+   "gate": "hill",
+   "h": 7.8,
+   "mats": [
+    "trainmetal",
+    "steel",
+    "brick"
+   ],
+   "window": true
+  },
+  {
+   "at": [
+    0,
+    39.5
+   ],
+   "yaw": 0,
+   "w": 3.8,
+   "gate": "lobby",
+   "h": 6.0,
+   "mats": [
+    "steel",
+    "steel",
+    "concrete"
+   ]
+  },
+  {
+   "at": [
+    0,
+    60.5
+   ],
+   "yaw": 0,
+   "w": 4.2,
+   "gate": "club",
+   "h": 6.0,
+   "mats": [
+    "steel",
+    "steel",
+    "concrete"
+   ],
+   "window": true
+  },
+  {
+   "at": [
+    0,
+    75.5
+   ],
+   "yaw": 0,
+   "w": 3.4,
+   "gate": "kitchen",
+   "h": 4.6,
+   "mats": [
+    "steel",
+    "steel",
+    "concrete"
+   ]
+  },
+  {
+   "at": [
+    0,
+    96.5
+   ],
+   "yaw": 0,
+   "w": 3.8,
+   "gate": "ramp",
+   "h": 4.6,
+   "mats": [
+    "steel",
+    "steel",
+    "concrete"
+   ]
+  }
+ ],
+ "path": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   118
+  ]
+ ],
+ "encounters": [
+  {
+   "room": "hill",
+   "trigger": 5.5,
+   "waves": [
+    [
+     "punk",
+     "punk"
+    ],
+    [
+     "punk",
+     "punk",
+     "punk"
+    ]
+   ]
+  },
+  {
+   "room": "hill",
+   "trigger": 14,
+   "waves": [
+    [
+     "punk",
+     "bouncer"
+    ],
+    [
+     "blade",
+     "punk"
+    ]
+   ]
+  },
+  {
+   "room": "lobby",
+   "trigger": 28,
+   "waves": [
+    [
+     "bouncer",
+     "punk",
+     "punk"
+    ],
+    [
+     "blade",
+     "blade"
+    ]
+   ]
+  },
+  {
+   "room": "club",
+   "trigger": 43,
+   "waves": [
+    [
+     "blade",
+     "punk"
+    ],
+    [
+     "bouncer",
+     "blade"
+    ],
+    [
+     "bruiser",
+     "punk"
+    ]
+   ]
+  },
+  {
+   "room": "kitchen",
+   "trigger": 63,
+   "waves": [
+    [
+     "blade",
+     "bouncer"
+    ],
+    [
+     "punk",
+     "punk",
+     "blade"
+    ]
+   ]
+  },
+  {
+   "room": "ramp",
+   "trigger": 80,
+   "waves": [
+    [
+     "bouncer",
+     "bouncer"
+    ],
+    [
+     "blade",
+     "bouncer"
+    ]
+   ]
+  },
+  {
+   "room": "roof",
+   "trigger": 101,
+   "waves": [
+    [
+     "fang"
+    ]
+   ],
+   "boss": true,
+   "seal": "ramp"
+  }
+ ],
+ "items": [
+  {
+   "item": "rice",
+   "at": [
+    4.6,
+    10
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    -4.6,
+    22
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    6.6,
+    36.6
+   ]
+  },
+  {
+   "item": "medal",
+   "at": [
+    -6.6,
+    26.6
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    7.6,
+    57.6
+   ]
+  },
+  {
+   "item": "drink",
+   "at": [
+    -7.4,
+    47.6
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    3.2,
+    72.8
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    3.4,
+    94.4
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    8.4,
+    99
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    -8.4,
+    116
+   ]
+  }
+ ],
+ "breaks": [
+  [
+   "sign",
+   -3.0,
+   6.2,
+   20
+  ],
+  [
+   "crate",
+   4.2,
+   12.4,
+   10
+  ],
+  [
+   "drum",
+   -4.4,
+   14.6
+  ],
+  [
+   "barrel",
+   4.3,
+   15.4
+  ],
+  [
+   "sign",
+   3.0,
+   21.6,
+   -15
+  ],
+  [
+   "glass",
+   -3.0,
+   30.6,
+   0
+  ],
+  [
+   "glass",
+   3.0,
+   33.4,
+   0
+  ],
+  [
+   "vase",
+   -6.8,
+   27.4
+  ],
+  [
+   "vase",
+   5.6,
+   37.6
+  ],
+  [
+   "vase",
+   -5.6,
+   37.6
+  ],
+  [
+   "table",
+   -3.6,
+   35.6,
+   12
+  ],
+  [
+   "table",
+   -5.2,
+   44.6,
+   90
+  ],
+  [
+   "table",
+   5.2,
+   43.4,
+   90
+  ],
+  [
+   "glass",
+   -3.6,
+   49.4,
+   0
+  ],
+  [
+   "glass",
+   3.6,
+   49.4,
+   0
+  ],
+  [
+   "table",
+   -6.4,
+   55.0,
+   20
+  ],
+  [
+   "table",
+   6.2,
+   53.4,
+   -15
+  ],
+  [
+   "table",
+   -1.7,
+   65.4,
+   90
+  ],
+  [
+   "table",
+   1.7,
+   70.4,
+   90
+  ],
+  [
+   "crate",
+   -3.6,
+   73.4,
+   12
+  ],
+  [
+   "barrel",
+   3.8,
+   63.2
+  ],
+  [
+   "drum",
+   -3.4,
+   79.2
+  ],
+  [
+   "drum",
+   -3.3,
+   80.1
+  ],
+  [
+   "crate",
+   3.3,
+   85.0,
+   15
+  ],
+  [
+   "drum",
+   3.4,
+   90.6
+  ],
+  [
+   "crate",
+   -3.2,
+   94.6,
+   8
+  ],
+  [
+   "crate",
+   -8.4,
+   99.0,
+   20
+  ],
+  [
+   "drum",
+   8.6,
+   104.6
+  ],
+  [
+   "drum",
+   8.0,
+   105.4
+  ],
+  [
+   "crate",
+   -8.2,
+   110.4,
+   10
+  ]
+ ],
+ "zones": {
+  "hill": [
+   "hill",
+   "lobby"
+  ],
+  "lobby": [
+   "hill",
+   "lobby",
+   "club"
+  ],
+  "club": [
+   "lobby",
+   "club",
+   "kitchen"
+  ],
+  "kitchen": [
+   "club",
+   "kitchen",
+   "ramp"
+  ],
+  "ramp": [
+   "kitchen",
+   "ramp",
+   "roof"
+  ],
+  "roof": [
+   "ramp",
+   "roof"
+  ]
+ },
+ "rain_rooms": [
+  "hill",
+  "roof"
+ ],
+ "crates": []
+}

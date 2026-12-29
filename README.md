@@ -5,7 +5,7 @@ A 3D martial arts Force-mode game in Godot 4.3. Part of Hova Matrix.
 - **New fighter:** put a rigged GLB in `assets/characters`, add `data/characters/<id>.json` and `data/moves/<id>.json`, then run `tests/portraits.tscn` for the roster picture. No code.
 - **New move:** use the Move Editor in the game. Built-in moves live in `data/moves`; yours are saved in the player folder (`user://moves`, `user://clips`).
 - **New throw:** Move Editor, New throw. Built-in throws live in `data/grapples/throws.json`.
-- **New stage:** copy `data/stages/blackgate.json`. Rooms and doors are rectangles; walls are built from the outline.
+- **New stage:** copy `data/stages/blackgate.json`. Rooms and doors are rectangles; walls are built from the outline. Stages 4 to 6 come from `tools/make_stages.py`: give a room a list of [place, height] points for ramps, add "s" for stairs, list things to break under `breaks`, and make a door a window with `window=True`.
 - **Tests:** `godot --headless --fixed-fps 60 res://tests/accept.tscn -- motion=<file.bvh>`
 - **Web page:** `tools/web/pack.sh`
 

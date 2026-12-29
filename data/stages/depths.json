@@ -1,0 +1,698 @@
+{
+ "id": "depths",
+ "name": "Iron Depths",
+ "number": 5,
+ "boss": "furnace",
+ "boss_title": "heart of the foundry",
+ "air": "embers",
+ "intro": "Down the chute, past the furnaces, to the bottom of the works.",
+ "start": [
+  0,
+  3.4,
+  0
+ ],
+ "theme": {
+  "sky": "#0a0605",
+  "horizon": "#3a1a10",
+  "ambient": "#c4a898",
+  "ambient_power": 0.52,
+  "fog": "#2a130c",
+  "fog_density": 0.012,
+  "sun": "#ffcfa0",
+  "sun_power": 0.4,
+  "sun_angle": [
+   -70,
+   30
+  ]
+ },
+ "rooms": [
+  {
+   "id": "dock",
+   "rect": [
+    -8,
+    0,
+    16,
+    18
+   ],
+   "wall": "depot",
+   "floor": "concrete",
+   "ceiling": "trainmetal",
+   "light": "#ffdca8",
+   "props": "dock",
+   "h": 6.0,
+   "rise": [
+    [
+     0,
+     0
+    ],
+    [
+     9.5,
+     0
+    ],
+    [
+     12.5,
+     -0.7
+    ],
+    [
+     18,
+     -0.7
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "chute",
+   "rect": [
+    -4.5,
+    19,
+    9,
+    18
+   ],
+   "wall": "foundry",
+   "floor": "plate",
+   "ceiling": "plate",
+   "light": "#ff9a50",
+   "props": "chute",
+   "h": 5.0,
+   "rise": [
+    [
+     19,
+     -0.7
+    ],
+    [
+     21,
+     -0.7
+    ],
+    [
+     35,
+     -4.4
+    ],
+    [
+     37,
+     -4.4
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "smelter",
+   "rect": [
+    -10,
+    38,
+    20,
+    18
+   ],
+   "wall": "foundry",
+   "floor": "floor",
+   "ceiling": "plate",
+   "light": "#ffb070",
+   "props": "smelter",
+   "h": 7.0,
+   "rise": [
+    [
+     38,
+     -4.4
+    ],
+    [
+     43.4,
+     -4.4
+    ],
+    [
+     45.8,
+     -3.2,
+     "s"
+    ],
+    [
+     51.4,
+     -3.2
+    ],
+    [
+     53.8,
+     -4.4,
+     "s"
+    ],
+    [
+     56,
+     -4.4
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "control",
+   "rect": [
+    11,
+    43.6,
+    14,
+    10
+   ],
+   "wall": "station",
+   "floor": "rubber",
+   "ceiling": "trainmetal",
+   "light": "#cfe8ff",
+   "props": "control",
+   "h": 4.2,
+   "y": -3.2
+  },
+  {
+   "id": "gears",
+   "rect": [
+    26,
+    41,
+    16,
+    16
+   ],
+   "wall": "foundry",
+   "floor": "concrete",
+   "ceiling": "plate",
+   "light": "#ffc890",
+   "props": "gears",
+   "h": 6.6,
+   "rise": [
+    [
+     26,
+     -4.4
+    ],
+    [
+     31,
+     -4.4
+    ],
+    [
+     33,
+     -3.8
+    ],
+    [
+     36,
+     -3.8
+    ],
+    [
+     38,
+     -4.4
+    ],
+    [
+     42,
+     -4.4
+    ]
+   ],
+   "rise_axis": "x"
+  },
+  {
+   "id": "crucible",
+   "rect": [
+    23,
+    58,
+    22,
+    22
+   ],
+   "wall": "foundry",
+   "floor": "floor",
+   "ceiling": "plate",
+   "light": "#ffb070",
+   "props": "crucible",
+   "h": 8.0,
+   "rise": [
+    [
+     58,
+     -4.4
+    ],
+    [
+     61,
+     -4.4
+    ],
+    [
+     66,
+     -5.9
+    ],
+    [
+     80,
+     -5.9
+    ]
+   ],
+   "rise_axis": "z"
+  }
+ ],
+ "doors": [
+  {
+   "at": [
+    0,
+    18.5
+   ],
+   "yaw": 0,
+   "w": 4.0,
+   "gate": "dock",
+   "h": 6.4,
+   "mats": [
+    "hazard",
+    "steel",
+    "brick"
+   ]
+  },
+  {
+   "at": [
+    0,
+    37.5
+   ],
+   "yaw": 0,
+   "w": 4.0,
+   "gate": "chute",
+   "h": 7.0,
+   "mats": [
+    "hazard",
+    "steel",
+    "plate"
+   ]
+  },
+  {
+   "at": [
+    10.5,
+    48.6
+   ],
+   "yaw": 90,
+   "w": 4.0,
+   "gate": "smelter",
+   "h": 7.0,
+   "mats": [
+    "hazard",
+    "steel",
+    "plate"
+   ],
+   "window": true
+  },
+  {
+   "at": [
+    25.5,
+    48.6
+   ],
+   "yaw": 90,
+   "w": 4.2,
+   "gate": "control",
+   "h": 6.6,
+   "mats": [
+    "hazard",
+    "steel",
+    "plate"
+   ],
+   "window": true
+  },
+  {
+   "at": [
+    34.5,
+    57.5
+   ],
+   "yaw": 0,
+   "w": 4.2,
+   "gate": "gears",
+   "h": 8.0,
+   "mats": [
+    "hazard",
+    "steel",
+    "plate"
+   ]
+  }
+ ],
+ "path": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   48.6
+  ],
+  [
+   34.5,
+   48.6
+  ],
+  [
+   34.5,
+   80
+  ]
+ ],
+ "encounters": [
+  {
+   "room": "dock",
+   "trigger": 5.5,
+   "waves": [
+    [
+     "stoker",
+     "stoker"
+    ],
+    [
+     "stoker",
+     "stoker",
+     "stoker"
+    ]
+   ]
+  },
+  {
+   "room": "dock",
+   "trigger": 12.5,
+   "waves": [
+    [
+     "stoker",
+     "welder"
+    ]
+   ]
+  },
+  {
+   "room": "chute",
+   "trigger": 23,
+   "waves": [
+    [
+     "welder",
+     "stoker"
+    ],
+    [
+     "slagger",
+     "slagger"
+    ]
+   ]
+  },
+  {
+   "room": "smelter",
+   "trigger": 41,
+   "waves": [
+    [
+     "welder",
+     "welder"
+    ],
+    [
+     "slagger",
+     "stoker",
+     "stoker"
+    ],
+    [
+     "crusher"
+    ]
+   ]
+  },
+  {
+   "room": "control",
+   "trigger": 13,
+   "waves": [
+    [
+     "slagger",
+     "welder"
+    ],
+    [
+     "welder",
+     "stoker",
+     "stoker"
+    ]
+   ],
+   "axis": "x"
+  },
+  {
+   "room": "gears",
+   "trigger": 28.5,
+   "waves": [
+    [
+     "slagger",
+     "slagger"
+    ],
+    [
+     "crusher",
+     "stoker"
+    ]
+   ],
+   "axis": "x"
+  },
+  {
+   "room": "crucible",
+   "trigger": 62.5,
+   "waves": [
+    [
+     "furnace"
+    ]
+   ],
+   "boss": true,
+   "seal": "gears"
+  }
+ ],
+ "items": [
+  {
+   "item": "rice",
+   "at": [
+    -6.8,
+    10.6
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    6.8,
+    16.6
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    3.4,
+    35.6
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    -8.0,
+    54.6
+   ]
+  },
+  {
+   "item": "drink",
+   "at": [
+    8.4,
+    39.4
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    12.4,
+    52
+   ]
+  },
+  {
+   "item": "medal",
+   "at": [
+    23.6,
+    45
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    40.4,
+    43
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    28,
+    55
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    24.6,
+    59.6
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    43.4,
+    59.6
+   ]
+  }
+ ],
+ "breaks": [
+  [
+   "crate",
+   3.4,
+   8.2,
+   15
+  ],
+  [
+   "crate",
+   4.3,
+   8.6,
+   -8
+  ],
+  [
+   "drum",
+   -3.6,
+   12.0
+  ],
+  [
+   "barrel",
+   -6.8,
+   14.6
+  ],
+  [
+   "crate",
+   1.8,
+   16.2,
+   20
+  ],
+  [
+   "drum",
+   6.7,
+   11.4
+  ],
+  [
+   "drum",
+   3.2,
+   21.0
+  ],
+  [
+   "drum",
+   3.4,
+   21.9
+  ],
+  [
+   "crate",
+   -3.2,
+   27.4,
+   12
+  ],
+  [
+   "barrel",
+   3.3,
+   30.2
+  ],
+  [
+   "crate",
+   -3.1,
+   35.4,
+   5
+  ],
+  [
+   "crate",
+   -3.6,
+   41.0,
+   15
+  ],
+  [
+   "drum",
+   4.4,
+   41.6
+  ],
+  [
+   "drum",
+   5.2,
+   42.0
+  ],
+  [
+   "barrel",
+   -7.4,
+   48.6
+  ],
+  [
+   "crate",
+   -6.8,
+   49.6,
+   10
+  ],
+  [
+   "barrel",
+   2.6,
+   50.4
+  ],
+  [
+   "glass",
+   15.6,
+   48.8,
+   90
+  ],
+  [
+   "glass",
+   20.4,
+   47.8,
+   90
+  ],
+  [
+   "table",
+   18.0,
+   51.0,
+   0
+  ],
+  [
+   "crate",
+   24.0,
+   52.4,
+   20
+  ],
+  [
+   "drum",
+   30.0,
+   43.6
+  ],
+  [
+   "crate",
+   37.6,
+   46.0,
+   10
+  ],
+  [
+   "barrel",
+   34.6,
+   52.6
+  ],
+  [
+   "drum",
+   28.6,
+   52.8
+  ],
+  [
+   "crate",
+   27.4,
+   60.4,
+   10
+  ],
+  [
+   "drum",
+   41.2,
+   60.6
+  ],
+  [
+   "barrel",
+   40.4,
+   60.0
+  ]
+ ],
+ "zones": {
+  "dock": [
+   "dock",
+   "chute"
+  ],
+  "chute": [
+   "dock",
+   "chute",
+   "smelter"
+  ],
+  "smelter": [
+   "chute",
+   "smelter",
+   "control"
+  ],
+  "control": [
+   "smelter",
+   "control",
+   "gears"
+  ],
+  "gears": [
+   "control",
+   "gears",
+   "crucible"
+  ],
+  "crucible": [
+   "gears",
+   "crucible"
+  ]
+ },
+ "rain_rooms": [],
+ "crates": []
+}

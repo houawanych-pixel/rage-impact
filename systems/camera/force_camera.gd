@@ -11,6 +11,9 @@ var yaw := 0.0                 # direction the camera looks (0 = +Z)
 var versus := false             # side view for one on one
 var guide: Callable            # stage direction at a position (yaw), set by the stage
 var roof: Callable             # ceiling height at a position, set by the stage
+var ground: Callable           # floor height at a position, set by the stage
+var inside: Callable           # is a point within the walls? set by the stage
+var _stand := 0.0              # floor height under the fight, eased
 var _fit := 1.0                # how much of the wanted distance the walls allow
 var _side := 1.0
 var _pos := Vector3.ZERO
@@ -29,7 +32,7 @@ func _ready() -> void:
 	fov = REF.fov; near = .08; far = 160; keep_aspect = Camera3D.KEEP_HEIGHT; current = true
 
 func snap(p: Vector3, y: float) -> void:
-	yaw = y; _focus = p; _depth = REF.explore_depth if not versus else 4.2; _place(1.0)
+	yaw = y; _focus = p; _stand = ground.call(p) if ground.is_valid() else 0.0; _depth = REF.explore_depth if not versus else 4.2; _place(1.0)
 
 func shake(a: float) -> void: _shake = maxf(_shake, a * Game.settings.shake)
 
@@ -145,5 +148,9 @@ func _place(dt: float) -> void:
 	if who and is_instance_valid(who):
 		var from := who.global_position if not versus else _focus
 		base = _solid(Vector3(from.x, 1.35, from.z), base, dt)
+		for i in 8: if inside.is_valid() and not inside.call(base): base = base.lerp(Vector3(from.x, base.y, from.z), .2)
+	if ground.is_valid() and who and is_instance_valid(who):      # follow ramps and stairs: rise with the fight, look along the slope, never dip under the floor
+		_stand = lerpf(_stand, who.floor_y, 1.0 - exp(-7.0 * dt)); var under: float = ground.call(base); var on: float = ground.call(Vector3(aim.x, 0, aim.z))
+		base.y = maxf(base.y + lerpf(_stand, clampf(under, _stand - 1.2, _stand + 1.2), .45), clampf(under, _stand - 3.0, _stand + 1.6) + .9); aim.y += lerpf(_stand, clampf(on, _stand - 1.2, _stand + 1.2), .5)
 	global_position = base + r * s.x + Vector3.UP * s.y
 	if global_position.distance_to(aim) > .1: look_at(aim + r * s.x + Vector3.UP * s.y)

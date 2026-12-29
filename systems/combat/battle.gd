@@ -3,6 +3,7 @@ class_name Battle extends Node3D
 
 signal hit_landed(att: Fighter, vic: Fighter, info: Dictionary)
 signal knocked_out(f: Fighter, by: Fighter)
+signal broke(thing: Node3D, by_body: bool)
 signal message(text: String, kind: String)
 
 var fighters: Array[Fighter] = []
@@ -20,6 +21,30 @@ var tokens: Array[Fighter] = []
 var versus := false              # one on one: both sides hit equally hard, no score rules
 var stats := {"hits": 0, "max_combo": 0, "throws": 0, "counters": 0, "kos": 0, "damage": 0}
 var _slow := 0
+var ground: Callable             # floor height at a position, set by the stage
+var keep: Callable               # brings a body back inside the walls, set by the stage
+var route: Callable              # next doorway on the way from one place to another, set by the stage
+func lift(p: Vector3) -> float: return ground.call(p) if ground.is_valid() else 0.0
+func way(f: Fighter) -> Vector3: return route.call(f.global_position, f.target.global_position) if route.is_valid() else f.target.global_position
+
+## A body flying, or shoved, into something breakable goes straight through it.
+func crash(f: Fighter) -> void:
+	for c: Node3D in get_tree().get_nodes_in_group("breaks"):
+		if c.broken or not c.near(f.global_position, f.radius + .22): continue
+		var walk := f.state in [Fighter.S.WALK, Fighter.S.RUN, Fighter.S.DASH]
+		if walk and not ("is_open" in c and c.is_open): continue      # walking only breaks the window of a cleared room
+		var d := f.fwd() if walk else f.flat(f.vel).normalized(); smash(c, d, true)
+		if walk: continue
+		if c is StageBuilder.Pane: f.vel = d * maxf(6.5, f.flat(f.vel).length()) + Vector3(0, maxf(f.vel.y, 2.6), 0)      # carried on into the next room
+		if f.team != 0: score += 300; message.emit("CRASH", "info")
+		if not f.alive(): continue
+		_damage(f, f, 10 if f.team != 0 else 4, {}); f.rig.set_flash(Color(1, .8, .5, 0))
+		if not f.alive(): var by := player if f != player and player else f; _ko(by, f, d, true)
+		elif f.state == Fighter.S.HITSTUN: f.juggle = 2; f.launch(2.8, d * 3.4)
+
+func smash(c: Node3D, d: Vector3, by_body := false) -> void:
+	var p: Vector3 = c.middle(); Sfx.play(c.noise(), p); fx.shatter(p, c.spread(), c.bits(), d); dust(Vector3(p.x, .2, p.z)); if cam: cam.shake(.05)
+	c.smash(); broke.emit(c, by_body)
 
 func _ready() -> void:
 	fx = Effects.new(); add_child(fx)

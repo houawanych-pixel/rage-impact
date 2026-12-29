@@ -77,7 +77,7 @@ func _draw() -> void:
 		if cam:
 			for f in battle.fighters:
 				if f.team == p.team or not f.alive() or p.free_move: continue
-				var w3 := f.global_position + Vector3(0, 1.98 * f.data.get("height", 1.8) / 1.8 + f.air_y, 0)
+				var w3 := f.global_position + Vector3(0, 1.98 * f.data.get("height", 1.8) / 1.8 + f.air_y + f.floor_y, 0)
 				if cam.is_position_behind(w3): continue
 				var s := cam.unproject_position(w3)
 				if f == t:

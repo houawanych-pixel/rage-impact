@@ -70,6 +70,8 @@ static func mat(n: String) -> Material:
 	elif n in ["blossom", "pine", "bamboo", "link"]:      # cut-out cards
 		m.albedo_texture = load("res://assets/environments/%s.png" % n); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR; m.alpha_scissor_threshold = .45; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.albedo_color = {"blossom": Color(.92, .8, .78), "pine": Color(.62, .5, .5), "bamboo": Color(.85, .74, .66), "link": Color(.42, .44, .5)}[n]
+	elif n == "glass":
+		m.albedo_color = Color(.62, .85, .95, .24); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.roughness = .05; m.metallic = .3; m.metallic_specular = 1.0; m.emission_enabled = true; m.emission = Color(.08, .13, .16)
 	elif n in ["screen", "signs", "posters"]:
 		m.albedo_texture = load("res://assets/environments/%s_c.jpg" % n); m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.albedo_color = Color(1.25, 1.25, 1.25) if n != "posters" else Color(.62, .62, .62)
 		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
@@ -86,6 +88,21 @@ static func mat(n: String) -> Material:
 
 var parts := {}      # material -> SurfaceTool
 
+## The ground a room stands on. Rooms are drawn flat; while these are set, every point is raised with the floor below it.
+static var lift := 0.0
+static var rise: Array = []        # [[place, height, stairs?], ...] along one axis
+static var along_x := false
+static func up(p: Vector3) -> Vector3:
+	if rise.is_empty(): return Vector3(p.x, p.y + lift, p.z)
+	return Vector3(p.x, p.y + height(rise, p.x if along_x else p.z), p.z)
+static func height(pr: Array, t: float) -> float:
+	if t <= float(pr[0][0]): return pr[0][1]
+	for i in range(1, pr.size()):
+		if t <= float(pr[i][0]): return lerpf(pr[i - 1][1], pr[i][1], (t - float(pr[i - 1][0])) / (float(pr[i][0]) - float(pr[i - 1][0])))
+	return pr[-1][1]
+static func stand(r: Dictionary) -> void: lift = r.get("y", 0.0); rise = r.get("rise", []); along_x = r.get("rise_axis", "z") == "x"
+static func flat() -> void: lift = 0.0; rise = []
+
 func st(m: String) -> SurfaceTool:
 	if not parts.has(m):
 		var s := SurfaceTool.new(); s.begin(Mesh.PRIMITIVE_TRIANGLES); s.set_smooth_group(-1); parts[m] = s
@@ -95,7 +112,7 @@ func st(m: String) -> SurfaceTool:
 func quad(m: String, a: Vector3, b: Vector3, c: Vector3, d: Vector3, ua: Vector2, ub: Vector2, uc: Vector2, ud: Vector2, smooth := -1) -> void:
 	var s := st(m); s.set_smooth_group(smooth)
 	for p: Array in [[a, ua], [c, uc], [b, ub], [a, ua], [d, ud], [c, uc]]:
-		s.set_uv(p[1]); s.add_vertex(p[0])
+		s.set_uv(p[1]); s.add_vertex(up(p[0]))
 
 ## Flat picture panel: x points at the middle of its foot and faces +z. Atlas part u0 v0 .. u1 v1.
 func panel(m: String, x: Transform3D, w: float, h: float, u0 := 0.0, v0 := 0.0, u1 := 1.0, v1 := 1.0) -> void:
@@ -132,7 +149,7 @@ func cbox(m: String, x: Transform3D, s: Vector3, c := .06, k := .5) -> void:
 		var t := [Vector3(sx * h.x, sy * (h.y - c), sz * (h.z - c)), Vector3(sx * (h.x - c), sy * h.y, sz * (h.z - c)), Vector3(sx * (h.x - c), sy * (h.y - c), sz * h.z)]
 		if sx * sy * sz > 0: t.reverse()
 		var s2 := st(m); s2.set_smooth_group(-1)
-		for q: Vector3 in t: s2.set_uv(Vector2(q.x, q.y) * k); s2.add_vertex(x * q)
+		for q: Vector3 in t: s2.set_uv(Vector2(q.x, q.y) * k); s2.add_vertex(up(x * q))
 
 ## Outline (in x,y) pushed along z by len, open shape, front = left side of the line.
 func prism(m: String, x: Transform3D, pts: Array, length: float, caps := true, k := .25) -> void:
@@ -152,7 +169,7 @@ func prism(m: String, x: Transform3D, pts: Array, length: float, caps := true, k
 				var ix := [tri[t], tri[t + 1], tri[t + 2]]
 				var ccw := (pv[ix[1]] - pv[ix[0]]).cross(pv[ix[2]] - pv[ix[0]]) > 0
 				if (side == 0) != ccw: ix.reverse()
-				for j: int in ix: s.set_uv(pv[j] * k); s.add_vertex(x * Vector3(pv[j].x, pv[j].y, length * side))
+				for j: int in ix: s.set_uv(pv[j] * k); s.add_vertex(up(x * Vector3(pv[j].x, pv[j].y, length * side)))
 
 ## Spin an outline [radius, height] around the y axis.
 func lathe(m: String, x: Transform3D, prof: Array, seg := 20, uscale := 2.0) -> void:

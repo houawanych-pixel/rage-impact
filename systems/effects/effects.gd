@@ -49,7 +49,8 @@ func _quad(tex: String, p: Vector3, col: Color, a: float, b: float, life: float,
 	else: m = _pool.pop_back()
 	var mt2: StandardMaterial3D = m.material_override
 	mt2.albedo_texture = _tex[tex]; mt2.albedo_color = col; mt2.blend_mode = BaseMaterial3D.BLEND_MODE_ADD if add else BaseMaterial3D.BLEND_MODE_MIX
-	m.visible = true; m.global_position = p; m.scale = Vector3.ONE * a
+	var bt: Battle = get_parent() as Battle
+	m.visible = true; m.global_position = p + Vector3(0, bt.lift(p) if bt else 0.0, 0); m.scale = Vector3.ONE * a
 	_live.append({"m": m, "t": 0.0, "l": life, "a": a, "b": b, "c": col, "v": vel})
 
 func spark(p: Vector3, kind: String, dir := Vector3.ZERO) -> void:
@@ -62,6 +63,29 @@ func spark(p: Vector3, kind: String, dir := Vector3.ZERO) -> void:
 		var v := (Vector3(randf() - .5, randf() - .2, randf() - .5) + dir * .7).normalized() * randf_range(2.0, 5.0)
 		_quad("burst", q, c, .13, .02, randf_range(.15, .3), true, v)
 
+## Pieces fly out, bounce and fade.
+static var _bits := {}
+var _junk: Array = []
+func shatter(p: Vector3, size: Vector3, mats: Array, dir: Vector3) -> void:
+	var n := clampi(int((size.x + size.y + size.z) * 11.0), 12, 30); var b: Battle = get_parent() as Battle
+	for i in n:
+		var mt: String = mats[i % mats.size()]; var key := mt + str(i % 3)
+		if not _bits.has(key):
+			var s: float = [.1, .15, .22][i % 3]; var k := MeshKit.new(); k.prism(mt, Transform3D(Basis(), Vector3(0, 0, -.02)), [Vector2(-s, -s * .7), Vector2(-s * .5, s * .8), Vector2(s * .9, s * .3), Vector2(s * .4, -s * .9), Vector2(-s, -s * .7)], .012 if mt == "glass" else .05, true, 2.0); var t := k.build(false); _bits[key] = t.mesh; t.free()
+		var m := MeshInstance3D.new(); m.mesh = _bits[key]; m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(m)
+		var q := p + Vector3(randf_range(-1, 1) * size.x, randf_range(-1, 1) * size.y, randf_range(-1, 1) * size.z); var y0: float = b.lift(q) if b else 0.0
+		m.global_position = q + Vector3(0, y0, 0); m.rotation = Vector3(randf(), randf(), randf()) * TAU
+		_junk.append({"m": m, "v": dir * randf_range(1.0, 4.5) + Vector3(randf_range(-1.8, 1.8), randf_range(.6, 3.6), randf_range(-1.8, 1.8)), "w": Vector3(randf_range(-9, 9), randf_range(-9, 9), randf_range(-9, 9)), "t": randf_range(1.6, 2.6)})
+
+func _fall(dt: float) -> void:
+	var b: Battle = get_parent() as Battle
+	for j: Dictionary in _junk.duplicate():
+		var m: MeshInstance3D = j.m; j.t -= dt
+		if j.t <= 0.0: m.queue_free(); _junk.erase(j); continue
+		j.v.y -= 14.0 * dt; m.global_position += j.v * dt; var y: float = (b.lift(m.global_position) if b else 0.0) + .03
+		if m.global_position.y < y: m.global_position.y = y; j.v = Vector3(j.v.x * .5, -j.v.y * .28, j.v.z * .5); j.w *= .5
+		m.rotation += j.w * dt; m.scale = Vector3.ONE * clampf(j.t * 2.5, .01, 1.0)
+
 func dust(p: Vector3) -> void:
 	for i in 7:
 		var a := i / 7.0 * TAU
@@ -73,7 +97,7 @@ func _process(dt: float) -> void:
 		if k >= 1.0: m.visible = false; _pool.append(m); _live.erase(e); continue
 		m.scale = Vector3.ONE * lerpf(e.a, e.b, 1.0 - (1.0 - k) * (1.0 - k)); m.global_position += e.v * dt
 		(m.material_override as StandardMaterial3D).albedo_color = Color(e.c, e.c.a * (1.0 - k * k))
-	_draw_trails()
+	_draw_trails(); _fall(dt)
 
 func _draw_trails() -> void:
 	var im: ImmediateMesh = _trail.mesh; im.clear_surfaces()
@@ -106,11 +130,11 @@ func draw_boxes(b: Battle) -> void:
 		if f.state == Fighter.S.KO: continue
 		var h := 1.05 if f.crouching() else (.4 if f.state == Fighter.S.DOWN else 1.75)
 		var col := Color(.3, 1, .45, .9) if f.targetable() else Color(.5, .5, .5, .6)
-		_box(im, f.global_position + Vector3(0, f.air_y + h / 2, 0), Vector3(f.radius * 2, h, f.radius * 2), f.heading, col)
+		_box(im, f.global_position + Vector3(0, f.floor_y + f.air_y + h / 2, 0), Vector3(f.radius * 2, h, f.radius * 2), f.heading, col)
 		if f.state == Fighter.S.ATTACK:
 			var m := f.move; var act := f.frame >= int(m.startup) and f.frame < int(m.startup) + int(m.active)
 			var c := Color(1, .2, .15, 1) if act else Color(1, .8, .2, .35)
-			_box(im, f.global_position + f.fwd() * float(m.reach) * .5 + Vector3(0, float(m.box_y) + f.air_y, 0), Vector3(float(m.width) * 2, m.box_h, m.reach), f.heading, c)
+			_box(im, f.global_position + f.fwd() * float(m.reach) * .5 + Vector3(0, float(m.box_y) + f.air_y + f.floor_y, 0), Vector3(float(m.width) * 2, m.box_h, m.reach), f.heading, c)
 	im.surface_end()
 func hide_boxes() -> void: (_lines.mesh as ImmediateMesh).clear_surfaces()
 

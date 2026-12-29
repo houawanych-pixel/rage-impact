@@ -42,6 +42,14 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v0.7 (2026-12-28)
+- [x] Three new stages: Neon Heights (4), Iron Depths (5), Jade Palace (6), each with its own enemies and boss, made from models already in the game. Test player on Normal: Neon Heights 6 of 6 fighters, Iron Depths 5 of 6, Jade Palace 5 of 6.
+- [x] Ramps and real stairs. Fights are still worked out on a flat plan; `StageBuilder.ground` lifts what is drawn (`MeshKit.up`, `Fighter.floor_y`, the camera).
+- [x] Things that break when somebody is knocked, thrown or pushed into them, or hit: crate, barrel, drum, vase, table, glass case, glass panel, sign, statue (`breakable.gd`).
+- [x] Windows into the next room, some with a drop (`StageBuilder.Pane`). Enemies find their way through doorways to the player.
+- [x] Nobody can be thrown outside the walls (`StageBuilder.hold`).
+- Tests: `tests/smash.tscn` (window and drop), `tests/tour.tscn` (pictures of any stage).
+
 ## v0.6 (2026-12-28)
 - [x] The game opens on the roster: pick a character, press the big green START. Force Mode, Versus and Training are tabs. START goes to the first stage not beaten yet. Portraits: `tests/portraits.tscn`.
 - [x] Phone controls: stick on the left, eight buttons in two straight rows. Light blue, Medium yellow, Hard red, plus Grab and Guard. Guard + attack = ducking version. Hard strings are `h2` and `h4` under `easy`.

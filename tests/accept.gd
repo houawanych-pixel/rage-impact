@@ -144,6 +144,8 @@ func _ready() -> void:
 		pq.poll(a); b.step(1.0 / 60.0)
 		if a.move.has("id"): quick = a.move.id
 	check(quick == Lib.chars.mambo.easy.h2[0], "a tap shorter than a frame gave '%s'" % quick); tq.queue_free()
+	print("5d. Pushed into a crate: it breaks and hurts")
+	arena("mambo", 1.3); v.immortal = false; var box := Breakable.make("crate", Vector3(0, 0, 2.6), 0.0, 0.0); add_child(box); var hpb := v.hp; v.launch(2.5, Vector3(0, 0, 6)); tick(30); check(not is_instance_valid(box) or box.broken, "crate broke"); check(v.hp <= hpb - 10, "and it hurt")
 	print("6. Same inputs give the same fight")
 	var sums := []
 	for r in 2:

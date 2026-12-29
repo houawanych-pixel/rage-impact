@@ -46,6 +46,8 @@ func play(fm: ForceMode) -> void:
 		if f.global_position.distance_to(last) < .012: stuck += 1
 		else: stuck = 0
 		last = f.global_position
+		if fm.frames % 40 == 0:      # something breakable in the way: hit it
+			for c: Node3D in f.get_tree().get_nodes_in_group("breaks"): if c.near(f.global_position + w * .5, .3): f.heading = atan2(w.x, w.z); p.move = Vector2.ZERO; p.step(2); return
 		if stuck > 20: side = 40; stuck = 0
 		if side > 0: side -= 1; w = w.rotated(Vector3.UP, 1.3 if side % 80 > 20 else -1.3)
 		var y := fm.cam.yaw; p.move = Vector2(w.dot(Vector3(-cos(y), 0, sin(y))), w.dot(Vector3(sin(y), 0, cos(y))))

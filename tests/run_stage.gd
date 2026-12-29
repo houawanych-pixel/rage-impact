@@ -19,8 +19,8 @@ func _physics_process(_d: float) -> void:
 	if n > 5 and is_instance_valid(fm.player):      # the camera must stay inside the walls
 		var cp := fm.cam.global_position
 		if not Geometry2D.is_point_in_polygon(Vector2(cp.x, cp.z), fm.world.outline): out_n += 1; if out_n < 4: print("CAMERA OUTSIDE at ", n, " ", cp, " player ", fm.player.global_position)
-		if cp.distance_to(fm.player.global_position + Vector3(0, 1.2, 0)) < 1.3: low_n += 1
-	if n > 5: near_cam = minf(near_cam, fm.cam.global_position.distance_to(fm.player.global_position + Vector3(0, 1.2, 0)))
+		if cp.distance_to(fm.player.global_position + Vector3(0, 1.2 + fm.player.floor_y, 0)) < 1.3: low_n += 1
+	if n > 5: near_cam = minf(near_cam, fm.cam.global_position.distance_to(fm.player.global_position + Vector3(0, 1.2 + fm.player.floor_y, 0)))
 	if o.shots != "":
 		var ev := int(o.every); var want := n % ev == 0
 		if o.at != "": want = str(n) in o.at.split(",")
@@ -32,6 +32,7 @@ func _shot(k: int) -> void:
 	get_viewport().get_texture().get_image().save_jpg("%s_%05d.jpg" % [o.shots, k], .85)
 func _done(r: Dictionary) -> void:
 	for l: String in fm.log_lines: print(l)
+	for q in fm.battle.fighters: print("CAMERA fighter ", q.id, " ", q.global_position, " state ", Fighter.S.keys()[q.state], " hp ", q.hp, " plan ", q.brain.plan if q.brain else "", " heading ", q.heading, " target ", q.target.id if q.target else "-", " free ", q.free_move, " active ", fm.active, " wave ", fm.wave)
 	print("TAKEN ", fm.taken); print("CLOSEST CAMERA %.2f m" % near_cam)
 	print("CAMERA outside the walls %d, very close %d, of %d frames" % [out_n, low_n, n]); print("RESULT ", o.f, " seed ", o.seed, " ", JSON.stringify(r), " pos ", fm.player.global_position, " moves used ", bot.used.size(), " real ms ", Time.get_ticks_msec() - t0)
 	get_tree().quit()

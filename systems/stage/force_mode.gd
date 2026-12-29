@@ -27,15 +27,15 @@ var _end_t := 0.0
 func start(stage_id: String, fighter_id: String, touch: TouchPad = null) -> void:
 	def = Lib.stages[stage_id]
 	world = StageBuilder.new(); add_child(world); world.build(def)
-	battle = Battle.new(); add_child(battle)
-	cam = ForceCamera.new(); add_child(cam); cam.battle = battle; battle.cam = cam; cam.guide = world.guide; cam.roof = world.roof
+	battle = Battle.new(); add_child(battle); battle.ground = world.ground
+	cam = ForceCamera.new(); add_child(cam); cam.battle = battle; battle.cam = cam; cam.guide = world.guide; cam.roof = world.roof; cam.ground = world.ground; cam.inside = world.inside; battle.ground = world.ground; battle.route = world.route; battle.keep = world.hold; battle.broke.connect(_broke)
 	player = battle.spawn(fighter_id, Vector3(def.start[0], 0, def.start[1]), 0, deg_to_rad(def.start[2])); battle.player = player
 	player.free_move = true; player.easy = Game.settings.easy; player.enter(Fighter.S.STAND)
 	cam.snap(player.global_position, deg_to_rad(def.start[2]))
 	battle.hit_landed.connect(func(a: Fighter, v: Fighter, i: Dictionary) -> void:
 		if v == player: var k: String = ("blocked " if i.blocked else "took ") + a.id + " " + String(i.move.get("name", "")); taken[k] = taken.get(k, 0) + int(i.damage) + int(i.blocked))
 	battle.knocked_out.connect(_on_ko); battle.max_attackers = 1 + int(int(Game.settings.difficulty) > 0)
-	for i: Dictionary in def.items: add_child(Pickup.make(i.item, Vector3(i.at[0], 0, i.at[1])))
+	for i: Dictionary in def.items: add_child(_item(i.item, Vector3(i.at[0], 0, i.at[1])))
 	input.battle = battle; input.touch = touch
 	if hud: hud.bind(battle); hud.banner("STAGE %d" % def.number + "   " + def.name.to_upper(), def.intro, 3.4)
 	Sfx.music("stage")
@@ -60,9 +60,10 @@ func _play(dt: float) -> void:
 	for p: Pickup in get_tree().get_nodes_in_group("pickups"):
 		if player.flat(p.global_position - player.global_position).length() < .85 and player.alive(): p.take(player, battle)
 	if player.state == Fighter.S.ATTACK and player.frame == int(player.move.startup):
-		for c: Node3D in get_tree().get_nodes_in_group("crates"):
-			var d := player.flat(c.global_position - player.global_position)
-			if not c.broken and d.length() < float(player.move.reach) + .6 and d.normalized().dot(player.fwd()) > .3: _smash(c)
+		for c: Node3D in get_tree().get_nodes_in_group("breaks"):
+			if c.broken or (c is StageBuilder.Pane and not c.is_open): continue
+			for s: float in [.4, 1.0]:
+				if not c.broken and c.near(player.global_position + player.fwd() * float(player.move.reach) * s, .3): battle.smash(c, player.fwd())
 	if active < 0:
 		clock = 60.0; if hud: hud.time_left = -1
 		for i in def.encounters.size():
@@ -124,7 +125,7 @@ func _spawn(id: String, k: int, n: int, e: Dictionary) -> void:
 		o.enter(Fighter.S.INTRO); o.once("insult", .2); get_tree().create_timer(2.0).timeout.connect(func() -> void: if is_instance_valid(o) and o.state == Fighter.S.INTRO: o.enter(Fighter.S.STAND))
 
 func _open_spot(p: Vector3) -> Vector3:
-	var sp := get_world_3d().direct_space_state; var q := PhysicsShapeQueryParameters3D.new(); var c := SphereShape3D.new(); c.radius = .5; q.shape = c; q.collision_mask = 1
+	var sp := get_world_3d().direct_space_state; var q := PhysicsShapeQueryParameters3D.new(); var c := SphereShape3D.new(); c.radius = .5; q.shape = c; q.collision_mask = 1 | Breakable.LAYER
 	for i in 17:
 		var o := p if i == 0 else p + Vector3(cos(i * 2.4), 0, sin(i * 2.4)) * (.5 + i * .16)
 		q.transform = Transform3D(Basis(), o + Vector3(0, .9, 0))
@@ -135,7 +136,7 @@ func _on_ko(f: Fighter, _by: Fighter) -> void:
 	if f.team != 1: return
 	clock = minf(99, clock + float(f.data.get("time", 2)))
 	if randf() < float(f.data.get("drop", .1)) + (.12 if player.hp < player.max_hp * .35 else 0.0):
-		add_child(Pickup.make(["rice", "rice", "noodles", "medal", "drink"].pick_random() if not f.data.get("heavy", false) else "noodles", Vector3(f.global_position.x, 0, f.global_position.z), 12.0))
+		add_child(_item(["rice", "rice", "noodles", "medal", "drink"].pick_random() if not f.data.get("heavy", false) else "noodles", Vector3(f.global_position.x, 0, f.global_position.z), 12.0))
 	if f.data.get("boss", false): battle.time_scale_frames = 70; Sfx.play("bossdown"); return
 	var t := get_tree().create_timer(2.6); t.timeout.connect(func() -> void: if is_instance_valid(f) and is_instance_valid(battle): battle.fx.dust(f.global_position); battle.remove(f))
 
@@ -146,13 +147,15 @@ func _cleared() -> void:
 	if e.get("boss", false): state = "won"; _end_t = 0; Sfx.music("victory"); _ban("STAGE CLEAR", "", 3.0); return
 	var left := false
 	for j in range(i + 1, def.encounters.size()): left = left or def.encounters[j].room == e.room
-	if not left and world.gates.has(e.room): world.gates[e.room].open(); battle.message.emit("GATE OPEN", "info")
+	if not left and world.gates.has(e.room): world.gates[e.room].open(); battle.message.emit("BREAK THE WINDOW" if world.gates[e.room] is StageBuilder.Pane and not world.gates[e.room].broken else "GATE OPEN", "info")
 	else: battle.message.emit("MOVE ON", "info")
 	Sfx.music("stage")
 
-func _smash(c: Node3D) -> void:
-	var p := c.global_position; c.smash(); Sfx.play("wall", p); battle.dust(p + Vector3(0, .3, 0)); battle.fx.spark(p + Vector3(0, .6, 0), "heavy")
-	add_child(Pickup.make(["rice", "noodles", "medal", "rice"].pick_random(), p, 14.0))
+func _broke(c: Node3D, by_body: bool) -> void:
+	if c is StageBuilder.Pane: return
+	if c.kind == "crate" or randf() < .3: add_child(_item(["rice", "noodles", "medal", "rice"].pick_random(), c.global_position, 14.0))
+	if not by_body: battle.score += 100
+func _item(k: String, p: Vector3, t := -1.0) -> Pickup: p.y = world.ground(p); return Pickup.make(k, p, t)
 
 func _player_down() -> void: log_lines.append("t=%.0fs DOWN clock %.0f" % [elapsed, clock]); state = "down"; _end_t = 0; lives -= 1; _ban("DOWN", "%d continue%s left" % [maxi(lives, 0), "" if lives == 1 else "s"], 2.4)
 func _continue() -> void:

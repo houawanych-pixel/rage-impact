@@ -26,6 +26,8 @@ var next_move := {}
 var heading := 0.0             # facing (yaw), 0 = +Z
 var vel := Vector3.ZERO        # knock / launch speed
 var air_y := 0.0               # height above the floor
+var floor_y := 0.0             # height of the floor itself, as drawn; falls rather than snaps when the floor drops away
+var _floor_v := 0.0
 var juggle := 0                # air hits taken in this combo
 var combo := 0; var combo_dmg := 0
 var step_dir := 1
@@ -66,7 +68,7 @@ func setup(fid: String, b: Battle, t: int, tint := Color.WHITE) -> void:
 	radius = data.get("radius", .36)
 	_shape = CollisionShape3D.new(); var c := CapsuleShape3D.new(); c.radius = radius; c.height = 1.6
 	_shape.shape = c; _shape.position.y = .85; add_child(_shape)
-	collision_layer = 0; collision_mask = 1; floor_snap_length = .4; motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; wall_min_slide_angle = 0.0
+	collision_layer = 0; collision_mask = 1 | Breakable.LAYER; floor_snap_length = .4; motion_mode = CharacterBody3D.MOTION_MODE_FLOATING; wall_min_slide_angle = 0.0
 	enter(S.STAND)
 
 func moves() -> Array: return Lib.move_list(data.get("moves", id))
@@ -153,16 +155,30 @@ func tick(dt: float) -> void:
 	if state != S.GRAPPLE and state != S.HELD: _slide(v, dt)
 
 func post_tick(dt: float) -> void:
-	rig.position.y = air_y
+	_footing(dt); rig.position.y = air_y + floor_y
 	if state != S.HELD: rig.rotation = Vector3(0, heading, 0)
 	rig.apply(dt if hitstop <= 0 else 0.0)
 
+func _footing(dt: float) -> void:
+	var g := battle.lift(global_position)
+	if dt > 0.0 and floor_y - g >= .22 or _floor_v < 0.0:
+		_floor_v -= 18.0 * dt; floor_y = maxf(g, floor_y + _floor_v * dt)
+	else: floor_y = g
+	if floor_y <= g:
+		if _floor_v < -3.0: battle.dust(global_position); Sfx.play("fall", global_position)
+		_floor_v = 0.0
+
 func _slide(v: Vector3, _dt: float) -> void:
+	var was := global_position
 	if not (state in [S.AIR, S.KO]): vel = vel * .82
 	velocity = Vector3(v.x, 0, v.z)
 	if not (state in [S.AIR, S.KO]): velocity += flat(vel)
+	var sp := flat(vel).length()
+	if (state in [S.AIR, S.KO] and sp > 1.2) or (state == S.HITSTUN and sp > 1.0) or (self == battle.player and state in [S.WALK, S.RUN, S.DASH]): battle.crash(self)
 	move_and_slide()
-	global_position.y = 0.0          # stages are flat for now; air_y carries height
+	global_position.y = 0.0          # the plan is flat: air_y and floor_y carry height
+	if battle.keep.is_valid(): global_position = battle.keep.call(global_position)
+	if battle.lift(global_position) - battle.lift(was) > .4: global_position = was      # too high to step back up
 	if is_on_wall() and state == S.AIR and flat(vel).length() > 2.5: battle.wall_hit(self, get_wall_normal())
 
 func face(p: Vector3, max_deg := 360.0) -> void:
@@ -196,7 +212,7 @@ func _neutral(dt: float) -> Vector3:
 	if _try_attack(): return Vector3.ZERO
 	if pad.jump: pad.jump = false; enter(S.JUMP); return Vector3.ZERO
 	if not locked: return _free(dt)
-	face(target.global_position, 9.0 if state != S.RUN else 6.0)
+	face(battle.way(self) if brain else target.global_position, 9.0 if state != S.RUN else 6.0)
 	if pad.crouch and not pad.guard and state != S.CROUCH and state != S.GUARD and pad.forward_then_crouch() and rising <= 0:
 		enter(S.CROUCH_DASH); return Vector3.ZERO
 	if not pad.guard and pad.double_tap("f"): enter(S.DASH); return Vector3.ZERO
