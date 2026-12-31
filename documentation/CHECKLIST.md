@@ -42,6 +42,14 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v0.8 (2026-12-30)
+- [x] Arms re-rigged on all 17 bodies (`tools/rig/rerig.py`). The auto rig had the wrist on the knuckles, so the palm bent with the forearm. Elbow and wrist now sit where they are on the body; twist bones let the upper arm and forearm roll without wringing; every finger and the thumb can bend.
+- [x] Hands: fists on punches and guard, half open for grabs, relaxed when walking. Palms face the right way (`RigMap`, `FighterRig._arm`, `grip`).
+- [x] Arm motion cleaned (`ArmFix`): the elbow is a hinge, the palm turns only as far as a wrist can. New motion files get this on import. Hit times and reach did not change.
+- [x] Holes in the skin closed; skin is drawn from both sides.
+- New fighter: add his wrist place to `WRIST` in rerig.py (see the plots of `tools/rig/arms.py`), run it on the original model once, never on a model that is already re-rigged. Look at him with `tests/zoom.tscn` and `tests/fist.tscn`. Badger has claws, so no fist.
+- Tests: accept 598 of 598, smash passed.
+
 ## v0.7 (2026-12-28)
 - [x] Three new stages: Neon Heights (4), Iron Depths (5), Jade Palace (6), each with its own enemies and boss, made from models already in the game. Test player on Normal: Neon Heights 6 of 6 fighters, Iron Depths 5 of 6, Jade Palace 5 of 6.
 - [x] Ramps and real stairs. Fights are still worked out on a flat plan; `StageBuilder.ground` lifts what is drawn (`MeshKit.up`, `Fighter.floor_y`, the camera).
@@ -55,7 +63,6 @@
 - [x] Phone controls: stick on the left, eight buttons in two straight rows. Light blue, Medium yellow, Hard red, plus Grab and Guard. Guard + attack = ducking version. Hard strings are `h2` and `h4` under `easy`.
 - [x] Fixed: the camera went through walls. It now turns to where there is room, and stops at walls and shut gates (`_open`, `_solid` in force_camera.gd). The stage and versus runs count any frame outside the walls.
 - [x] Fixed: blocking failed against a second enemy, low hits, and during dashes and sidesteps.
-- [ ] Some light models have small holes near the shoulders and chest; seen on the portraits.
 
 ## v0.5 (2026-12-28)
 - [x] Versus: one on one, best of three, side camera, three full 3D arenas (Neon Roof, Crimson Court, Iron Foundry), Easy, Normal and Hard computer opponent.

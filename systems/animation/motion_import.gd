@@ -127,6 +127,7 @@ static func _bvh(text: String, fps: float) -> MotionClip:
 
 ## Keep quaternions on one side (clean blending) and put feet on the floor.
 static func _finish(c: MotionClip) -> void:
+	ArmFix.clean(c)
 	for f in range(1, c.frames()):
 		for b in Humanoid.N:
 			var a := c.q(f - 1, b); var v := c.q(f, b)
