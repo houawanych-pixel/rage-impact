@@ -42,6 +42,9 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v0.9 (2026-12-31)
+- [x] Granite and Brick brought to human proportions (`tools/rig/proportion.py`, run once right after rerig.py). Granite: arm .58 to .45 of his height, hand .20 to .13, foot .27 to .22. Brick: arm .53 to .46, hand .17 to .13. The other fighters were already in the normal range.
+
 ## v0.8 (2026-12-30)
 - [x] Arms re-rigged on all 17 bodies (`tools/rig/rerig.py`). The auto rig had the wrist on the knuckles, so the palm bent with the forearm. Elbow and wrist now sit where they are on the body; twist bones let the upper arm and forearm roll without wringing; every finger and the thumb can bend.
 - [x] Hands: fists on punches and guard, half open for grabs, relaxed when walking. Palms face the right way (`RigMap`, `FighterRig._arm`, `grip`).

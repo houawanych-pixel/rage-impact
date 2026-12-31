@@ -2,7 +2,7 @@
 // What's going on in the game comes from systems/aurora_link.gd as window.RAGE.
 (() => {
 'use strict';
-const TEST = window.top === window, VER = 'v0.8';                              // guide only for players inside GameTapGo. Set TEST to false for launch, then she's only the guide everywhere
+const TEST = window.top === window, VER = 'v0.9';                              // guide only for players inside GameTapGo. Set TEST to false for launch, then she's only the guide everywhere
 if (!window.AURORA) return;
 const now = () => window.RAGE || { screen: 'loading', buttons: [] }, tell = q => (window.RAGE_DO = window.RAGE_DO || []).push(q);
 const FACTS = `Rage Impact. A 3D martial arts game where one fighter walks into a base and beats everyone inside. This is Hova's game, part of Hova Matrix, and an early test build that is still growing.
