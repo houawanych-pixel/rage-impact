@@ -236,6 +236,7 @@ func _toggle() -> void:
 	if paused: resume()
 	else: pause()
 func _chosen() -> void:
+	Sfx.say((Game.rival if _after == "rival" else Game.fighter) + "_intro", true)
 	match _after:
 		"force": play_force()
 		"versus": select("rival")

@@ -163,6 +163,7 @@ func post_tick(dt: float) -> void:
 const WOMEN := ["jin", "tether", "cinder", "copper", "halo", "kite", "mercuria", "nettle", "anvil"]
 var _voice_t := -9999
 func voice(kind: String, chance := 1.0) -> void:
+	if kind == "shout" and (self == battle.player or battle.versus) and move.has("big") and randf() < .35 and Sfx.say(str(data.get("id", "")) + "_big"): _voice_t = Engine.get_physics_frames(); return
 	if data.get("model", "") in ["mech", "drone"] or Engine.get_physics_frames() - _voice_t < 40 or randf() > chance: return
 	_voice_t = Engine.get_physics_frames(); var w: bool = data.get("model", "") in WOMEN
 	Sfx.play(kind + ("_f" if w else "_m"), global_position, clampf(1.0 + ((1.72 if w else 1.82) - float(data.get("height", 1.8))) * .7, .78, 1.15))

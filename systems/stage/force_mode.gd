@@ -93,7 +93,7 @@ func _begin(i: int) -> void:
 	if e.has("train"): world.train_want = float(e.train); battle.message.emit("THE TRAIN IS MOVING", "info")
 	if e.get("boss", false):
 		clock = 99; if hud: hud.banner("WARNING", Lib.enemies[e.waves[0][0]].name + ", " + def.get("boss_title", "commander of " + def.name), 2.6)
-		Sfx.play("boss"); Sfx.music("boss")
+		Sfx.play("boss"); Sfx.music("boss"); var who: String = "boss_" + str(e.waves[0][0]); get_tree().create_timer(1.0).timeout.connect(func() -> void: Sfx.say(who, true))
 	else: clock = 60; Sfx.music("combat")
 	_next_wave()
 
@@ -140,11 +140,12 @@ func _on_ko(f: Fighter, _by: Fighter) -> void:
 	if f.data.get("boss", false): battle.time_scale_frames = 70; Sfx.play("bossdown"); return
 	var t := get_tree().create_timer(2.6); t.timeout.connect(func() -> void: if is_instance_valid(f) and is_instance_valid(battle): battle.fx.dust(f.global_position); battle.remove(f))
 
+func _quote() -> void: get_tree().create_timer(1.4).timeout.connect(func() -> void: Sfx.say(str(player.data.get("id", "")) + ["_win", "_win2"].pick_random(), true))
 func _cleared() -> void:
 	var e: Dictionary = def.encounters[active]; done[active] = true; var i := active; active = -1
 	log_lines.append("t=%.0fs cleared %d hp %d" % [elapsed, i, player.hp])
 	if e.has("train_stop"): world.train_want = 0.0
-	if e.get("boss", false): state = "won"; _end_t = 0; Sfx.music("victory"); _ban("STAGE CLEAR", "", 3.0); return
+	if e.get("boss", false): state = "won"; _end_t = 0; Sfx.music("victory"); _ban("STAGE CLEAR", "", 3.0); _quote(); return
 	var left := false
 	for j in range(i + 1, def.encounters.size()): left = left or def.encounters[j].room == e.room
 	if not left and world.gates.has(e.room): world.gates[e.room].open(); battle.message.emit("BREAK THE WINDOW" if world.gates[e.room] is StageBuilder.Pane and not world.gates[e.room].broken else "GATE OPEN", "info")

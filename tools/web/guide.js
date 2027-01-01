@@ -2,7 +2,7 @@
 // What's going on in the game comes from systems/aurora_link.gd as window.RAGE.
 (() => {
 'use strict';
-const TEST = window.top === window, VER = 'v1.3';                              // guide only for players inside GameTapGo. Set TEST to false for launch, then she's only the guide everywhere
+const TEST = window.top === window, VER = 'v1.4';                              // guide only for players inside GameTapGo. Set TEST to false for launch, then she's only the guide everywhere
 if (!window.AURORA) return;
 const now = () => window.RAGE || { screen: 'loading', buttons: [] }, tell = q => (window.RAGE_DO = window.RAGE_DO || []).push(q);
 const FACTS = `Rage Impact. A 3D martial arts game where one fighter walks into a base and beats everyone inside. This is Hova's game, part of Hova Matrix, and an early test build that is still growing.
@@ -42,7 +42,7 @@ Move Editor. Load a motion file, BVH, GLB or FBX, for example from Hova clip2mot
 Talking to Aurora. Tap her icon and it turns red: she is listening, and the fight goes on while you talk. Tap it again to stop. Hold it down, or say open the big chat, to bring her up full size. You can drag the icon anywhere.
 Move list. Press the pause button at the top right to see all your fighter's moves.
 Slow or choppy. In Options, turn 3D sharpness down and shadows off. Hold the phone sideways.
-Sound. Fighters shout and grunt, kicks and punches sound different, and there are footsteps, glass, crates and a round bell. Not made yet. Music in the game, fighter quotes, playing against a friend are still coming.`;
+Sound. Fighters shout and grunt, kicks and punches sound different, and there are footsteps, glass, crates and a round bell. Every fighter has an own voice with a line when you pick them, lines for winning and a shout for the biggest move, and every boss has a threat. Not made yet. Music in the game, playing against a friend are still coming.`;
 function state() {
   const g = now(); if (g.screen === 'loading') return 'waiting for the game to load.';
   const who = 'Fighter: ' + g.fighter + ' (' + g.style + '). Difficulty: ' + g.difficulty + '. Playing with ' + (g.touch ? 'on-screen buttons' : 'a keyboard or gamepad') + '. ', list = g.moves ? 'Some of the moves, with their command (1 LP, 2 MP, 3 LK, 4 MK, f towards, b away, d duck): ' + g.moves.slice(0, 14).map(m => m[0] + ' ' + m[1]).join('; ') + '. ' : '';

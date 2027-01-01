@@ -47,7 +47,10 @@
 - [x] They are written in `tools/make_fighters.py`, one line per move. Run it after a change, then `tests/accept.tscn`.
 - [x] Seven new models went through `tools/rig/rerig.py` (arms, fists, holes).
 - [x] Roster screen: five across, three down, no scrolling.
-- [ ] Music in the game, fighter quotes
+- [ ] Music in the game
+
+## v1.4 (2027-01-01)
+- [x] 68 spoken lines with the cloned voices of My Echo Vision, free: an entrance, two wins and a big move for all fifteen fighters, and a threat for all eight bosses. Text and voice choice in `tools/voice/lines.json`, made by `tools/voice/make.py`.
 
 ## v1.3 (2027-01-01)
 - [x] New sounds (ElevenLabs, 57 files `fight_*`, plus 5 from Cross Collision): kicks, punches, swings, grabs, falls, slams, steel walls, crates, windows, parries, finishing blow, bell, footsteps. List in `data/sounds.json`.

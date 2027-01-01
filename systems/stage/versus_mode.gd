@@ -64,5 +64,5 @@ func _round_over(w: int, text: String) -> void:
 	if state != "fight": return
 	state = "end"; _t = 0.0; winner = w; wins[w] += 1; battle.time_scale_frames = 60
 	var f: Fighter = [player, foe][w]; perfect = f.hp >= f.max_hp
-	player.controllable = false; foe.controllable = false; foe.brain.awake = false; Sfx.play("bossdown")
+	player.controllable = false; foe.controllable = false; foe.brain.awake = false; Sfx.play("bossdown"); get_tree().create_timer(1.6).timeout.connect(func() -> void: Sfx.say(str(f.data.get("id", "")) + ["_win", "_win2"].pick_random(), true))
 	if hud: hud.banner(text, "PERFECT" if perfect else f.data.name + " takes the round", 2.6)

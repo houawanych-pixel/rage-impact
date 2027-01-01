@@ -61,6 +61,12 @@ func _ready() -> void:
 		arena("mambo", 1.5); b.versus = true; var cm := ForceCamera.new(); add_child(cm); cm.battle = b; b.cam = cm; cm.versus = true; a.global_position = Vector3(sd * .8, 0, 0); v.global_position = Vector3(-sd * .8, 0, 0); a.heading = -sd * PI / 2
 		var pi := PlayerInput.new(); var tp := TouchPad.new(); pi.battle = b; pi.touch = tp; cm.yaw = 0; tp.stick = Vector2(sd * .7, -.7); pi.poll(a); check(a.pad.rel == "f" and a.pad.crouch, "diagonal down + towards from side %s gives %s" % [sd, a.pad.dir_name()])
 		tp.stick = Vector2(-sd, 0); pi.poll(a); check(a.pad.rel == "b" and not a.pad.crouch, "away from side %s" % sd); tp.free(); b.versus = false; b.cam = null; cm.queue_free()
+	print("1d. Everyone has a voice")
+	for c: String in Lib.chars:
+		for k: String in ["intro", "win", "win2", "big"]: check(ResourceLoader.exists("res://assets/voice/%s_%s.mp3" % [c, k]), "%s has no line %s" % [c, k])
+	for st: String in Lib.stages:
+		for e: Dictionary in Lib.stages[st].get("encounters", []):
+			if e.get("boss", false): check(ResourceLoader.exists("res://assets/voice/boss_%s.mp3" % e.waves[0][0]), "boss %s has no line" % e.waves[0][0])
 	print("2. Commands reach the right move through the controls")
 	for c: String in Lib.chars:
 		for m: Dictionary in Lib.move_list(c):

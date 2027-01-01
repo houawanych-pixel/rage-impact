@@ -34,6 +34,15 @@ func play(n: String, at := Vector3.INF, tune := 1.0) -> void:
 	else:
 		var p := _p3[_i % _p3.size()]; p.stream = b.files.pick_random(); p.volume_db = b.db; p.pitch_scale = pitch; p.global_position = at; p.play()
 
+## A spoken line from assets/voice (made by tools/voice/make.py). One at a time: a new line waits its turn or is skipped.
+var _say := AudioStreamPlayer.new()
+var said := ""
+func say(n: String, over := false) -> bool:
+	var p := "res://assets/voice/%s.mp3" % n
+	if not ResourceLoader.exists(p) or (_say.playing and not over): return false
+	if not _say.is_inside_tree(): _say.bus = "SFX"; add_child(_say)
+	_say.stream = load(p); _say.volume_db = 2.0; _say.play(); said = n; return true
+
 ## Cross-fades to a music category (assets/music/<category>*.mp3|ogg). Silent until tracks are added.
 func music(cat: String) -> void:
 	if cat == _track: return
