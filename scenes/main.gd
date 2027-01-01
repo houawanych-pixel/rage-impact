@@ -213,7 +213,24 @@ func results(r: Dictionary) -> void:
 		for q: Array in [["Fighting", r.base], ["Stage bonus", r.clear], ["Health bonus", r.health]]: v.add_child(UI.label("%s   %d" % q, 22))
 	v.add_child(UI.label("Score   %06d" % int(r.score), 34, Color("#9db8ff"), 800)); v.add_child(UI.label("Time   %d:%02d" % [int(r.time) / 60, int(r.time) % 60], 22))
 	v.add_child(UI.label("Defeated %d    Best combo %d    Throws %d    Counters %d" % [r.stats.kos, r.stats.max_combo, r.stats.throws, r.stats.counters], 20, UI.DIM))
-	var b := UI.button("Play again", play_force); v.add_child(b); v.add_child(UI.button("Choose another fighter", func() -> void: select("force"))); v.add_child(UI.button("Main menu", menu)); b.grab_focus()
+	var next := _after_stage(Game.stage) if r.cleared else ""; var b: Button
+	if next != "":      # straight on to the next stage, with a few seconds to look at the score
+		b = UI.button("", func() -> void: _go_on(next)); v.add_child(b); var left := [7]; var d: Dictionary = Lib.stages[next]
+		var say := func() -> void: b.text = "Next: Stage %d   %s   (%d)" % [d.number, d.name, left[0]]
+		say.call(); var t := Timer.new(); t.wait_time = 1.0; t.autostart = true; b.add_child(t)
+		t.timeout.connect(func() -> void:
+			left[0] -= 1
+			if left[0] <= 0: t.stop(); _go_on(next)
+			else: say.call())
+		v.add_child(UI.button("Wait here", func() -> void: t.stop(); b.text = "Next: Stage %d   %s" % [d.number, d.name], 18))
+	elif r.cleared: v.add_child(UI.label("That was the last one. You beat the whole game!", 24, UI.ACC, 800))
+	var again := UI.button("Play again", play_force); v.add_child(again); v.add_child(UI.button("Choose another fighter", func() -> void: select("force"))); v.add_child(UI.button("Main menu", menu))
+	if b == null: b = again
+	b.grab_focus()
+
+func _after_stage(id: String) -> String:
+	var ids := _stage_ids(); var i := ids.find(id); return ids[i + 1] if i >= 0 and i + 1 < ids.size() else ""
+func _go_on(id: String) -> void: Game.stage = id; _stage_set = true; play_force()
 
 func _toggle() -> void:
 	if paused: resume()

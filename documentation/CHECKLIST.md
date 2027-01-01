@@ -42,6 +42,10 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v1.1 (2027-01-01)
+- [x] Aurora: tap her and the icon turns red and listens while the fight goes on, answers come as voice and a small caption. Tap again to stop. Hold her, or say "open the big chat", for the full screen. Shared file `aurora.js` v2.0, switched on by `live` in `guide.js`.
+- [x] After a won stage the next one starts by itself after 7 seconds (`tests/next.tscn`).
+
 ## v1.0 (2027-01-01)
 - [x] Eight stages. New: Storm Harbor (6) and Frost Ridge (7), each with its own rooms, enemies and boss (Captain Riptide, Whiteout), made from models already in the game. Jade Palace is now the last stage (8); its id is unchanged, so saves keep working.
 - [x] Scenery in `systems/stage/storms.gd`, plans in `tools/make_stages.py`, surfaces (snow, ice, ship steel, deck) painted by `tools/make_surfaces.py`. Snowfall, sea, snowy peaks and northern lights. New breakables: fish basket, ice crystal, lab tube, snowman.

@@ -2,7 +2,7 @@
 // What's going on in the game comes from systems/aurora_link.gd as window.RAGE.
 (() => {
 'use strict';
-const TEST = window.top === window, VER = 'v1.0';                              // guide only for players inside GameTapGo. Set TEST to false for launch, then she's only the guide everywhere
+const TEST = window.top === window, VER = 'v1.1';                              // guide only for players inside GameTapGo. Set TEST to false for launch, then she's only the guide everywhere
 if (!window.AURORA) return;
 const now = () => window.RAGE || { screen: 'loading', buttons: [] }, tell = q => (window.RAGE_DO = window.RAGE_DO || []).push(q);
 const FACTS = `Rage Impact. A 3D martial arts game where one fighter walks into a base and beats everyone inside. This is Hova's game, part of Hova Matrix, and an early test build that is still growing.
@@ -15,6 +15,7 @@ Versus. One on one, best of three rounds, 60 seconds each, seen from the side. P
 Chain throws. Granite and Tether are the grapplers. After a throw lands, press two attack buttons together again during the throw and they go straight into the next throw.
 Losing. You go down when your health is empty or the clock hits zero. You can continue a limited number of times, and each one costs some score. After that it's game over.
 The clock. It only runs during a fight. Every enemy you beat adds seconds, tougher enemies add more, and new waves add ten.
+Next stage. When you beat a stage the next one starts by itself after a few seconds. Tap Wait here if you want to stay on the score.
 Opening screen. The roster. Tap a fighter, then the big green START. Force Mode, Versus and Training are the three tabs above the fighters. In Versus the green button says NEXT, then you pick the opponent. The button above START shows the stage and lets you change it and the difficulty.
 Buttons on a phone. The stick on the left moves you. On the right are two straight rows. Top row: Light, Medium and Hard punch, then Grab. Bottom row: Light, Medium and Hard kick, then Guard. Light is blue and fast, Medium is yellow, Hard is red, slower and hurts most. In move lists LP and MP are light and medium punch, LK and MK are light and medium kick. Hold Guard and press an attack for its ducking version: Guard and Hard punch is the rising uppercut for most fighters, Guard and Hard kick is a sweep. Duck and Jump buttons show in Training, for the lessons that need them.
 Buttons on a keyboard. W A S D moves. U, I and P are light, medium and hard punch. J, K and semicolon are light, medium and hard kick. L guards, O grabs, Space ducks, F jumps, Shift runs, Tab swaps target and Escape pauses. You can change them in Options.
@@ -31,12 +32,14 @@ Food and items. Rice balls, noodles and full meals give health back. The charge 
 Fighters. Mambo Knuckles does karate and kung fu and is balanced. Jin Hua does taekwondo: fast kicks and long chains, but the least health. Thunderclap Rhee is a boxer with punch combinations and body shots. Brick Sunday is a slow, huge wrestler with five throws. Granite is the biggest, with seven throws and the most health. Tether is a fast lucha and judo grappler with six throws.
 Enemies. Gate Trainees are the weakest, then Gate Troopers, then the red Gate Experts. Gate Crushers are big and tough. Drakus is the boss, and he gets harder in his second phase.
 Enemies in Stage 2. Line Raiders are the weakest, the reddish Line Enforcers hit harder, Night Duelists in dark armor kick fast, and the Iron Railbreaker is a big machine in the depot. The Conductor wears a long purple coat, kicks fast and can catch your attack and throw you, so mix in grabs and low kicks.
-Enemies in Stages 4 to 6. Neon Punks, Stokers and Jade Guards are the weakest. Bouncers, Neon Blades, Slag Runners, Welders, Jade Dancers and Palace Monks are quicker. The Doorman, Slag Crusher and Jade Golem are huge and throw you.
+Enemies in Stages 6 and 7. Deckhands and Snow Scouts are the weakest. Smugglers, Harpooners, Ice Rangers and Frost Stalkers are quicker. The Anchor Man, Lab Sentinel and Ridge Giant are huge. Captain Riptide and Whiteout are the bosses.
+Enemies in Stages 4, 5 and 8. Neon Punks, Stokers and Jade Guards are the weakest. Bouncers, Neon Blades, Slag Runners, Welders, Jade Dancers and Palace Monks are quicker. The Doorman, Slag Crusher and Jade Golem are huge and throw you.
 Enemies in Stage 3. Mountain Brawlers are the weakest, Temple Guards block a lot so throw them, Crimson Adepts kick fast, and the Stone Warden is huge and throws you. Abbot Inkwell can catch your punches and turn them into a throw.
 Difficulty. Easy, Normal or Hard, on the stage screen, behind the button above START. It changes how hard enemies hit, their health, and how many attack at once.
 Rank. At the end you get D, C, B, A or S from your score. Throws, big combos and health left over all add up.
 Training. Pick a move and it shows you the buttons, plays it for you, and tells you when you got it right. There are combo lessons too.
 Move Editor. Load a motion file, BVH, GLB or FBX, for example from Hova clip2motion, set when it hits and how hard, and use it as a move in the game. Your moves are saved in this browser.
+Talking to Aurora. Tap her icon and it turns red: she is listening, and the fight goes on while you talk. Tap it again to stop. Hold it down, or say open the big chat, to bring her up full size. You can drag the icon anywhere.
 Move list. Press the pause button at the top right to see all your fighter's moves.
 Slow or choppy. In Options, turn 3D sharpness down and shadows off. Hold the phone sideways.
 Not made yet. Music, voices, playing against a friend, more fighters are still coming.`;
@@ -83,7 +86,7 @@ if (!window.SOUND) window.SOUND = { duck: on => tell({ do: 'duck', on }) };
 const ready = setInterval(() => {                                               // she comes in once the game is on the screen
   if (document.getElementById('l') || now().screen === 'loading') return; clearInterval(ready);
   AURORA.start({ id: 'rage-impact', game: 'Rage Impact', version: VER, test: TEST, persona: 'You are the fighter’s corner coach. You are warm, calm and quick, with a little humor.', spot: () => /force|versus|training/.test(now().screen) ? [0, .32] : [.98, .2],
-    welcome: 'Hi, I’m Aurora. Want me to teach you to fight?', hello: 'Hi, I’m Aurora. The fight waits while we talk. Ask me anything, about the game or not.', facts: () => FACTS, state, coach, finish, extra, code, ask: ['How do I block?', 'Who should I pick?'],
+    welcome: 'Hi, I’m Aurora. Want me to teach you to fight?', live: on => document.getElementById('canvas').focus({ preventScroll: true }), hello: 'Hi, I’m Aurora. Ask me anything, about the game or not.', facts: () => FACTS, state, coach, finish, extra, code, ask: ['How do I block?', 'Who should I pick?'],
     opened: () => tell({ do: 'pause', on: true }), closed: () => { tell({ do: 'pause', on: false }); document.getElementById('canvas').focus(); } });
 }, 300);
 })();
