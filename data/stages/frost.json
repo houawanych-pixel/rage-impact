@@ -1,0 +1,692 @@
+{
+ "id": "frost",
+ "name": "Frost Ridge",
+ "number": 7,
+ "boss": "whiteout",
+ "boss_title": "sleeper under the ice",
+ "backdrop": "icepeaks",
+ "air": "snow",
+ "intro": "Something woke up in the ice lab. Climb the ridge and find it.",
+ "start": [
+  0,
+  3.4,
+  0
+ ],
+ "theme": {
+  "sky": "#070f28",
+  "horizon": "#35528a",
+  "ambient": "#9fb4dc",
+  "ambient_power": 0.5,
+  "fog": "#3a5078",
+  "fog_density": 0.006,
+  "sun": "#c4d8ff",
+  "sun_power": 0.45,
+  "sun_angle": [
+   -42,
+   140
+  ]
+ },
+ "rooms": [
+  {
+   "id": "trail",
+   "rect": [
+    -7,
+    0,
+    14,
+    24
+   ],
+   "wall": "icecliff",
+   "floor": "snow",
+   "ceiling": "concrete",
+   "light": "#ffb060",
+   "props": "snowtrail",
+   "h": 5.0,
+   "sides": {
+    "x+": "snowbank"
+   },
+   "sky": true,
+   "rise": [
+    [
+     0,
+     0
+    ],
+    [
+     6,
+     0
+    ],
+    [
+     18,
+     2.4
+    ],
+    [
+     24,
+     2.4
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "airlock",
+   "rect": [
+    -4.5,
+    25,
+    9,
+    10
+   ],
+   "wall": "lab",
+   "floor": "rubber",
+   "ceiling": "col:#6a7784",
+   "light": "#cfeaff",
+   "props": "airlock",
+   "h": 4.2,
+   "y": 2.4
+  },
+  {
+   "id": "lab",
+   "rect": [
+    -9,
+    36,
+    18,
+    18
+   ],
+   "wall": "lab",
+   "floor": "terrazzo",
+   "ceiling": "col:#6a7784",
+   "light": "#dff2ff",
+   "props": "cryolab",
+   "h": 5.0,
+   "y": 2.4
+  },
+  {
+   "id": "core",
+   "rect": [
+    10,
+    38,
+    16,
+    14
+   ],
+   "wall": "lab",
+   "floor": "plate",
+   "ceiling": "col:#5a6672",
+   "light": "#8fe8ff",
+   "props": "reactor",
+   "h": 5.4,
+   "stairs": "plate",
+   "nose": "glow:#58d8ff",
+   "rise": [
+    [
+     10,
+     2.4
+    ],
+    [
+     13,
+     2.4
+    ],
+    [
+     15.6,
+     1.2,
+     "s"
+    ],
+    [
+     26,
+     1.2
+    ]
+   ],
+   "rise_axis": "x"
+  },
+  {
+   "id": "cave",
+   "rect": [
+    13,
+    53,
+    12,
+    25
+   ],
+   "wall": "icecave",
+   "floor": "snow",
+   "ceiling": "ice",
+   "light": "#8fd8ff",
+   "props": "icetunnel",
+   "h": 5.6,
+   "rise": [
+    [
+     53,
+     1.2
+    ],
+    [
+     57,
+     1.2
+    ],
+    [
+     71,
+     -2.4
+    ],
+    [
+     78,
+     -2.4
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "lake",
+   "rect": [
+    7,
+    79,
+    24,
+    25
+   ],
+   "wall": "snowbank",
+   "floor": "ice",
+   "ceiling": "concrete",
+   "light": "#cfeaff",
+   "props": "frozenlake",
+   "h": 6.0,
+   "sky": true,
+   "rise": [
+    [
+     79,
+     -2.4
+    ],
+    [
+     82,
+     -2.4
+    ],
+    [
+     84.6,
+     -3.1
+    ],
+    [
+     104,
+     -3.1
+    ]
+   ],
+   "rise_axis": "z"
+  }
+ ],
+ "doors": [
+  {
+   "at": [
+    0,
+    24.5
+   ],
+   "yaw": 0,
+   "w": 3.6,
+   "gate": "trail",
+   "h": 5.2,
+   "mats": [
+    "steel",
+    "col:#5a6874",
+    "rock"
+   ]
+  },
+  {
+   "at": [
+    0,
+    35.5
+   ],
+   "yaw": 0,
+   "w": 3.6,
+   "gate": "airlock",
+   "h": 4.9,
+   "mats": [
+    "glow:#58d8ff",
+    "col:#5a6874",
+    "col:#74828f"
+   ]
+  },
+  {
+   "at": [
+    9.5,
+    45
+   ],
+   "yaw": 90,
+   "w": 4.2,
+   "gate": "lab",
+   "h": 5.4,
+   "mats": [
+    "glow:#58d8ff",
+    "col:#5a6874",
+    "col:#74828f"
+   ],
+   "window": true
+  },
+  {
+   "at": [
+    19,
+    52.5
+   ],
+   "yaw": 0,
+   "w": 3.8,
+   "gate": "core",
+   "h": 5.6,
+   "mats": [
+    "glow:#58d8ff",
+    "col:#5a6874",
+    "col:#74828f"
+   ]
+  },
+  {
+   "at": [
+    19,
+    78.5
+   ],
+   "yaw": 0,
+   "w": 4.4,
+   "gate": "cave",
+   "h": 5.4,
+   "mats": [
+    "ice",
+    "ice",
+    "ice"
+   ]
+  }
+ ],
+ "path": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   45
+  ],
+  [
+   19,
+   45
+  ],
+  [
+   19,
+   104
+  ]
+ ],
+ "encounters": [
+  {
+   "room": "trail",
+   "trigger": 5.5,
+   "waves": [
+    [
+     "scout",
+     "scout"
+    ],
+    [
+     "scout",
+     "scout",
+     "scout"
+    ]
+   ]
+  },
+  {
+   "room": "trail",
+   "trigger": 15,
+   "waves": [
+    [
+     "ranger",
+     "scout"
+    ],
+    [
+     "stalker",
+     "scout"
+    ]
+   ]
+  },
+  {
+   "room": "airlock",
+   "trigger": 27.5,
+   "waves": [
+    [
+     "ranger",
+     "scout"
+    ]
+   ]
+  },
+  {
+   "room": "lab",
+   "trigger": 39,
+   "waves": [
+    [
+     "stalker",
+     "scout"
+    ],
+    [
+     "ranger",
+     "ranger"
+    ],
+    [
+     "sentinel"
+    ]
+   ]
+  },
+  {
+   "room": "core",
+   "trigger": 13,
+   "waves": [
+    [
+     "stalker",
+     "ranger"
+    ],
+    [
+     "sentinel",
+     "scout"
+    ]
+   ],
+   "axis": "x"
+  },
+  {
+   "room": "cave",
+   "trigger": 58,
+   "waves": [
+    [
+     "stalker",
+     "scout"
+    ],
+    [
+     "ranger",
+     "stalker"
+    ]
+   ]
+  },
+  {
+   "room": "cave",
+   "trigger": 70,
+   "waves": [
+    [
+     "yeti",
+     "scout"
+    ]
+   ]
+  },
+  {
+   "room": "lake",
+   "trigger": 83.5,
+   "waves": [
+    [
+     "whiteout"
+    ]
+   ],
+   "boss": true,
+   "seal": "cave"
+  }
+ ],
+ "items": [
+  {
+   "item": "rice",
+   "at": [
+    4.4,
+    7.4
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    -4.6,
+    22
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    3.2,
+    33.6
+   ]
+  },
+  {
+   "item": "drink",
+   "at": [
+    -6.6,
+    51
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    7.2,
+    51.6
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    24,
+    50
+   ]
+  },
+  {
+   "item": "medal",
+   "at": [
+    11.4,
+    39.4
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    15.6,
+    62
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    22.6,
+    76
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    9.6,
+    84
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    28.2,
+    86
+   ]
+  }
+ ],
+ "breaks": [
+  [
+   "snowman",
+   3.4,
+   6.4
+  ],
+  [
+   "crate",
+   -3.6,
+   9.6,
+   15
+  ],
+  [
+   "crate",
+   3.6,
+   15.6,
+   -10
+  ],
+  [
+   "ice",
+   4.2,
+   20.4
+  ],
+  [
+   "snowman",
+   -3.0,
+   21.4,
+   20
+  ],
+  [
+   "barrel",
+   4.9,
+   4.0
+  ],
+  [
+   "crate",
+   -2.8,
+   33.6,
+   8
+  ],
+  [
+   "tube",
+   -3.4,
+   38.4
+  ],
+  [
+   "tube",
+   3.4,
+   38.4
+  ],
+  [
+   "table",
+   -2.6,
+   43.0,
+   90
+  ],
+  [
+   "table",
+   2.6,
+   47.6,
+   90
+  ],
+  [
+   "tube",
+   -4.6,
+   48.4
+  ],
+  [
+   "glass",
+   -2.4,
+   51.6,
+   0
+  ],
+  [
+   "tube",
+   5.0,
+   51.6
+  ],
+  [
+   "tube",
+   5.2,
+   42.0
+  ],
+  [
+   "tube",
+   12.0,
+   50.4
+  ],
+  [
+   "crate",
+   22.6,
+   50.2,
+   12
+  ],
+  [
+   "drum",
+   15.2,
+   39.6
+  ],
+  [
+   "tube",
+   23.4,
+   46.6
+  ],
+  [
+   "drum",
+   16.6,
+   50.6
+  ],
+  [
+   "ice",
+   21.6,
+   59.0
+  ],
+  [
+   "ice",
+   16.4,
+   65.4,
+   40
+  ],
+  [
+   "crate",
+   22.4,
+   68.4,
+   15
+  ],
+  [
+   "ice",
+   21.8,
+   73.6,
+   70
+  ],
+  [
+   "barrel",
+   15.4,
+   74.6
+  ],
+  [
+   "ice",
+   12.4,
+   86.4,
+   30
+  ],
+  [
+   "ice",
+   25.8,
+   86.0,
+   80
+  ],
+  [
+   "snowman",
+   27.6,
+   82.0
+  ],
+  [
+   "ice",
+   11.6,
+   93.0,
+   10
+  ],
+  [
+   "ice",
+   26.6,
+   93.6,
+   50
+  ]
+ ],
+ "zones": {
+  "trail": [
+   "trail",
+   "airlock"
+  ],
+  "airlock": [
+   "trail",
+   "airlock",
+   "lab"
+  ],
+  "lab": [
+   "airlock",
+   "lab",
+   "core"
+  ],
+  "core": [
+   "lab",
+   "core",
+   "cave"
+  ],
+  "cave": [
+   "core",
+   "cave",
+   "lake"
+  ],
+  "lake": [
+   "cave",
+   "lake"
+  ]
+ },
+ "rain_rooms": [
+  "trail",
+  "lake"
+ ],
+ "crates": []
+}

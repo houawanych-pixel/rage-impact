@@ -42,6 +42,11 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v1.0 (2027-01-01)
+- [x] Eight stages. New: Storm Harbor (6) and Frost Ridge (7), each with its own rooms, enemies and boss (Captain Riptide, Whiteout), made from models already in the game. Jade Palace is now the last stage (8); its id is unchanged, so saves keep working.
+- [x] Scenery in `systems/stage/storms.gd`, plans in `tools/make_stages.py`, surfaces (snow, ice, ship steel, deck) painted by `tools/make_surfaces.py`. Snowfall, sea, snowy peaks and northern lights. New breakables: fish basket, ice crystal, lab tube, snowman.
+- Test player on Normal: both new stages cleared by all 6 fighters, camera never outside the walls. Not tried on a real phone yet.
+
 ## v0.9 (2026-12-31)
 - [x] Granite and Brick brought to human proportions (`tools/rig/proportion.py`, run once right after rerig.py). Granite: arm .58 to .45 of his height, hand .20 to .13, foot .27 to .22. Brick: arm .53 to .46, hand .17 to .13. The other fighters were already in the normal range.
 

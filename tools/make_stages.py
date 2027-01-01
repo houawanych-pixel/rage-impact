@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes stages 4 to 6 and their enemies. Edit the plans here and run it again.
+"""Writes stages 4 to 8 and their enemies. Edit the plans here and run it again.
 A room: id, rect [x, z, wide, deep], wall, floor, light, props, ceiling height, then either a floor height or a list of
 [place, height] points along the way in; a third value "s" makes that stretch a flight of stairs."""
 import json
@@ -77,7 +77,7 @@ stage(id="depths", name="Iron Depths", number=5, boss="furnace", boss_title="hea
     ["crate", 27.4, 60.4, 10], ["drum", 41.2, 60.6], ["barrel", 40.4, 60.0]])
 
 J = ["col:#7a2318", "wood", "wood"]
-stage(id="palace", name="Jade Palace", number=6, boss="unbound", boss_title="on the jade throne", backdrop="peaks", air="petals",
+stage(id="palace", name="Jade Palace", number=8, boss="unbound", boss_title="on the jade throne", backdrop="peaks", air="petals",
   intro="Climb the grand stair. He is waiting on the throne.", start=[0, 4.4, 0],
   theme=dict(sky="#2a3458", horizon="#e8a070", ambient="#b4aab8", ambient_power=.58, fog="#8a6a70", fog_density=.004, sun="#ffdcb8", sun_power=.9, sun_angle=[-38, 150]),
   rooms=[
@@ -104,6 +104,62 @@ stage(id="palace", name="Jade Palace", number=6, boss="unbound", boss_title="on 
     ["case", -3.6, 88.6, 0], ["case", 3.6, 88.6, 0], ["case", 0, 92.4, 90], ["vase", -6.8, 91.8], ["vase", 6.8, 91.8], ["glass", -5.8, 85.6, 0],
     ["statue", -4.2, 108.6], ["statue", 4.2, 108.6], ["vase", -8.8, 104.0], ["vase", 8.8, 104.0]])
 
+H = ["steel", "hull", "hull"]; W = ["hazard", "steel", "trainmetal"]
+stage(id="harbor", name="Storm Harbor", number=6, boss="riptide", boss_title="terror of the docks", backdrop="sea", air="rain",
+  intro="A freighter leaves with the tide. Get aboard before it does.", start=[0, 3.4, 0],
+  theme=dict(sky="#0a1420", horizon="#2f4a5c", ambient="#9fb4c8", ambient_power=.58, fog="#1c2c3a", fog_density=.009, sun="#bcd4ff", sun_power=.55, sun_angle=[-54, -40]),
+  rooms=[
+    room("pier", [-7, 0, 14, 24], "depot", "concrete", "#ffc47a", "pier", 6.4, 0, sky=True, sides={"x+": "quay", "z-": "quay"}, skirt=False),
+    room("market", [-8, 25, 16, 16], "depot", "terrazzo", "#ffdca8", "fishhall", 5.6, 0, ceiling="trainmetal"),
+    room("gangway", [-4, 42, 8, 20], "gangway", "plate", "#ffb04a", "gangway", 6.0, [[42, 0], [45, 0], [58.5, 3.2], [62, 3.2]], sky=True),
+    room("hold", [-10, 63, 20, 21], "bulkhead", "deck", "#ffd8a0", "hold", 6.2, [[63, 3.2], [67, 3.2], [71.4, .8, "s"], [84, .8]], ceiling="hull", stairs="deck", nose="hazard"),
+    room("engine", [-8, 85, 16, 16], "bulkhead", "plate", "#ffb060", "engineroom", 5.2, .8, ceiling="hull"),
+    room("companion", [-4.5, 102, 9, 19], "bulkhead", "rubber", "#ffd8a0", "companionway", 4.6, [[102, .8], [105, .8], [110, 3.0, "s"], [113, 3.0], [118, 5.2, "s"], [121, 5.2]], ceiling="hull", nose="col:#d8a326"),
+    room("deck", [-11, 122, 22, 25], "bulwark", "deck", "#ffd8a0", "shipdeck", 6.0, 5.2, sky=True)],
+  doors=[door([0, 24.5], 4.0, "pier", 6.0, W), door([0, 41.5], 4.4, "market", 5.6, W, window=True), door([0, 62.5], 3.6, "gangway", 4.2, H), door([0, 84.5], 4.0, "hold", 6.2, H), door([0, 101.5], 3.6, "engine", 5.2, H), door([0, 121.5], 4.2, "companion", 4.6, H)],
+  path=[[0, 0], [0, 147]],
+  encounters=[
+    fight("pier", 5.5, ["deckhand", "deckhand"], ["deckhand", "smuggler"]), fight("pier", 15, ["smuggler", "deckhand"], ["harpooner", "deckhand"]),
+    fight("market", 28, ["harpooner", "deckhand"], ["smuggler", "smuggler", "deckhand"]),
+    fight("gangway", 47, ["deckhand", "deckhand"], ["harpooner", "smuggler"]),
+    fight("hold", 65, ["smuggler", "deckhand"], ["anchor", "deckhand"], ["harpooner", "harpooner"]),
+    fight("engine", 88, ["harpooner", "smuggler"], ["anchor", "smuggler"]),
+    fight("companion", 106, ["deckhand", "smuggler"], ["harpooner", "smuggler"]),
+    fight("deck", 126, ["riptide"], boss=True, seal="companion")],
+  items=[("rice", 4.6, 7), ("noodles", 4.8, 21.6), ("noodles", -2.6, 38.6), ("drink", 3.0, 39), ("noodles", -2.6, 60), ("medal", 8.6, 82.6), ("feast", -6.6, 76.4), ("noodles", 2.6, 99.4), ("noodles", -3.2, 111.6), ("feast", 3.2, 119.8), ("noodles", -8.6, 128), ("feast", 8.8, 136)],
+  breaks=[["barrel", 3.4, 6.2], ["barrel", 4.2, 6.6], ["crate", -3.0, 8.9, 12], ["basket", 4.6, 13.4, 20], ["drum", 3.9, 18.2], ["crate", -4.9, 21.6, 30], ["sign", 2.9, 22.6, -15],
+    ["basket", -3.6, 30.4, 15], ["basket", 3.6, 33.6, -20], ["barrel", -3.4, 36.8], ["table", 0, 32.6, 90], ["basket", 4.0, 27.2, 40],
+    ["crate", -3.0, 44.2, 10], ["barrel", 3.0, 52.4], ["drum", -3.1, 58.8], ["crate", -4.0, 74.0, 15], ["crate", -3.2, 74.5, -10], ["barrel", 4.6, 73.8], ["barrel", 5.3, 74.4], ["drum", 0.4, 82.0], ["crate", 4.2, 65.2, 15],
+    ["drum", -2.8, 87.2], ["drum", 2.9, 92.6], ["glass", -2.0, 97.6, 0], ["barrel", -6.4, 99.2], ["crate", 3.3, 103.6, 8], ["drum", 3.3, 111.8], ["barrel", -3.3, 119.6],
+    ["crate", -8.6, 131.2, 20], ["crate", -8.0, 132.2, -12], ["barrel", 8.6, 130.6], ["drum", 8.2, 140.0], ["barrel", -4.2, 144.6], ["crate", 4.4, 144.8, 12]])
+
+I = ["steel", "col:#5a6874", "rock"]; A = ["glow:#58d8ff", "col:#5a6874", "col:#74828f"]
+stage(id="frost", name="Frost Ridge", number=7, boss="whiteout", boss_title="sleeper under the ice", backdrop="icepeaks", air="snow",
+  intro="Something woke up in the ice lab. Climb the ridge and find it.", start=[0, 3.4, 0],
+  theme=dict(sky="#070f28", horizon="#35528a", ambient="#9fb4dc", ambient_power=.5, fog="#3a5078", fog_density=.006, sun="#c4d8ff", sun_power=.45, sun_angle=[-42, 140]),
+  rooms=[
+    room("trail", [-7, 0, 14, 24], "icecliff", "snow", "#ffb060", "snowtrail", 5.0, [[0, 0], [6, 0], [18, 2.4], [24, 2.4]], sky=True, sides={"x+": "snowbank"}),
+    room("airlock", [-4.5, 25, 9, 10], "lab", "rubber", "#cfeaff", "airlock", 4.2, 2.4, ceiling="col:#6a7784"),
+    room("lab", [-9, 36, 18, 18], "lab", "terrazzo", "#dff2ff", "cryolab", 5.0, 2.4, ceiling="col:#6a7784"),
+    room("core", [10, 38, 16, 14], "lab", "plate", "#8fe8ff", "reactor", 5.4, [[10, 2.4], [13, 2.4], [15.6, 1.2, "s"], [26, 1.2]], ceiling="col:#5a6672", axis="x", stairs="plate", nose="glow:#58d8ff"),
+    room("cave", [13, 53, 12, 25], "icecave", "snow", "#8fd8ff", "icetunnel", 5.6, [[53, 1.2], [57, 1.2], [71, -2.4], [78, -2.4]], ceiling="ice"),
+    room("lake", [7, 79, 24, 25], "snowbank", "ice", "#cfeaff", "frozenlake", 6.0, [[79, -2.4], [82, -2.4], [84.6, -3.1], [104, -3.1]], sky=True)],
+  doors=[door([0, 24.5], 3.6, "trail", 5.2, I), door([0, 35.5], 3.6, "airlock", 4.9, A), door([9.5, 45], 4.2, "lab", 5.4, A, yaw=90, window=True), door([19, 52.5], 3.8, "core", 5.6, A), door([19, 78.5], 4.4, "cave", 5.4, ["ice", "ice", "ice"])],
+  path=[[0, 0], [0, 45], [19, 45], [19, 104]],
+  encounters=[
+    fight("trail", 5.5, ["scout", "scout"], ["scout", "scout", "scout"]), fight("trail", 15, ["ranger", "scout"], ["stalker", "scout"]),
+    fight("airlock", 27.5, ["ranger", "scout"]),
+    fight("lab", 39, ["stalker", "scout"], ["ranger", "ranger"], ["sentinel"]),
+    fight("core", 13, ["stalker", "ranger"], ["sentinel", "scout"], axis="x"),
+    fight("cave", 58, ["stalker", "scout"], ["ranger", "stalker"]), fight("cave", 70, ["yeti", "scout"]),
+    fight("lake", 83.5, ["whiteout"], boss=True, seal="cave")],
+  items=[("rice", 4.4, 7.4), ("noodles", -4.6, 22), ("noodles", 3.2, 33.6), ("drink", -6.6, 51), ("feast", 7.2, 51.6), ("noodles", 24, 50), ("medal", 11.4, 39.4), ("noodles", 15.6, 62), ("feast", 22.6, 76), ("noodles", 9.6, 84), ("feast", 28.2, 86)],
+  breaks=[["snowman", 3.4, 6.4], ["crate", -3.6, 9.6, 15], ["crate", 3.6, 15.6, -10], ["ice", 4.2, 20.4], ["snowman", -3.0, 21.4, 20], ["barrel", 4.9, 4.0],
+    ["crate", -2.8, 33.6, 8], ["tube", -3.4, 38.4], ["tube", 3.4, 38.4], ["table", -2.6, 43.0, 90], ["table", 2.6, 47.6, 90], ["tube", -4.6, 48.4], ["glass", -2.4, 51.6, 0], ["tube", 5.0, 51.6], ["tube", 5.2, 42.0],
+    ["tube", 12.0, 50.4], ["crate", 22.6, 50.2, 12], ["drum", 15.2, 39.6], ["tube", 23.4, 46.6], ["drum", 16.6, 50.6],
+    ["ice", 21.6, 59.0], ["ice", 16.4, 65.4, 40], ["crate", 22.4, 68.4, 15], ["ice", 21.8, 73.6, 70], ["barrel", 15.4, 74.6],
+    ["ice", 12.4, 86.4, 30], ["ice", 25.8, 86.0, 80], ["snowman", 27.6, 82.0], ["ice", 11.6, 93.0, 10], ["ice", 26.6, 93.6, 50]])
+
 base = {e["id"]: e for f in ("blackgate", "blackline", "crimson") for e in json.load(open(f"data/enemies/{f}.json"))["enemies"]}
 def foe(like, id, name, model, **k):
     e = json.loads(json.dumps(base[like])); e.setdefault("moves", like); e.pop("tint", None); e.pop("hide", None); e.update(id=id, name=name, model=model, **k); return e
@@ -116,3 +172,9 @@ json.dump({"enemies": [
 json.dump({"enemies": [
   foe("brawler", "jadeguard", "Jade Guard", "dao", tint="#a8f0c8", hp=36, height=1.84), foe("duelist", "dancer", "Jade Dancer", "vesper", tint="#b8ffd8", bright=1.1, height=1.78, hp=40, power=.7), foe("adept", "monk", "Palace Monk", "inkwell", tint="#e8ffe8", bright=.95, height=1.8, hp=44, power=.68),
   foe("warden", "golem", "Jade Golem", "granite", tint="#8fe8b8", height=2.2, hp=130, power=.68), foe("drakus", "unbound", "Drakus Unbound", "drakus", tint="#b8ffcf", bright=2.0, height=2.1, hp=280, power=.85)]}, open("data/enemies/palace.json", "w"), indent=1)
+json.dump({"enemies": [
+  foe("brawler", "deckhand", "Deckhand", "lucky", tint="#8fb4d8", hp=33, height=1.8), foe("templeguard", "smuggler", "Smuggler", "badger", tint="#8fd8c8", hp=48, height=1.84, power=.74), foe("duelist", "harpooner", "Harpooner", "hollow", tint="#7fb8ff", bright=1.7, hp=44, height=1.84, power=.74),
+  foe("warden", "anchor", "Anchor Man", "guard", tint="#8fb0c8", bright=1.8, height=2.18, hp=130, moves="heavy", power=.72), foe("conductor", "riptide", "Captain Riptide", "badger", tint="#6fe0d8", bright=1.15, height=2.12, radius=.46, hp=285, power=.88)]}, open("data/enemies/harbor.json", "w"), indent=1)
+json.dump({"enemies": [
+  foe("brawler", "scout", "Snow Scout", "bore", hide=["Weapon"], tint="#dff0ff", bright=3.0, hp=33, height=1.8), foe("templeguard", "ranger", "Ice Ranger", "dao", tint="#bfe0ff", bright=1.1, hp=48, height=1.86, power=.74), foe("adept", "stalker", "Frost Stalker", "anvil", tint="#9fd4ff", bright=1.1, hp=44, height=1.78, power=.72),
+  foe("railbreaker", "sentinel", "Lab Sentinel", "mech", tint="#cfeaff", bright=1.2, hp=130, power=.85), foe("warden", "yeti", "Ridge Giant", "granite", tint="#dff4ff", bright=1.3, height=2.2, hp=130, power=.7), foe("abbot", "whiteout", "Whiteout", "hollow", tint="#cfeeff", bright=2.6, height=1.98, radius=.42, hp=290, moves="conductor", power=.88)]}, open("data/enemies/frost.json", "w"), indent=1)

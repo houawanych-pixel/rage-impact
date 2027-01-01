@@ -54,7 +54,21 @@ render_mode unshaded, cull_disabled;
 	float n = vn(vec2(UV.x * 26.0, UV.y * 2.0 - TIME * 2.2)) * .6 + vn(vec2(UV.x * 60.0, UV.y * 5.0 - TIME * 3.4)) * .4; float e = smoothstep(0.0, .2, UV.x) * smoothstep(1.0, .8, UV.x);
 	ALBEDO = mix(vec3(.62, .55, .56), vec3(1.0, .93, .88), n); ALPHA = e * (.35 + n * .6);
 }"""
-const SHADERS := {"tunnel": TUNNEL, "carwin": CARWIN, "water": WATER, "lava": LAVA, "falls": FALLS}
+const SEA := """shader_type spatial;
+render_mode cull_disabled;
+varying vec3 w;
+void vertex() { w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+""" + NOISE + """void fragment() {
+	vec2 p = w.xz * .32; float a = vn(p + TIME * vec2(.35, .2)) + .5 * vn(p * 2.4 - TIME * vec2(.3, .45)); float b = vn(p * 1.1 + 9.0 - TIME * .3) + .5 * vn(p * 2.7 + TIME * .4); float foam = smoothstep(1.12, 1.34, a * .6 + b * .5) * step(length(w.xz - CAMERA_POSITION_WORLD.xz), 70.0);
+	ALBEDO = mix(vec3(.02, .045, .075), vec3(.07, .14, .19), a * .6) + vec3(.35, .42, .46) * foam; ROUGHNESS = .18; METALLIC = .2; SPECULAR = .8; NORMAL_MAP = vec3(.5 + (a - .75) * .5, .5 + (b - .75) * .5, 1.0); EMISSION = vec3(.02, .035, .055);
+}"""
+const AURORA := """shader_type spatial;
+render_mode unshaded, cull_disabled, blend_add, fog_disabled;
+""" + NOISE + """void fragment() {
+	float r = vn(vec2(UV.x * 60.0, TIME * .25)) * .6 + vn(vec2(UV.x * 150.0, TIME * .4)) * .4; float v = smoothstep(1.0, .86, UV.y) * pow(UV.y, 1.5);
+	float s = fract(UV.x); ALBEDO = mix(vec3(.45, .25, .95), vec3(.15, 1.0, .62), smoothstep(.15, .7, UV.y)) * v * (.1 + r) * .34 * smoothstep(0.0, .4, s) * smoothstep(1.0, .6, s);
+}"""
+const SHADERS := {"sea": SEA, "aurora": AURORA, "tunnel": TUNNEL, "carwin": CARWIN, "water": WATER, "lava": LAVA, "falls": FALLS}
 
 static func mat(n: String) -> Material:
 	if _mats.has(n): return _mats[n]

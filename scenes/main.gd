@@ -138,12 +138,12 @@ func versus_over(r: Dictionary) -> void:
 
 func stages() -> void:
 	clear(); mode = "stages"; _backdrop(Game.fighter)
-	var h := UI.label("CHOOSE A STAGE", 44, UI.PAPER, 800); h.position = Vector2(48, 30); ui.add_child(h); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 14); g.add_theme_constant_override("v_separation", 12); g.position = Vector2(48, 108); ui.add_child(g); var foc: Button
+	var h := UI.label("CHOOSE A STAGE", 44, UI.PAPER, 800); h.position = Vector2(48, 30); ui.add_child(h); var g := GridContainer.new(); g.columns = 2; g.add_theme_constant_override("h_separation", 14); g.add_theme_constant_override("v_separation", 8); g.position = Vector2(48, 100); ui.add_child(g); var foc: Button
 	for id: String in _stage_ids():
-		var d: Dictionary = Lib.stages[id]; var p := PanelContainer.new(); p.custom_minimum_size = Vector2(400, 142); g.add_child(p); var v := _col(376); v.add_theme_constant_override("separation", 4); p.add_child(v)
-		var b := UI.button("%d   %s" % [d.number, d.name], func() -> void: Game.stage = id; _stage_set = true; play_force(), 25); v.add_child(b)
+		var d: Dictionary = Lib.stages[id]; var p := PanelContainer.new(); p.custom_minimum_size = Vector2(400, 112); g.add_child(p); var v := _col(376); v.add_theme_constant_override("separation", 2); p.add_child(v)
+		var b := UI.button("%d   %s" % [d.number, d.name], func() -> void: Game.stage = id; _stage_set = true; play_force(), 22); v.add_child(b)
 		if foc == null or id == Game.stage: foc = b
-		var best: int = Game.progress.best.get(id, 0); var t := UI.label(d.intro + ("  Best %06d" % best if best else ""), 16, UI.DIM); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 370; v.add_child(t)
+		var best: int = Game.progress.best.get(id, 0); var t := UI.label(d.intro + ("  Best %06d" % best if best else ""), 14, UI.DIM); t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; t.custom_minimum_size.x = 370; v.add_child(t)
 	var row := HBoxContainer.new(); row.position = Vector2(48, 606); row.add_theme_constant_override("separation", 14); ui.add_child(row); row.add_child(UI.label("Difficulty", 20)); row.add_child(_difficulty()); row.add_child(UI.button("Back", func() -> void: select("force"))); foc.grab_focus()
 
 func options(back: Callable) -> void:

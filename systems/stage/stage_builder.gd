@@ -42,7 +42,7 @@ func build(d: Dictionary) -> void:
 	for r: Dictionary in d.rooms: _stairs(r)
 	for o: Dictionary in d.doors: _door(o)
 	if d.has("air") or d.get("rain", false): _make_rain(d.get("air", "rain"))
-	if d.has("backdrop"): _back = Places.backdrop(d.backdrop); add_child(_back)
+	if d.has("backdrop"): _back = Storms.backdrop(d.backdrop) if d.backdrop in ["sea", "icepeaks"] else Places.backdrop(d.backdrop); add_child(_back)
 	for c: Array in d.get("crates", []): add_break("crate", Vector3(c[0], 0, c[1]), randf_range(-.4, .4))
 	for c: Array in d.get("breaks", []): add_break(c[0], Vector3(c[1], 0, c[2]), deg_to_rad(c[3]) if c.size() > 3 else 0.0)
 
@@ -241,11 +241,11 @@ func _section(style: String, top: float) -> Array:
 		"car": return [[.06, 0.0, "rubber"], [.06, .14, "trainmetal"], [.0, .2, "trainmetal"], [.0, .98, "tunnel"], [.0, 1.98, "trainmetal"], [.02, 2.1, "col:#d9cfb8"], [.1, 2.34, "col:#d9cfb8"], [.3, 2.58, "trainmetal"], [.62, top, "trainmetal"]]
 		"depot": return [[.12, 0.0, "concrete"], [.12, 1.1, "hazard"], [.12, 1.24, "concrete"], [.0, 1.32, "brick"], [.0, 3.9, "steel"], [.12, 4.0, "steel"], [.12, 4.25, "trainmetal"], [.02, 4.35, "trainmetal"], [.02, top, "steel"]]
 		"none": return []
-	return Places.section(style, top)
+	var st := Storms.section(style, top); return st if st.size() else Places.section(style, top)
 
 ## What stands on or in front of a wall of that kind.
 func _dress(k: MeshKit, style: String, a: Vector3, dir: Vector3, n: Vector3, L: float, top: float) -> void:
-	var yaw := atan2(n.x, n.z); Places.dress(k, style, a, dir, n, L, top)
+	var yaw := atan2(n.x, n.z); Places.dress(k, style, a, dir, n, L, top); Storms.dress(k, style, a, dir, n, L, top)
 	match style:
 		"car":
 			var c := int(L / 1.55)
@@ -349,6 +349,7 @@ func _motion(dt: float) -> void:
 
 const AIR := {      # what falls: [colour, how far ahead, how high, half size, how many, seconds, direction, spread, slowest, fastest, box, pull]
 	"rain": ["#8ea6c4", 7.5, 4.5, Vector2(.006, .22), 320, .5, Vector3(.08, -1, 0), 1.0, 12.0, 14.0, Vector3(7, .5, 5.5), Vector3.ZERO],
+	"snow": ["#f2f8ff", 5.5, 3.4, Vector2(.016, .016), 220, 4.2, Vector3(.55, -1, .15), 18.0, .9, 1.9, Vector3(7, 1.8, 5.5), Vector3(0, -.05, 0)],
 	"petals": ["#ff9fb4", 6.0, 3.2, Vector2(.022, .017), 90, 5.0, Vector3(.7, -.55, .2), 25.0, .7, 1.4, Vector3(8, 1.6, 6), Vector3(0, -.08, 0)],
 	"embers": ["#ffa040", 6.0, .2, Vector2(.014, .02), 60, 3.4, Vector3(.1, 1, .1), 30.0, .7, 1.8, Vector3(7, .4, 5), Vector3(0, .25, 0)]}
 var _air: Array = AIR.rain
@@ -497,7 +498,7 @@ func _put(k: MeshKit, c: Vector3, size: Vector3, rad: float, yaw := 0.0) -> Mesh
 
 func _rail_props(r: Dictionary, k: MeshKit) -> void:
 	var x: float = r.rect[0]; var z: float = r.rect[1]; var w: float = r.rect[2]; var d: float = r.rect[3]; var top := _h(r); var at := RailKit.at; var E := PI / 2
-	Places.props(self, r, MeshKit.new()); Heights.props(self, r)
+	Places.props(self, r, MeshKit.new()); Heights.props(self, r); Storms.props(self, r)
 	match r.props:
 		"street":
 			RailKit.shop(k, at.call(Vector3(x + .16, 0, z + 11.4), E), 5.2, 5, "#e8a25a"); RailKit.shop(k, at.call(Vector3(x + w - .16, 0, z + 5.2), -E), 5.2, 6, "#4fb8d8"); RailKit.shop(k, at.call(Vector3(x + w - .16, 0, z + 12.6), -E), 4.6, 7, "#c9963a")

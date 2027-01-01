@@ -1,0 +1,754 @@
+{
+ "id": "harbor",
+ "name": "Storm Harbor",
+ "number": 6,
+ "boss": "riptide",
+ "boss_title": "terror of the docks",
+ "backdrop": "sea",
+ "air": "rain",
+ "intro": "A freighter leaves with the tide. Get aboard before it does.",
+ "start": [
+  0,
+  3.4,
+  0
+ ],
+ "theme": {
+  "sky": "#0a1420",
+  "horizon": "#2f4a5c",
+  "ambient": "#9fb4c8",
+  "ambient_power": 0.58,
+  "fog": "#1c2c3a",
+  "fog_density": 0.009,
+  "sun": "#bcd4ff",
+  "sun_power": 0.55,
+  "sun_angle": [
+   -54,
+   -40
+  ]
+ },
+ "rooms": [
+  {
+   "id": "pier",
+   "rect": [
+    -7,
+    0,
+    14,
+    24
+   ],
+   "wall": "depot",
+   "floor": "concrete",
+   "ceiling": "concrete",
+   "light": "#ffc47a",
+   "props": "pier",
+   "h": 6.4,
+   "sides": {
+    "x+": "quay",
+    "z-": "quay"
+   },
+   "skirt": false,
+   "sky": true,
+   "y": 0
+  },
+  {
+   "id": "market",
+   "rect": [
+    -8,
+    25,
+    16,
+    16
+   ],
+   "wall": "depot",
+   "floor": "terrazzo",
+   "ceiling": "trainmetal",
+   "light": "#ffdca8",
+   "props": "fishhall",
+   "h": 5.6,
+   "y": 0
+  },
+  {
+   "id": "gangway",
+   "rect": [
+    -4,
+    42,
+    8,
+    20
+   ],
+   "wall": "gangway",
+   "floor": "plate",
+   "ceiling": "concrete",
+   "light": "#ffb04a",
+   "props": "gangway",
+   "h": 6.0,
+   "sky": true,
+   "rise": [
+    [
+     42,
+     0
+    ],
+    [
+     45,
+     0
+    ],
+    [
+     58.5,
+     3.2
+    ],
+    [
+     62,
+     3.2
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "hold",
+   "rect": [
+    -10,
+    63,
+    20,
+    21
+   ],
+   "wall": "bulkhead",
+   "floor": "deck",
+   "ceiling": "hull",
+   "light": "#ffd8a0",
+   "props": "hold",
+   "h": 6.2,
+   "stairs": "deck",
+   "nose": "hazard",
+   "rise": [
+    [
+     63,
+     3.2
+    ],
+    [
+     67,
+     3.2
+    ],
+    [
+     71.4,
+     0.8,
+     "s"
+    ],
+    [
+     84,
+     0.8
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "engine",
+   "rect": [
+    -8,
+    85,
+    16,
+    16
+   ],
+   "wall": "bulkhead",
+   "floor": "plate",
+   "ceiling": "hull",
+   "light": "#ffb060",
+   "props": "engineroom",
+   "h": 5.2,
+   "y": 0.8
+  },
+  {
+   "id": "companion",
+   "rect": [
+    -4.5,
+    102,
+    9,
+    19
+   ],
+   "wall": "bulkhead",
+   "floor": "rubber",
+   "ceiling": "hull",
+   "light": "#ffd8a0",
+   "props": "companionway",
+   "h": 4.6,
+   "nose": "col:#d8a326",
+   "rise": [
+    [
+     102,
+     0.8
+    ],
+    [
+     105,
+     0.8
+    ],
+    [
+     110,
+     3.0,
+     "s"
+    ],
+    [
+     113,
+     3.0
+    ],
+    [
+     118,
+     5.2,
+     "s"
+    ],
+    [
+     121,
+     5.2
+    ]
+   ],
+   "rise_axis": "z"
+  },
+  {
+   "id": "deck",
+   "rect": [
+    -11,
+    122,
+    22,
+    25
+   ],
+   "wall": "bulwark",
+   "floor": "deck",
+   "ceiling": "concrete",
+   "light": "#ffd8a0",
+   "props": "shipdeck",
+   "h": 6.0,
+   "sky": true,
+   "y": 5.2
+  }
+ ],
+ "doors": [
+  {
+   "at": [
+    0,
+    24.5
+   ],
+   "yaw": 0,
+   "w": 4.0,
+   "gate": "pier",
+   "h": 6.0,
+   "mats": [
+    "hazard",
+    "steel",
+    "trainmetal"
+   ]
+  },
+  {
+   "at": [
+    0,
+    41.5
+   ],
+   "yaw": 0,
+   "w": 4.4,
+   "gate": "market",
+   "h": 5.6,
+   "mats": [
+    "hazard",
+    "steel",
+    "trainmetal"
+   ],
+   "window": true
+  },
+  {
+   "at": [
+    0,
+    62.5
+   ],
+   "yaw": 0,
+   "w": 3.6,
+   "gate": "gangway",
+   "h": 4.2,
+   "mats": [
+    "steel",
+    "hull",
+    "hull"
+   ]
+  },
+  {
+   "at": [
+    0,
+    84.5
+   ],
+   "yaw": 0,
+   "w": 4.0,
+   "gate": "hold",
+   "h": 6.2,
+   "mats": [
+    "steel",
+    "hull",
+    "hull"
+   ]
+  },
+  {
+   "at": [
+    0,
+    101.5
+   ],
+   "yaw": 0,
+   "w": 3.6,
+   "gate": "engine",
+   "h": 5.2,
+   "mats": [
+    "steel",
+    "hull",
+    "hull"
+   ]
+  },
+  {
+   "at": [
+    0,
+    121.5
+   ],
+   "yaw": 0,
+   "w": 4.2,
+   "gate": "companion",
+   "h": 4.6,
+   "mats": [
+    "steel",
+    "hull",
+    "hull"
+   ]
+  }
+ ],
+ "path": [
+  [
+   0,
+   0
+  ],
+  [
+   0,
+   147
+  ]
+ ],
+ "encounters": [
+  {
+   "room": "pier",
+   "trigger": 5.5,
+   "waves": [
+    [
+     "deckhand",
+     "deckhand"
+    ],
+    [
+     "deckhand",
+     "smuggler"
+    ]
+   ]
+  },
+  {
+   "room": "pier",
+   "trigger": 15,
+   "waves": [
+    [
+     "smuggler",
+     "deckhand"
+    ],
+    [
+     "harpooner",
+     "deckhand"
+    ]
+   ]
+  },
+  {
+   "room": "market",
+   "trigger": 28,
+   "waves": [
+    [
+     "harpooner",
+     "deckhand"
+    ],
+    [
+     "smuggler",
+     "smuggler",
+     "deckhand"
+    ]
+   ]
+  },
+  {
+   "room": "gangway",
+   "trigger": 47,
+   "waves": [
+    [
+     "deckhand",
+     "deckhand"
+    ],
+    [
+     "harpooner",
+     "smuggler"
+    ]
+   ]
+  },
+  {
+   "room": "hold",
+   "trigger": 65,
+   "waves": [
+    [
+     "smuggler",
+     "deckhand"
+    ],
+    [
+     "anchor",
+     "deckhand"
+    ],
+    [
+     "harpooner",
+     "harpooner"
+    ]
+   ]
+  },
+  {
+   "room": "engine",
+   "trigger": 88,
+   "waves": [
+    [
+     "harpooner",
+     "smuggler"
+    ],
+    [
+     "anchor",
+     "smuggler"
+    ]
+   ]
+  },
+  {
+   "room": "companion",
+   "trigger": 106,
+   "waves": [
+    [
+     "deckhand",
+     "smuggler"
+    ],
+    [
+     "harpooner",
+     "smuggler"
+    ]
+   ]
+  },
+  {
+   "room": "deck",
+   "trigger": 126,
+   "waves": [
+    [
+     "riptide"
+    ]
+   ],
+   "boss": true,
+   "seal": "companion"
+  }
+ ],
+ "items": [
+  {
+   "item": "rice",
+   "at": [
+    4.6,
+    7
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    4.8,
+    21.6
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    -2.6,
+    38.6
+   ]
+  },
+  {
+   "item": "drink",
+   "at": [
+    3.0,
+    39
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    -2.6,
+    60
+   ]
+  },
+  {
+   "item": "medal",
+   "at": [
+    8.6,
+    82.6
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    -6.6,
+    76.4
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    2.6,
+    99.4
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    -3.2,
+    111.6
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    3.2,
+    119.8
+   ]
+  },
+  {
+   "item": "noodles",
+   "at": [
+    -8.6,
+    128
+   ]
+  },
+  {
+   "item": "feast",
+   "at": [
+    8.8,
+    136
+   ]
+  }
+ ],
+ "breaks": [
+  [
+   "barrel",
+   3.4,
+   6.2
+  ],
+  [
+   "barrel",
+   4.2,
+   6.6
+  ],
+  [
+   "crate",
+   -3.0,
+   8.9,
+   12
+  ],
+  [
+   "basket",
+   4.6,
+   13.4,
+   20
+  ],
+  [
+   "drum",
+   3.9,
+   18.2
+  ],
+  [
+   "crate",
+   -4.9,
+   21.6,
+   30
+  ],
+  [
+   "sign",
+   2.9,
+   22.6,
+   -15
+  ],
+  [
+   "basket",
+   -3.6,
+   30.4,
+   15
+  ],
+  [
+   "basket",
+   3.6,
+   33.6,
+   -20
+  ],
+  [
+   "barrel",
+   -3.4,
+   36.8
+  ],
+  [
+   "table",
+   0,
+   32.6,
+   90
+  ],
+  [
+   "basket",
+   4.0,
+   27.2,
+   40
+  ],
+  [
+   "crate",
+   -3.0,
+   44.2,
+   10
+  ],
+  [
+   "barrel",
+   3.0,
+   52.4
+  ],
+  [
+   "drum",
+   -3.1,
+   58.8
+  ],
+  [
+   "crate",
+   -4.0,
+   74.0,
+   15
+  ],
+  [
+   "crate",
+   -3.2,
+   74.5,
+   -10
+  ],
+  [
+   "barrel",
+   4.6,
+   73.8
+  ],
+  [
+   "barrel",
+   5.3,
+   74.4
+  ],
+  [
+   "drum",
+   0.4,
+   82.0
+  ],
+  [
+   "crate",
+   4.2,
+   65.2,
+   15
+  ],
+  [
+   "drum",
+   -2.8,
+   87.2
+  ],
+  [
+   "drum",
+   2.9,
+   92.6
+  ],
+  [
+   "glass",
+   -2.0,
+   97.6,
+   0
+  ],
+  [
+   "barrel",
+   -6.4,
+   99.2
+  ],
+  [
+   "crate",
+   3.3,
+   103.6,
+   8
+  ],
+  [
+   "drum",
+   3.3,
+   111.8
+  ],
+  [
+   "barrel",
+   -3.3,
+   119.6
+  ],
+  [
+   "crate",
+   -8.6,
+   131.2,
+   20
+  ],
+  [
+   "crate",
+   -8.0,
+   132.2,
+   -12
+  ],
+  [
+   "barrel",
+   8.6,
+   130.6
+  ],
+  [
+   "drum",
+   8.2,
+   140.0
+  ],
+  [
+   "barrel",
+   -4.2,
+   144.6
+  ],
+  [
+   "crate",
+   4.4,
+   144.8,
+   12
+  ]
+ ],
+ "zones": {
+  "pier": [
+   "pier",
+   "market"
+  ],
+  "market": [
+   "pier",
+   "market",
+   "gangway"
+  ],
+  "gangway": [
+   "market",
+   "gangway",
+   "hold"
+  ],
+  "hold": [
+   "gangway",
+   "hold",
+   "engine"
+  ],
+  "engine": [
+   "hold",
+   "engine",
+   "companion"
+  ],
+  "companion": [
+   "engine",
+   "companion",
+   "deck"
+  ],
+  "deck": [
+   "companion",
+   "deck"
+  ]
+ },
+ "rain_rooms": [
+  "pier",
+  "gangway",
+  "deck"
+ ],
+ "crates": []
+}
