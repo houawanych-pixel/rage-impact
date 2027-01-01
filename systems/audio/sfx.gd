@@ -25,10 +25,10 @@ func volumes() -> void:
 
 func names() -> Array: return bank.keys()
 
-func play(n: String, at := Vector3.INF) -> void:
+func play(n: String, at := Vector3.INF, tune := 1.0) -> void:
 	if not bank.has(n): return
 	var b: Dictionary = bank[n]; _i += 1
-	var pitch: float = b.pitch * randf_range(1.0 - b.vary, 1.0 + b.vary)
+	var pitch: float = b.pitch * tune * randf_range(1.0 - b.vary, 1.0 + b.vary)
 	if at == Vector3.INF:
 		var p := _p2[_i % _p2.size()]; p.stream = b.files.pick_random(); p.volume_db = b.db; p.pitch_scale = pitch; p.play()
 	else:

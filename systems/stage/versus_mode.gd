@@ -46,7 +46,7 @@ func _physics_process(dt: float) -> void:
 	if hud: hud.time_left = clock
 	match state:
 		"intro":
-			if _t > 1.7: state = "fight"; _t = 0; player.controllable = true; foe.controllable = true; foe.brain.awake = true; if hud: hud.banner("FIGHT", "", .7); Sfx.play("boss" if false else "super")
+			if _t > 1.7: state = "fight"; _t = 0; player.controllable = true; foe.controllable = true; foe.brain.awake = true; if hud: hud.banner("FIGHT", "", .7); Sfx.play("bell")
 		"fight":
 			player.free_move = false; clock -= dt
 			if clock <= 0.0:

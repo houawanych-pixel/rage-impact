@@ -47,7 +47,11 @@
 - [x] They are written in `tools/make_fighters.py`, one line per move. Run it after a change, then `tests/accept.tscn`.
 - [x] Seven new models went through `tools/rig/rerig.py` (arms, fists, holes).
 - [x] Roster screen: five across, three down, no scrolling.
-- [ ] Music, sound effects, fighter quotes
+- [ ] Music in the game, fighter quotes
+
+## v1.3 (2027-01-01)
+- [x] New sounds (ElevenLabs, 57 files `fight_*`, plus 5 from Cross Collision): kicks, punches, swings, grabs, falls, slams, steel walls, crates, windows, parries, finishing blow, bell, footsteps. List in `data/sounds.json`.
+- [x] Shouts and grunts, man or woman, pitched by the height of the fighter. Machines stay silent.
 
 ## v1.1 (2027-01-01)
 - [x] Aurora: tap her and the icon turns red and listens while the fight goes on, answers come as voice and a small caption. Tap again to stop. Hold her, or say "open the big chat", for the full screen. Shared file `aurora.js` v2.0, switched on by `live` in `guide.js`.

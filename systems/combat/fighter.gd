@@ -159,7 +159,22 @@ func post_tick(dt: float) -> void:
 	if state != S.HELD: rig.rotation = Vector3(0, heading, 0)
 	rig.apply(dt if hitstop <= 0 else 0.0)
 
+## Shouts and grunts. Small fighters sound higher, big ones deeper. Machines have no voice.
+const WOMEN := ["jin", "tether", "cinder", "copper", "halo", "kite", "mercuria", "nettle", "anvil"]
+var _voice_t := -9999
+func voice(kind: String, chance := 1.0) -> void:
+	if data.get("model", "") in ["mech", "drone"] or Engine.get_physics_frames() - _voice_t < 40 or randf() > chance: return
+	_voice_t = Engine.get_physics_frames(); var w: bool = data.get("model", "") in WOMEN
+	Sfx.play(kind + ("_f" if w else "_m"), global_position, clampf(1.0 + ((1.72 if w else 1.82) - float(data.get("height", 1.8))) * .7, .78, 1.15))
+
+var _stride := 0.0
+func _steps(dt: float) -> void:
+	if not state in [S.WALK, S.RUN] or air_y > .01: _stride = .3; return
+	_stride += flat(vel).length() * dt; var reach := 1.25 if state == S.RUN else .75
+	if _stride >= reach: _stride -= reach; Sfx.play("step", global_position, 1.1 if state == S.WALK else .95)
+
 func _footing(dt: float) -> void:
+	_steps(dt)
 	var g := battle.lift(global_position)
 	if dt > 0.0 and floor_y - g >= .22 or _floor_v < 0.0:
 		_floor_v -= 18.0 * dt; floor_y = maxf(g, floor_y + _floor_v * dt)
@@ -385,7 +400,10 @@ func _attack(dt: float) -> Vector3:
 	_clip_prev = t; rig.pose(m.clip, t)
 	var v := (fwd() * tr.y + side() * tr.x) / dt
 	var su := int(m.startup)
-	if frame == maxi(1, su - 5): Sfx.play("swing_heavy" if int(m.damage) >= 18 else "swing", global_position)
+	if frame == maxi(1, su - 5):
+		var big := int(m.damage) >= 18
+		Sfx.play(("swing_kick" if m.category == "kick" else "swing") + ("_heavy" if big else ""), global_position)
+		if int(m.damage) >= 22 or m.has("big"): voice("shout", .75 if m.has("big") else .4)
 	if frame <= su and target and not free_move:
 		face(target.global_position, float(m.tracking))
 		# step into range so the limb really connects
