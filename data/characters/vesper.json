@@ -1,0 +1,145 @@
+{
+ "id": "vesper",
+ "name": "Vesper Cole",
+ "model": "vesper",
+ "style": "Savate",
+ "about": "A gentleman with very fast feet. Long strings and a sharp heel.",
+ "height": 1.82,
+ "hp": 126,
+ "walk": 2.2,
+ "run": 6.0,
+ "power": 1.0,
+ "color": "#8d63d8",
+ "anims": {
+  "stance": "box_stance2",
+  "idle": "idle_a",
+  "win": "idle_foldarms"
+ },
+ "easy": {
+  "n1": [
+   "jab",
+   "jab2",
+   "df2",
+   "p22",
+   "p12"
+  ],
+  "n2": [
+   "p2",
+   "p22",
+   "jab2",
+   "df1",
+   "d3",
+   "p22",
+   "df2",
+   "jab2",
+   "k33",
+   "ff2"
+  ],
+  "n3": [
+   "k3",
+   "ws4",
+   "f4"
+  ],
+  "n4": [
+   "k4",
+   "k3",
+   "d34",
+   "f3",
+   "jab24"
+  ],
+  "f1": [
+   "df1",
+   "k333",
+   "k3334"
+  ],
+  "f2": [
+   "f2",
+   "jab2",
+   "df1",
+   "jab",
+   "p12"
+  ],
+  "f3": [
+   "f3",
+   "p22",
+   "b4"
+  ],
+  "f4": [
+   "df4",
+   "df1",
+   "k3",
+   "f3",
+   "ss4"
+  ],
+  "b1": [
+   "df1",
+   "jab2",
+   "ff2"
+  ],
+  "b2": [
+   "df2",
+   "k333",
+   "u4"
+  ],
+  "b3": [
+   "b3",
+   "k3",
+   "k333",
+   "df4",
+   "ff3"
+  ],
+  "b4": [
+   "b4",
+   "df4",
+   "f4"
+  ],
+  "d1": [
+   "d1",
+   "p22",
+   "jab",
+   "df2",
+   "p12"
+  ],
+  "d2": [
+   "df2",
+   "ws4",
+   "ff2"
+  ],
+  "d3": [
+   "d3",
+   "f3",
+   "u4"
+  ],
+  "d4": [
+   "d4",
+   "k3",
+   "f3",
+   "p22",
+   "b4"
+  ],
+  "x3": [
+   "cd3",
+   "df4",
+   "k3334"
+  ],
+  "x4": [
+   "cd4",
+   "k3",
+   "ws4",
+   "df1",
+   "ff3"
+  ],
+  "h2": [
+   "f2",
+   "jab2",
+   "df1",
+   "jab",
+   "p12"
+  ],
+  "h4": [
+   "b4",
+   "df4",
+   "f4"
+  ]
+ }
+}

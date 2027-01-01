@@ -7,10 +7,12 @@
 import sys, os, glob, numpy as np; sys.path.insert(0, os.path.dirname(__file__)); from arms import Body, analyse, unit, joint; from measure import topo
 from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components, dijkstra; from scipy.spatial import cKDTree; from PIL import Image; import io
 # where the wrist is, as a part of the way from shoulder to fingertip (read off the arm plots of arms.py)
-WRIST = dict(anvil=.72, badger=.54, bore=.71, brick=.655, dao=.75, drakus=.77, granite=.64, guard=.74, hollow=.73, inkwell=.71, jin=.71, lucky=.70, mambo=.69, mech=.71, rhee=.70, tether=.67, vesper=.755)
+WRIST = dict(anvil=.72, badger=.54, bore=.71, brick=.655, dao=.75, drakus=.77, granite=.64, guard=.74, hollow=.73, inkwell=.71, jin=.71, lucky=.70, mambo=.69, mech=.71, rhee=.70, tether=.67, vesper=.755,
+             cinder=.65, copper=.70, doorman=.69, halo=.70, kite=.68, mercuria=.68, nettle=.66, spare=.67)
+ELBOW = dict(spare=.27)      # a big forearm shell: the elbow sits above it
 DBG = set(os.environ.get('DBG', '').split(','))
-MITTEN = {'granite', 'drakus', 'guard', 'hollow', 'vesper'}      # thumb = the part that splits off nearest the wrist
-PALMS_FRONT = {'rhee', 'inkwell', 'anvil', 'jin', 'lucky', 'mambo', 'vesper'}      # made with the palms to the front: the thumb is the top finger
+MITTEN = {'granite', 'drakus', 'guard', 'hollow', 'vesper', 'spare'}      # thumb = the part that splits off nearest the wrist
+PALMS_FRONT = {'rhee', 'inkwell', 'anvil', 'jin', 'lucky', 'mambo', 'vesper', 'cinder', 'doorman', 'halo', 'kite', 'mercuria', 'nettle'}      # made with the palms to the front: the thumb is the top finger
 NOFIST = {'badger'}      # claws, nothing to close
 smooth = lambda x: (lambda c: c * c * (3 - 2 * c))(np.clip(x, 0, 1))
 def swing(a, b):
@@ -54,7 +56,7 @@ def rig(name, src, out, thumbs=None):
         def centre(t, w=.025):
             q = u[inarm & (abs((u - S) @ a / L - t) < w)]; q = q[np.linalg.norm((q - q.mean(0)), axis=1) < 2 * np.median(np.linalg.norm(q - q.mean(0), axis=1))]
             c = (q.min(0) + q.max(0)) / 2 * .5 + np.median(q, 0) * .5; return c + a * (t * L - (c - S) @ a)
-        tw = WRIST[name]; te = tw * .53 if name != 'badger' else r['oldE']; E = centre(te) * .6 + (S + a * te * L) * .4 ; H = centre(tw)
+        tw = WRIST[name]; te = ELBOW.get(name, tw * .53) if name != 'badger' else r['oldE']; E = centre(te) * .6 + (S + a * te * L) * .4 ; H = centre(tw)
         t = (u - S) @ a / L; ue = unit(E - S); uf = unit(H - E); rad = lambda T: np.sqrt(((lambda q: ((q - q.mean(0)) - np.outer((q - q.mean(0)) @ a, a)) ** 2)(u[inarm & (abs(t - T) < .03)])).sum(1).mean()) / L
         # ---- hand frame
         hv = np.where(inarm & (t > tw))[0]; tips_dir = unit(r['tip'] - H); T = swing(uf, left if sd == 'L' else -left); fwd = np.cross(left, [0, 1., 0]); prior = T.T @ unit(fwd + np.array([0, .8, 0]))

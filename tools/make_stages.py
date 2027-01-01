@@ -165,7 +165,7 @@ def foe(like, id, name, model, **k):
     e = json.loads(json.dumps(base[like])); e.setdefault("moves", like); e.pop("tint", None); e.pop("hide", None); e.update(id=id, name=name, model=model, **k); return e
 json.dump({"enemies": [
   foe("brawler", "punk", "Neon Punk", "lucky", tint="#9ad8ff", bright=1.1, hp=30), foe("templeguard", "bouncer", "Club Bouncer", "badger", tint="#c9a8ff", height=1.94, hp=48), foe("duelist", "blade", "Neon Blade", "hollow", tint="#ff8ad0", bright=1.7, hp=42),
-  foe("warden", "bruiser", "Doorman", "guard", bright=1.8, tint="#d8a8ff", hp=125, moves="heavy"), foe("conductor", "fang", "Neon Fang", "anvil", tint="#8fd0ff", bright=1.15, height=1.88, hp=265)]}, open("data/enemies/neon.json", "w"), indent=1)
+  foe("warden", "bruiser", "Velvet Rope", "guard", bright=1.8, tint="#d8a8ff", hp=125, moves="heavy"), foe("conductor", "fang", "Neon Fang", "anvil", tint="#8fd0ff", bright=1.15, height=1.88, hp=265)]}, open("data/enemies/neon.json", "w"), indent=1)
 json.dump({"enemies": [
   foe("brawler", "stoker", "Stoker", "bore", hide=["Weapon"], tint="#ffb070", bright=2.3, hp=32), foe("templeguard", "slagger", "Slag Runner", "bore", hide=["Weapon"], tint="#ff5a3a", bright=2.6, hp=48), foe("adept", "welder", "Welder", "badger", tint="#ffc48a", bright=.95, hp=44),
   foe("railbreaker", "crusher", "Slag Crusher", "mech", tint="#ffb48a", hp=135), foe("abbot", "furnace", "Furnace King", "mech", tint="#ff8a5a", bright=1.25, height=2.3, radius=.52, hp=300, moves="granite", power=.85)]}, open("data/enemies/depths.json", "w"), indent=1)

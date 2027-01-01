@@ -1,0 +1,145 @@
+{
+ "id": "cinder",
+ "name": "Cinder Vale",
+ "model": "cinder",
+ "style": "Capoeira",
+ "about": "Never stands still. Low wheels, spinning heels and kicks from every side.",
+ "height": 1.74,
+ "hp": 122,
+ "walk": 2.3,
+ "run": 6.2,
+ "power": 0.97,
+ "color": "#ff7a33",
+ "anims": {
+  "stance": "box_stance2",
+  "idle": "idle_a",
+  "win": "victory"
+ },
+ "easy": {
+  "n1": [
+   "jab",
+   "jab2",
+   "p2",
+   "k34",
+   "k344"
+  ],
+  "n2": [
+   "p2",
+   "f2",
+   "k3",
+   "k4",
+   "d3",
+   "p2",
+   "k34",
+   "df3",
+   "ws4",
+   "f4"
+  ],
+  "n3": [
+   "k3",
+   "df4",
+   "b3"
+  ],
+  "n4": [
+   "k4",
+   "k43",
+   "ws4",
+   "k34",
+   "ff4"
+  ],
+  "f1": [
+   "jab",
+   "df3",
+   "p24"
+  ],
+  "f2": [
+   "f2",
+   "jab",
+   "jab2",
+   "p2",
+   "k344"
+  ],
+  "f3": [
+   "f3",
+   "df3",
+   "f4"
+  ],
+  "f4": [
+   "f4",
+   "k3",
+   "df4",
+   "jab",
+   "b3"
+  ],
+  "b1": [
+   "jab",
+   "p2",
+   "ff4"
+  ],
+  "b2": [
+   "p2",
+   "f2",
+   "p24"
+  ],
+  "b3": [
+   "b3",
+   "k3",
+   "df3",
+   "df4",
+   "k344"
+  ],
+  "b4": [
+   "b4",
+   "k4",
+   "f4"
+  ],
+  "d1": [
+   "d1",
+   "f2",
+   "df3",
+   "jab",
+   "b3"
+  ],
+  "d2": [
+   "p2",
+   "f2",
+   "ff4"
+  ],
+  "d3": [
+   "d3",
+   "ws4",
+   "p24"
+  ],
+  "d4": [
+   "d4",
+   "k3",
+   "df3",
+   "k34",
+   "k344"
+  ],
+  "x3": [
+   "cd3",
+   "ws4",
+   "f4"
+  ],
+  "x4": [
+   "cd4",
+   "k34",
+   "ws4",
+   "f2",
+   "b3"
+  ],
+  "h2": [
+   "f2",
+   "jab",
+   "jab2",
+   "p2",
+   "k344"
+  ],
+  "h4": [
+   "b4",
+   "k4",
+   "f4"
+  ]
+ }
+}

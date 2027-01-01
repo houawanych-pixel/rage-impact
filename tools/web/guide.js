@@ -2,7 +2,7 @@
 // What's going on in the game comes from systems/aurora_link.gd as window.RAGE.
 (() => {
 'use strict';
-const TEST = window.top === window, VER = 'v1.1';                              // guide only for players inside GameTapGo. Set TEST to false for launch, then she's only the guide everywhere
+const TEST = window.top === window, VER = 'v1.2';                              // guide only for players inside GameTapGo. Set TEST to false for launch, then she's only the guide everywhere
 if (!window.AURORA) return;
 const now = () => window.RAGE || { screen: 'loading', buttons: [] }, tell = q => (window.RAGE_DO = window.RAGE_DO || []).push(q);
 const FACTS = `Rage Impact. A 3D martial arts game where one fighter walks into a base and beats everyone inside. This is Hova's game, part of Hova Matrix, and an early test build that is still growing.
@@ -29,7 +29,7 @@ Juggles. Some moves launch the enemy into the air. Keep hitting them before they
 Counters. Hit an enemy while they're attacking and it's a counter: it does more damage.
 Swapping target. Push the stick at another enemy and attack. When you guard, you turn to whoever is swinging at you. On a keyboard, Tab swaps.
 Food and items. Rice balls, noodles and full meals give health back. The charge drink makes your next hit count as a counter. The medal gives score. They disappear after a while. Break crates to find more.
-Fighters. Mambo Knuckles does karate and kung fu and is balanced. Jin Hua does taekwondo: fast kicks and long chains, but the least health. Thunderclap Rhee is a boxer with punch combinations and body shots. Brick Sunday is a slow, huge wrestler with five throws. Granite is the biggest, with seven throws and the most health. Tether is a fast lucha and judo grappler with six throws.
+Fighters. Mambo Knuckles does karate and kung fu and is balanced. Jin Hua does taekwondo: fast kicks and long chains, but the least health. Thunderclap Rhee is a boxer with punch combinations and body shots. Brick Sunday is a slow, huge wrestler with five throws. Granite is the biggest, with seven throws and the most health. Tether is a fast lucha and judo grappler with six throws. The Doorman does iron karate: crouch dash into the Steel Uppercut, duck and hold towards, then Medium punch. Kite Meridian does wheel kung fu: small, fast, spins and slips under high hits. Cinder Vale does capoeira with low wheels and spinning heels. Copperline does power kickboxing: armoured, heavy handed, and her Burst Valve punch walks through a hit. Halo Drive does speed taekwondo with kick after kick. Mercuria does silent arts with five throws, and Quiet Exit chains into two more. Nettle does forest dance with long kicks that keep enemies away. Vesper Cole does savate with long kick strings. Princess Anvil does Muay Thai with knees, elbows and a clinch. Fifteen fighters in all.
 Enemies. Gate Trainees are the weakest, then Gate Troopers, then the red Gate Experts. Gate Crushers are big and tough. Drakus is the boss, and he gets harder in his second phase.
 Enemies in Stage 2. Line Raiders are the weakest, the reddish Line Enforcers hit harder, Night Duelists in dark armor kick fast, and the Iron Railbreaker is a big machine in the depot. The Conductor wears a long purple coat, kicks fast and can catch your attack and throw you, so mix in grabs and low kicks.
 Enemies in Stages 6 and 7. Deckhands and Snow Scouts are the weakest. Smugglers, Harpooners, Ice Rangers and Frost Stalkers are quicker. The Anchor Man, Lab Sentinel and Ridge Giant are huge. Captain Riptide and Whiteout are the bosses.
@@ -42,7 +42,7 @@ Move Editor. Load a motion file, BVH, GLB or FBX, for example from Hova clip2mot
 Talking to Aurora. Tap her icon and it turns red: she is listening, and the fight goes on while you talk. Tap it again to stop. Hold it down, or say open the big chat, to bring her up full size. You can drag the icon anywhere.
 Move list. Press the pause button at the top right to see all your fighter's moves.
 Slow or choppy. In Options, turn 3D sharpness down and shadows off. Hold the phone sideways.
-Not made yet. Music, voices, playing against a friend, more fighters are still coming.`;
+Not made yet. Music, voices, playing against a friend are still coming.`;
 function state() {
   const g = now(); if (g.screen === 'loading') return 'waiting for the game to load.';
   const who = 'Fighter: ' + g.fighter + ' (' + g.style + '). Difficulty: ' + g.difficulty + '. Playing with ' + (g.touch ? 'on-screen buttons' : 'a keyboard or gamepad') + '. ', list = g.moves ? 'Some of the moves, with their command (1 LP, 2 MP, 3 LK, 4 MK, f towards, b away, d duck): ' + g.moves.slice(0, 14).map(m => m[0] + ' ' + m[1]).join('; ') + '. ' : '';

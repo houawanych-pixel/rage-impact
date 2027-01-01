@@ -1,0 +1,145 @@
+{
+ "id": "nettle",
+ "name": "Nettle",
+ "model": "nettle",
+ "style": "Forest dance",
+ "about": "Long legs and light feet. Keeps you at the end of her kicks.",
+ "height": 1.76,
+ "hp": 120,
+ "walk": 2.3,
+ "run": 6.3,
+ "power": 0.96,
+ "color": "#8fd34a",
+ "anims": {
+  "stance": "box_stance",
+  "idle": "idle_a",
+  "win": "victory"
+ },
+ "easy": {
+  "n1": [
+   "jab",
+   "jab2",
+   "p2",
+   "k3",
+   "b3"
+  ],
+  "n2": [
+   "p2",
+   "p23",
+   "f2",
+   "df3",
+   "d3",
+   "ws3",
+   "jab2",
+   "k3",
+   "f2",
+   "ff3"
+  ],
+  "n3": [
+   "k3",
+   "df3",
+   "ss4"
+  ],
+  "n4": [
+   "k4",
+   "k3",
+   "df4",
+   "f2",
+   "ff4"
+  ],
+  "f1": [
+   "jab",
+   "f2",
+   "jab24"
+  ],
+  "f2": [
+   "f2",
+   "ws3",
+   "p23",
+   "jab2",
+   "b3"
+  ],
+  "f3": [
+   "f3",
+   "jab2",
+   "f4"
+  ],
+  "f4": [
+   "df4",
+   "k3",
+   "ws3",
+   "jab",
+   "ss4"
+  ],
+  "b1": [
+   "b1",
+   "jab2",
+   "ff3"
+  ],
+  "b2": [
+   "p2",
+   "jab2",
+   "jab24"
+  ],
+  "b3": [
+   "b3",
+   "ws3",
+   "jab",
+   "p23",
+   "k343"
+  ],
+  "b4": [
+   "b4",
+   "p2",
+   "ff4"
+  ],
+  "d1": [
+   "d1",
+   "ws4",
+   "df4",
+   "jab2",
+   "ss4"
+  ],
+  "d2": [
+   "p2",
+   "df4",
+   "f4"
+  ],
+  "d3": [
+   "d3",
+   "jab2",
+   "ff3"
+  ],
+  "d4": [
+   "d4",
+   "df4",
+   "ws3",
+   "jab2",
+   "jab24"
+  ],
+  "x3": [
+   "cd3",
+   "jab",
+   "ff4"
+  ],
+  "x4": [
+   "cd4",
+   "p23",
+   "ws4",
+   "f2",
+   "k343"
+  ],
+  "h2": [
+   "f2",
+   "ws3",
+   "p23",
+   "jab2",
+   "b3"
+  ],
+  "h4": [
+   "b4",
+   "p2",
+   "ff4"
+  ]
+ }
+}

@@ -1,0 +1,139 @@
+{
+ "id": "copper",
+ "name": "Copperline",
+ "model": "copper",
+ "style": "Power kickboxing",
+ "about": "Armoured and heavy handed. Walks through a hit to land one that ends it.",
+ "height": 1.82,
+ "hp": 146,
+ "walk": 1.9,
+ "run": 5.2,
+ "power": 1.09,
+ "radius": 0.42,
+ "color": "#f08a30",
+ "anims": {
+  "stance": "box_stance2",
+  "idle": "idle_a",
+  "win": "victory_fist_pump"
+ },
+ "easy": {
+  "n1": [
+   "jab",
+   "jab2",
+   "df1",
+   "f1",
+   "f2"
+  ],
+  "n2": [
+   "p2",
+   "p21",
+   "f12",
+   "f1",
+   "d3",
+   "ws1",
+   "k3",
+   "jab23",
+   "f12",
+   "f4"
+  ],
+  "n3": [
+   "k3",
+   "f12",
+   "b4"
+  ],
+  "n4": [
+   "k4",
+   "df1",
+   "f3",
+   "jab2",
+   "jab234"
+  ],
+  "f1": [
+   "f1",
+   "jab2",
+   "ff4"
+  ],
+  "f2": [
+   "f2",
+   "f3",
+   "ws1",
+   "jab",
+   "f2"
+  ],
+  "f3": [
+   "f3",
+   "jab23",
+   "f4"
+  ],
+  "f4": [
+   "f4",
+   "f1",
+   "k3",
+   "f3",
+   "b4"
+  ],
+  "b1": [
+   "df1",
+   "ws1",
+   "jab234"
+  ],
+  "b2": [
+   "b2",
+   "jab",
+   "u4"
+  ],
+  "b3": [
+   "k3",
+   "f3",
+   "p2",
+   "df1",
+   "ff4"
+  ],
+  "b4": [
+   "b4",
+   "f12",
+   "f4"
+  ],
+  "d1": [
+   "d1",
+   "jab",
+   "jab23",
+   "p2",
+   "f2"
+  ],
+  "d2": [
+   "df2",
+   "k3",
+   "b4"
+  ],
+  "d3": [
+   "d3",
+   "f3",
+   "u4"
+  ],
+  "d4": [
+   "d4",
+   "jab23",
+   "ws1",
+   "jab",
+   "jab234"
+  ],
+  "x2": [
+   "cd2",
+   "k3",
+   "ff4"
+  ],
+  "h2": [
+   "f2",
+   "f3",
+   "ws1",
+   "jab",
+   "f2"
+  ],
+  "h4": [
+   "b4",
+   "f12",
+   "f4"
+  ]
+ }
+}

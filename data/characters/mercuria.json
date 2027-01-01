@@ -1,0 +1,152 @@
+{
+ "id": "mercuria",
+ "name": "Mercuria",
+ "model": "mercuria",
+ "style": "Silent arts",
+ "about": "Quiet, precise and mean up close. Chain throws, low cuts and fast palms.",
+ "height": 1.74,
+ "hp": 120,
+ "walk": 2.3,
+ "run": 6.1,
+ "power": 0.98,
+ "color": "#ef3340",
+ "anims": {
+  "stance": "fighting_idle",
+  "idle": "idle_a",
+  "win": "insult"
+ },
+ "easy": {
+  "n1": [
+   "jab",
+   "jab2",
+   "df3",
+   "k3",
+   "cd1"
+  ],
+  "n2": [
+   "p2",
+   "p21",
+   "jab2",
+   "jab",
+   "d3",
+   "ws2",
+   "jab2",
+   "f1",
+   "k3",
+   "p12"
+  ],
+  "n3": [
+   "k3",
+   "p21",
+   "k43"
+  ],
+  "n4": [
+   "k4",
+   "f1",
+   "k3",
+   "p21",
+   "ff3"
+  ],
+  "f1": [
+   "f1",
+   "df3",
+   "f2"
+  ],
+  "f2": [
+   "f2",
+   "p21",
+   "p2",
+   "df2",
+   "p211"
+  ],
+  "f3": [
+   "df3",
+   "ss1",
+   "u4"
+  ],
+  "f4": [
+   "f4",
+   "k3",
+   "jab",
+   "df3",
+   "b4"
+  ],
+  "b1": [
+   "b1",
+   "p2",
+   "p12"
+  ],
+  "b2": [
+   "df2",
+   "ws2",
+   "cd1"
+  ],
+  "b3": [
+   "df3",
+   "k4",
+   "ws2",
+   "jab",
+   "k43"
+  ],
+  "b4": [
+   "b4",
+   "df3",
+   "u4"
+  ],
+  "d1": [
+   "d1",
+   "jab",
+   "k4",
+   "ws2",
+   "p211"
+  ],
+  "d2": [
+   "df2",
+   "p21",
+   "p12"
+  ],
+  "d3": [
+   "d3",
+   "ws2",
+   "ff3"
+  ],
+  "d4": [
+   "d4",
+   "p21",
+   "ss1",
+   "jab",
+   "b4"
+  ],
+  "x1": [
+   "cd1",
+   "f1",
+   "df2",
+   "ws2",
+   "cd1"
+  ],
+  "x3": [
+   "cd3",
+   "df2",
+   "k43"
+  ],
+  "x4": [
+   "cd4",
+   "jab",
+   "k3",
+   "df3",
+   "f4"
+  ],
+  "h2": [
+   "f2",
+   "p21",
+   "p2",
+   "df2",
+   "p211"
+  ],
+  "h4": [
+   "b4",
+   "df3",
+   "u4"
+  ]
+ }
+}

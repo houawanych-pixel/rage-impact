@@ -42,6 +42,13 @@
 - Fixed: a late loading update could throw an error after the game started.
 - Hosted on GameTapGo (`games/rage-impact`), because Hova Matrix is at GitHub's 1 GB site limit. Hova Matrix links to it.
 
+## v1.2 (2027-01-01)
+- [x] Nine more fighters, fifteen in all: The Doorman, Kite Meridian, Cinder Vale, Copperline, Halo Drive, Mercuria, Nettle, Vesper Cole and Princess Anvil. Models come from Cross Collision. Each has an own style, 33 to 36 moves, throws, a reversal, combos and easy strings.
+- [x] They are written in `tools/make_fighters.py`, one line per move. Run it after a change, then `tests/accept.tscn`.
+- [x] Seven new models went through `tools/rig/rerig.py` (arms, fists, holes).
+- [x] Roster screen: five across, three down, no scrolling.
+- [ ] Music, sound effects, fighter quotes
+
 ## v1.1 (2027-01-01)
 - [x] Aurora: tap her and the icon turns red and listens while the fight goes on, answers come as voice and a small caption. Tap again to stop. Hold her, or say "open the big chat", for the full screen. Shared file `aurora.js` v2.0, switched on by `live` in `guide.js`.
 - [x] After a won stage the next one starts by itself after 7 seconds (`tests/next.tscn`).

@@ -1,0 +1,145 @@
+{
+ "id": "anvil",
+ "name": "Princess Anvil",
+ "model": "anvil",
+ "style": "Muay Thai",
+ "about": "Knees, elbows and no mercy in the clinch.",
+ "height": 1.78,
+ "hp": 132,
+ "walk": 2.1,
+ "run": 5.8,
+ "power": 1.03,
+ "color": "#ff4b4b",
+ "anims": {
+  "stance": "box_stance2",
+  "idle": "idle_a",
+  "win": "victory_fist_pump"
+ },
+ "easy": {
+  "n1": [
+   "jab",
+   "jab2",
+   "df1",
+   "jab21",
+   "b4"
+  ],
+  "n2": [
+   "p2",
+   "p21",
+   "ws2",
+   "df1",
+   "d3",
+   "p2",
+   "ws2",
+   "f3",
+   "jab",
+   "ff3"
+  ],
+  "n3": [
+   "k3",
+   "p2",
+   "k44"
+  ],
+  "n4": [
+   "k4",
+   "f2",
+   "k3",
+   "f3",
+   "ff4"
+  ],
+  "f1": [
+   "df1",
+   "ws2",
+   "u4"
+  ],
+  "f2": [
+   "f2",
+   "jab",
+   "df1",
+   "jab21",
+   "b4"
+  ],
+  "f3": [
+   "f3",
+   "f2",
+   "ff3"
+  ],
+  "f4": [
+   "f4",
+   "k3",
+   "p2",
+   "jab2",
+   "k44"
+  ],
+  "b1": [
+   "b1",
+   "jab21",
+   "f4"
+  ],
+  "b2": [
+   "df2",
+   "k3",
+   "u4"
+  ],
+  "b3": [
+   "k3",
+   "df2",
+   "p2",
+   "jab",
+   "b4"
+  ],
+  "b4": [
+   "b4",
+   "f2",
+   "ff3"
+  ],
+  "d1": [
+   "d1",
+   "jab21",
+   "f2",
+   "p21",
+   "ff4"
+  ],
+  "d2": [
+   "df2",
+   "p21",
+   "f4"
+  ],
+  "d3": [
+   "d3",
+   "df2",
+   "k44"
+  ],
+  "d4": [
+   "d4",
+   "f3",
+   "k3",
+   "df1",
+   "u4"
+  ],
+  "x3": [
+   "cd3",
+   "jab2",
+   "b4"
+  ],
+  "x4": [
+   "cd4",
+   "k3",
+   "jab21",
+   "jab",
+   "ff4"
+  ],
+  "h2": [
+   "f2",
+   "jab",
+   "df1",
+   "jab21",
+   "b4"
+  ],
+  "h4": [
+   "b4",
+   "f2",
+   "ff3"
+  ]
+ }
+}

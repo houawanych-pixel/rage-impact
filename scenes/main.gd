@@ -85,8 +85,8 @@ func select(after: String) -> void:
 	if after == "force":
 		_next_stage(); var st: Dictionary = Lib.stages[Game.stage]; var sb := UI.button("Stage %d   %s" % [st.number, st.name], stages, 20); ui.add_child(sb); sb.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT); sb.offset_left = -424; sb.offset_right = -40; sb.offset_top = -212; sb.offset_bottom = -164
 	var sc := ScrollContainer.new(); sc.position = Vector2(44, 182); sc.custom_minimum_size = Vector2(606, 446); sc.size = sc.custom_minimum_size; sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; ui.add_child(sc)
-	var g := GridContainer.new(); g.columns = 3; g.add_theme_constant_override("h_separation", 10); g.add_theme_constant_override("v_separation", 10); sc.add_child(g)
-	var cards: Array[FighterCard] = []; var first := ["mambo", "jinhua", "rhee", "brick", "granite", "tether"]
+	var g := GridContainer.new(); g.columns = 5; g.add_theme_constant_override("h_separation", 7); g.add_theme_constant_override("v_separation", 7); sc.add_child(g)
+	var cards: Array[FighterCard] = []; var first := ["mambo", "jinhua", "rhee", "brick", "granite", "tether", "doorman", "kite", "cinder", "copper", "halo", "mercuria", "nettle", "vesper", "anvil"]
 	var choose := func(c: String) -> void:
 		if rival: Game.rival = c
 		else: Game.fighter = c
